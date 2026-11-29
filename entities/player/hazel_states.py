@@ -86,6 +86,9 @@ class AttackState(State):
             actor.velocity.x = value * PLAYER_SPEED
         elif command == ACTION_STOP:
             actor.velocity.x = 0
+        elif command == ACTION_JUMP and actor.on_ground:
+            actor.velocity.y = -JUMP_SPEED
+            actor.on_ground = False
         return None
 
     def update(self, actor, dt):
@@ -98,7 +101,7 @@ class AttackState(State):
 
         if t >= stats.startup + stats.active + stats.recovery:
             if not actor.on_ground:
-                return actor.fall_state
+                return actor.jump_state if actor.velocity.y < 0 else actor.fall_state
             return actor.walk_state if actor.velocity.x else actor.idle_state
         return None
     
