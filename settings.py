@@ -35,6 +35,16 @@ PROJECTILE_COOLDOWN = 0.60
 PROJECTILE_COLOR = (255, 220, 40)
 PROJECTILE_POOL_SIZE = 16
 
+# Melee Attack settings
+MELEE_ATTACK_RANGE = 25.0
+MELEE_ATTACK_SIZE = 40.0
+MELEE_ATTACK_OFFSET = (5, -10)
+MELEE_ATTACK_COOLDOWN = 0.75
+MELEE_ATTACK_STARTUP = 0.20
+MELEE_ATTACK_ACTIVE = 0.15
+MELEE_ATTACK_RECOVERY = 0.10
+MELEE_ATTACK_COLOR = (255, 0, 255)
+
 # Collision settings
 COLLISION_CELL_SIZE = 128
 HIT_FLASH_DURATION = 0.1
@@ -52,6 +62,7 @@ KEY_BINDINGS = {
     ACTION_JUMP: [pygame.K_SPACE],
     ACTION_SEARCH: [pygame.K_m],
     "shoot": [pygame.K_k],
+    "melee_attack": [pygame.K_l],
     "pause": [pygame.K_p],
     "restart": [pygame.K_r],
     "quit": [pygame.K_ESCAPE],

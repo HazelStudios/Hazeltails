@@ -7,9 +7,11 @@ from constants import (
     ACTION_LAND,
     ACTION_MOVE,
     ACTION_STOP,
+    ACTION_ATTACK,
     ANIMATION_IDLE,
 )
 from entities.hittable import Hittable
+from entities.melee.melee_weapon import MeleeWeapon
 from entities.projectile.weapon import Weapon
 from settings import (
     GRAVITY,
@@ -17,7 +19,7 @@ from settings import (
     PLAYER_SIZE,
 )
 from system.fsm import FSM
-from entities.player.hazel_states import IdleState, WalkState, JumpState, FallState, DeadState
+from entities.player.hazel_states import IdleState, WalkState, JumpState, AttackState, FallState, DeadState
 
 
 class Hazel(Hittable):
@@ -26,6 +28,7 @@ class Hazel(Hittable):
     walk_state = WalkState()
     jump_state = JumpState()
     fall_state = FallState()
+    attack_state = AttackState()
     dead_state = DeadState()
 
     transitions = {
@@ -33,30 +36,38 @@ class Hazel(Hittable):
         (idle_state, ACTION_MOVE): walk_state,
         (idle_state, ACTION_JUMP): jump_state,
         (idle_state, ACTION_FALL): fall_state,
+        (idle_state, ACTION_ATTACK): attack_state,
         (idle_state, ACTION_DIE): dead_state,
         # Walk transitions
         (walk_state, ACTION_STOP): idle_state,
         (walk_state, ACTION_JUMP): jump_state,
         (walk_state, ACTION_FALL): fall_state,
+        (walk_state, ACTION_ATTACK): attack_state,
         (walk_state, ACTION_DIE): dead_state,
         # Jump transitions
         (jump_state, ACTION_FALL): fall_state,
         (jump_state, ACTION_LAND): idle_state,
         (jump_state, ACTION_MOVE): walk_state,
+        (jump_state, ACTION_ATTACK): attack_state,
         (jump_state, ACTION_DIE): dead_state,
         # Fall transitions
         (fall_state, ACTION_LAND): idle_state,
         (fall_state, ACTION_MOVE): walk_state,
+        (fall_state, ACTION_ATTACK): attack_state,
         (fall_state, ACTION_DIE): dead_state,
+        # Attack transitions
+        (attack_state, ACTION_DIE): dead_state,
     }
 
-    def __init__(self, spawn: tuple[int, int], weapon: Weapon):
+    def __init__(self, spawn: tuple[int, int], weapon: Weapon, melee: MeleeWeapon):
         self.position = pygame.Vector2(spawn)
         self.velocity = pygame.Vector2()
         self.rect = pygame.Rect(spawn, PLAYER_SIZE)
         self.on_ground = False
         self.facing = 1
         self.weapon = weapon
+        self.melee = melee
+        self.attack_timer = 0.0
         self.current_animation = ANIMATION_IDLE
         self.fsm = FSM(self.idle_state, transitions=self.transitions, actor=self)
 
@@ -75,6 +86,11 @@ class Hazel(Hittable):
         """Forward the jump action to the current state."""
         self.fsm.handle_command(self, ACTION_JUMP)
 
+    def melee_attack(self) -> None:
+        """Start a melee attack if off cooldown, the transition table decides from which states."""
+        if self.melee.can_attack():
+            self.fsm.trigger(ACTION_ATTACK, self)
+
     def shoot(self) -> None:
         """Fire horizontally towards the facing side."""
         x = self.rect.right if self.facing > 0 else self.rect.left
@@ -83,6 +99,7 @@ class Hazel(Hittable):
     def update(self, dt: float, platforms: list[pygame.Rect]) -> None:
         """Advance physics simulation, resolve collisions per axis, and synchronize state machine."""
         self.weapon.update(dt)
+        self.melee.update(dt)
         self.update_hit_flash(dt)
         self.velocity.y = min(self.velocity.y + GRAVITY * dt, MAX_FALL_SPEED)
 

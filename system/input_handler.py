@@ -1,6 +1,6 @@
 import pygame
 
-from commands.player import Command, JumpCommand, LeftCommand, RightCommand, ShootCommand, StopCommand
+from commands.player import Command, JumpCommand, LeftCommand, RightCommand, ShootCommand, StopCommand, AttackCommand
 from settings import KEY_BINDINGS
 
 
@@ -11,6 +11,7 @@ class InputHandler:
         self._pending_commands: list[Command] = []
         self._jump_command = JumpCommand()
         self._shoot_command = ShootCommand()
+        self._attack_command = AttackCommand()
         self._movement_commands = {
             -1: LeftCommand(),
             0: StopCommand(),
@@ -20,6 +21,11 @@ class InputHandler:
     def handle_event(self, event):
         if event.type == pygame.KEYDOWN and event.key in KEY_BINDINGS["jump"]:
             self._pending_commands.append(self._jump_command)
+            # Right click mouse button is also melee attack
+        elif (event.type == pygame.KEYDOWN and event.key in KEY_BINDINGS["melee_attack"]) or (
+            event.type == pygame.MOUSEBUTTONDOWN and event.button == 3
+        ):
+            self._pending_commands.append(self._attack_command)
 
     def get_commands(self) -> list[Command]:
         """Sample movement each step and consume queued actions exactly once"""
