@@ -17,6 +17,9 @@ from settings import (
     GRAVITY,
     MAX_FALL_SPEED,
     PLAYER_SIZE,
+    COYOTE_TIME,
+    JUMP_BUFFER_TIME,
+    JUMP_SPEED,
 )
 from system.fsm import FSM
 from entities.player.hazel_states import IdleState, WalkState, JumpState, AttackState, FallState, DeadState
@@ -64,6 +67,8 @@ class Hazel(Hittable):
         self.velocity = pygame.Vector2()
         self.rect = pygame.Rect(spawn, PLAYER_SIZE)
         self.on_ground = False
+        self.coyote_timer = 0.0
+        self.jump_buffer_timer = 0.0
         self.facing = 1
         self.weapon = weapon
         self.melee = melee
@@ -83,9 +88,20 @@ class Hazel(Hittable):
         self.fsm.handle_command(self, action, direction)
 
     def jump(self) -> None:
-        """Forward the jump action to the current state."""
+        """Buffer the jump, then forward it to the current state."""
+        self.jump_buffer_timer = JUMP_BUFFER_TIME
         self.fsm.handle_command(self, ACTION_JUMP)
 
+    def try_jump(self) -> bool:
+        """Jump if on ground or within coyote time."""
+        if self.coyote_timer <= 0.0:
+            return False
+        self.velocity.y = -JUMP_SPEED
+        self.on_ground = False
+        self.coyote_timer = 0.0
+        self.jump_buffer_timer = 0.0
+        return True
+    
     def melee_attack(self) -> None:
         """Start a melee attack if off cooldown, the transition table decides from which states."""
         if self.melee.can_attack():
@@ -140,6 +156,17 @@ class Hazel(Hittable):
                 and self.rect.right > platform.left
                 for platform in platforms
             )
+
+        # If on ground resets grace timer
+        if self.on_ground:
+            self.coyote_timer = COYOTE_TIME
+        else:
+            self.coyote_timer = max(0.0, self.coyote_timer - dt)
+
+        # A jump pressed shortly before landing is replayed once the ground is reached
+        self.jump_buffer_timer = max(0.0, self.jump_buffer_timer - dt)
+        if self.jump_buffer_timer > 0 and self.on_ground:
+            self.fsm.handle_command(self, ACTION_JUMP)
 
         # Update the FSM after physics to ensure the state reflects the current situation
         self.fsm.update(self, dt)

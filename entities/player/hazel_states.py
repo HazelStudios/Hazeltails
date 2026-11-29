@@ -11,7 +11,7 @@ from constants import (
     ANIMATION_WALK,
     ANIMATION_ATTACK,
 )
-from settings import JUMP_SPEED, PLAYER_SPEED
+from settings import PLAYER_SPEED
 from system.fsm import State
 
 
@@ -25,9 +25,7 @@ class IdleState(State):
         if command == ACTION_MOVE and value:
             actor.velocity.x = value * PLAYER_SPEED
             return actor.walk_state
-        if command == ACTION_JUMP and actor.on_ground:
-            actor.velocity.y = -JUMP_SPEED
-            actor.on_ground = False
+        if command == ACTION_JUMP and actor.try_jump():
             return actor.jump_state
         return None
 
@@ -47,9 +45,7 @@ class WalkState(State):
         elif command == ACTION_STOP:
             actor.velocity.x = 0
             return actor.idle_state
-        elif command == ACTION_JUMP and actor.on_ground:
-            actor.velocity.y = -JUMP_SPEED
-            actor.on_ground = False
+        elif command == ACTION_JUMP and actor.try_jump():
             return actor.jump_state
         return None
 
@@ -86,9 +82,8 @@ class AttackState(State):
             actor.velocity.x = value * PLAYER_SPEED
         elif command == ACTION_STOP:
             actor.velocity.x = 0
-        elif command == ACTION_JUMP and actor.on_ground:
-            actor.velocity.y = -JUMP_SPEED
-            actor.on_ground = False
+        elif command == ACTION_JUMP:
+            actor.try_jump()
         return None
 
     def update(self, actor, dt):
@@ -115,6 +110,9 @@ class FallState(State):
             actor.velocity.x = value * PLAYER_SPEED
         elif command == ACTION_STOP:
             actor.velocity.x = 0
+        # A jump just after leaving the ground or a buffered jump on landing
+        elif command == ACTION_JUMP and actor.try_jump():
+            return actor.jump_state
         return None
 
     def update(self, actor, dt):

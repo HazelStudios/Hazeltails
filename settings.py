@@ -18,6 +18,8 @@ PLAYER_SPEED = 250.0
 JUMP_SPEED = 800.0
 GRAVITY = 1800.0
 MAX_FALL_SPEED = 900.0
+COYOTE_TIME = 0.08  # seconds of grace after leaving a platform to still jump
+JUMP_BUFFER_TIME = 0.08  # seconds a jump pressed before landing is remembered
 
 # NPC Flyweight & Pathfinding settings
 NPC_SIZE = (32, 48)
