@@ -7,6 +7,7 @@ ACTION_JUMP: Final = "jump"
 ACTION_FALL: Final = "fall"
 ACTION_LAND: Final = "land"
 ACTION_DIE: Final = "die"
+ACTION_ATTACK: Final = "attack"
 
 # Actions for NPC state machine.
 ACTION_SEARCH: Final = "search"
@@ -21,3 +22,4 @@ ANIMATION_FALL: Final = "fall"
 ANIMATION_DEAD: Final = "die"
 ANIMATION_SEARCH: Final = "search"
 ANIMATION_RETURN: Final = "return"
+ANIMATION_ATTACK: Final = "attack"

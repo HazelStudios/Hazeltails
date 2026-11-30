@@ -25,6 +25,9 @@ class StopCommand(Command):
     def execute(self, player: Hazel) -> None:
         player.move(0)
 
+class AttackCommand(Command):
+    def execute(self, player: Hazel) -> None:
+        player.melee_attack()
 
 class ShootCommand(Command):
     def execute(self, player: Hazel) -> None:

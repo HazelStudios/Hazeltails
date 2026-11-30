@@ -18,6 +18,8 @@ PLAYER_SPEED = 250.0
 JUMP_SPEED = 800.0
 GRAVITY = 1800.0
 MAX_FALL_SPEED = 900.0
+COYOTE_TIME = 0.08  # seconds of grace after leaving a platform to still jump
+JUMP_BUFFER_TIME = 0.08  # seconds a jump pressed before landing is remembered
 
 # NPC Flyweight & Pathfinding settings
 NPC_SIZE = (32, 48)
@@ -34,6 +36,16 @@ PROJECTILE_LIFETIME = 1.5
 PROJECTILE_COOLDOWN = 0.60
 PROJECTILE_COLOR = (255, 220, 40)
 PROJECTILE_POOL_SIZE = 16
+
+# Melee Attack settings
+MELEE_ATTACK_RANGE = 25.0
+MELEE_ATTACK_SIZE = 40.0
+MELEE_ATTACK_OFFSET = (5, -5)
+MELEE_ATTACK_COOLDOWN = 0.75
+MELEE_ATTACK_STARTUP = 0.20
+MELEE_ATTACK_ACTIVE = 0.15
+MELEE_ATTACK_RECOVERY = 0.10
+MELEE_ATTACK_COLOR = (255, 0, 255)
 
 # Collision settings
 COLLISION_CELL_SIZE = 128
@@ -75,6 +87,7 @@ KEY_BINDINGS = {
     ACTION_JUMP: [pygame.K_SPACE],
     ACTION_SEARCH: [pygame.K_m],
     "shoot": [pygame.K_k],
+    "melee_attack": [pygame.K_l],
     "pause": [pygame.K_p],
     "restart": [pygame.K_r],
     "quit": [pygame.K_ESCAPE],
