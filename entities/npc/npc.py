@@ -4,7 +4,7 @@ from entities.hittable import Hittable
 from entities.npc.flyweight import NPCFlyweight
 from settings import GRAVITY, MAX_FALL_SPEED
 from system.fsm import FSM
-from system.pathfinding import PlatformNavGraph
+from system.pathfinding import PlatformNavGraph, Waypoint
 
 
 class NPC(Hittable):
@@ -28,7 +28,7 @@ class NPC(Hittable):
         self.current_animation = ANIMATION_IDLE
 
         # External A* pathfinding data
-        self.path: list[tuple[pygame.Vector2, str]] = []
+        self.path: list[Waypoint] = []
         self.repath_timer: float = 0.0
 
         self.fsm = FSM(
@@ -36,6 +36,13 @@ class NPC(Hittable):
             transitions=self.flyweight.transitions,
             actor=self,
         )
+
+    def respawn(self):
+        self.position.update(self.spawn)
+        self.rect.topleft = self.spawn
+        self.velocity.update(0, 0)
+        self.path.clear()
+        self.fsm.change_state(self.flyweight.idle_state, self)
 
     def set_animation(self, anim_name):
         """Update current animation identifier for renderer integration."""
