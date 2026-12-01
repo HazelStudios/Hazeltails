@@ -100,10 +100,21 @@ TEXT_COLOR = (235, 235, 235)
 
 NPC_STALKER = {
     "behavior": "stalker",  # key in entities.npc.behaviors.NPC_BEHAVIORS
+    "melee": {
+        "range": NPC_ATTACK_RANGE,
+        "size": NPC_ATTACK_SIZE,
+        "startup": NPC_ATTACK_STARTUP,
+        "active": NPC_ATTACK_ACTIVE,
+        "recovery": NPC_ATTACK_RECOVERY,
+        "cooldown": NPC_ATTACK_COOLDOWN,
+        "offset": NPC_ATTACK_OFFSET,
+        "damage": NPC_ATTACK_DAMAGE,
+    },
     "size": NPC_SIZE,
     "speed": NPC_SPEED,
     "jump_speed": NPC_JUMP_SPEED,
     "search_range": NPC_SEARCH_RANGE,
+    "repath_interval": NPC_REPATH_INTERVAL,
     "color": NPC_COLOR,
     "max_health": NPC_MAX_HEALTH,
     "respawn_delay": NPC_RESPAWN_DELAY,

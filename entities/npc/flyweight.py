@@ -1,32 +1,47 @@
 import logging
+from dataclasses import dataclass
+
+from entities.melee.melee_stats import MeleeStats
 from entities.npc.behaviors import NPC_BEHAVIORS, NPCBehavior
 
 logger = logging.getLogger(__name__)
 
 
+@dataclass(frozen=True)
 class NPCFlyweight:
+    """Everything that defines an NPC type, shared by every NPC of that type"""
+    behavior: NPCBehavior
+    melee: MeleeStats
+    size: tuple[int, int]
+    speed: float
+    jump_speed: float
+    search_range: float
+    repath_interval: float
+    color: tuple[int, int, int]
+    max_health: float
+    respawn_delay: float
+    vision_size: tuple[int, int]
+    memory_time: float
+    wander_speed: float
+    wander_range: float
+    wander_pause: tuple[float, float]
+    trip_timeout: float
+    return_timeout: float
+    investigate_distance: float
+    look_time: float
+    attack_min_gap: float
+    attack_decision_size: tuple[int, int]
 
-    def __init__(self, shared_state: dict):
-        self._shared_state = shared_state
-        self.size: tuple[int, int] = shared_state["size"]
-        self.speed: float = shared_state["speed"]
-        self.jump_speed: float = shared_state["jump_speed"]
-        self.search_range: float = shared_state["search_range"]
-        self.color: tuple[int, int, int] = shared_state["color"]
-        self.max_health: float = shared_state["max_health"]
-        self.respawn_delay: float = shared_state["respawn_delay"]
-        self.vision_size: tuple[int, int] = shared_state["vision_size"]
-        self.memory_time: float = shared_state["memory_time"]
-        self.wander_speed: float = shared_state["wander_speed"]
-        self.wander_range: float = shared_state["wander_range"]
-        self.wander_pause: tuple[float, float] = shared_state["wander_pause"]
-        self.trip_timeout: float = shared_state["trip_timeout"]
-        self.return_timeout: float = shared_state["return_timeout"]
-        self.investigate_distance: float = shared_state["investigate_distance"]
-        self.look_time: float = shared_state["look_time"]
-        self.attack_min_gap: float = shared_state["attack_min_gap"]
-        self.attack_decision_size: tuple[int, int] = shared_state["attack_decision_size"]
-        self.behavior: NPCBehavior = NPC_BEHAVIORS[shared_state["behavior"]]
+    @classmethod
+    def from_dict(cls, data: dict) -> "NPCFlyweight":
+        """Build from a settings dict, missing or unknown keys fail here instead of mid-game"""
+        fields = dict(data)
+        name = fields["behavior"]
+        if name not in NPC_BEHAVIORS:
+            raise ValueError(f"Unknown NPC behavior '{name}', expected one of {sorted(NPC_BEHAVIORS)}")
+        fields["behavior"] = NPC_BEHAVIORS[name]
+        fields["melee"] = MeleeStats(**fields["melee"])
+        return cls(**fields)
 
 
 class NPCFlyweightFactory:
@@ -34,7 +49,7 @@ class NPCFlyweightFactory:
     def __init__(self, initial_flyweights: list[dict]):
         self._flyweights: dict[str, NPCFlyweight] = {}
         for state in initial_flyweights:
-            self._flyweights[self.get_key(state)] = NPCFlyweight(state)
+            self._flyweights[self.get_key(state)] = NPCFlyweight.from_dict(state)
 
     def get_key(self, state: dict):
         return "_".join(f"{k}:{state[k]}" for k in sorted(state.keys()))
@@ -44,7 +59,7 @@ class NPCFlyweightFactory:
 
         if not self._flyweights.get(key):
             logger.debug("NPCFlyweightFactory: Can't find a flyweight, creating new one.")
-            self._flyweights[key] = NPCFlyweight(shared_state)
+            self._flyweights[key] = NPCFlyweight.from_dict(shared_state)
         else:
             logger.debug("NPCFlyweightFactory: Reusing existing flyweight.")
 

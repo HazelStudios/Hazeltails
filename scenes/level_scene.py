@@ -26,15 +26,7 @@ from settings import (
     MELEE_ATTACK_RECOVERY,
     MELEE_ATTACK_SIZE,
     MELEE_ATTACK_STARTUP,
-    NPC_ATTACK_ACTIVE,
-    NPC_ATTACK_COOLDOWN,
-    NPC_ATTACK_DAMAGE,
     NPC_ATTACK_DECISION_COLOR,
-    NPC_ATTACK_OFFSET,
-    NPC_ATTACK_RANGE,
-    NPC_ATTACK_RECOVERY,
-    NPC_ATTACK_SIZE,
-    NPC_ATTACK_STARTUP,
     NPC_HEALTH_BAR_GAP,
     NPC_HEALTH_BAR_SIZE,
     NPC_STALKER,
@@ -91,16 +83,6 @@ class LevelScene(Scene):
             offset=MELEE_ATTACK_OFFSET,
             damage=MELEE_ATTACK_DAMAGE,
         )
-        self.npc_melee_stats = MeleeStats(
-            range=NPC_ATTACK_RANGE,
-            size=NPC_ATTACK_SIZE,
-            startup=NPC_ATTACK_STARTUP,
-            active=NPC_ATTACK_ACTIVE,
-            recovery=NPC_ATTACK_RECOVERY,
-            cooldown=NPC_ATTACK_COOLDOWN,
-            offset=NPC_ATTACK_OFFSET,
-            damage=NPC_ATTACK_DAMAGE,
-        )
         self.projectile_manager = ProjectileManager(PROJECTILE_POOL_SIZE, COLLISION_CELL_SIZE)
         self.projectile_manager.set_obstacles(self.level.platforms)
         self.melee_targets = SpatialGrid(COLLISION_CELL_SIZE)
@@ -139,7 +121,7 @@ class LevelScene(Scene):
                 flyweight=self.stalker_flyweight,
                 nav_graph=self.nav_graph,
                 target=self.player,
-                melee=MeleeWeapon(self.npc_melee_stats, self.npc_targets),
+                melee=MeleeWeapon(self.stalker_flyweight.melee, self.npc_targets),
             )
         ]
         self.input_handler.clear()

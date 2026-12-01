@@ -13,7 +13,6 @@ from constants import (
     ANIMATION_SEARCH,
     ANIMATION_WALK,
 )
-from settings import NPC_REPATH_INTERVAL
 from system.fsm import State
 
 
@@ -134,7 +133,7 @@ class NPCSearchState(State):
 
         data.repath_timer -= dt
         if data.repath_timer <= 0.0 and actor.on_ground:
-            data.repath_timer = NPC_REPATH_INTERVAL
+            data.repath_timer = actor.flyweight.repath_interval
             if perception.heading_to_last_seen and not visible:
                 goal = perception.last_seen
             else:
