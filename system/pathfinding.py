@@ -186,6 +186,9 @@ class PlatformNavGraph:
         self.edges[i] = node_edges
         return node_edges
 
+    def has_ground_below(self, x: float, y: float) -> bool:
+        return any(p.left <= x < p.right and p.top >= y for p in self.walkable)
+
     def get_nearest_node(self, point):
         if not self.nodes:
             return None

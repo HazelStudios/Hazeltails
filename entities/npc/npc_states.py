@@ -65,6 +65,12 @@ class _PathFollowMixin:
         else:
             actor.velocity.x = 0
 
+        # walking must never end in a pit
+        if waypoint.action == PathAction.WALK and actor.on_ground and actor.velocity.x:
+            front = actor.rect.right if actor.velocity.x > 0 else actor.rect.left - 1
+            if not actor.nav_graph.has_ground_below(front, actor.rect.bottom):
+                actor.velocity.x = 0
+
         if waypoint.action == PathAction.JUMP and actor.on_ground:
             actor.velocity.y = -actor.flyweight.jump_speed
             actor.on_ground = False
