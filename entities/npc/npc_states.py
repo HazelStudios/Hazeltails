@@ -97,7 +97,7 @@ class NPCSearchState(State, _PathFollowMixin):
             actor.fsm.trigger(ACTION_IDLE, actor)
             return
 
-        if actor.rect.colliderect(actor.target.rect):
+        if not actor.target.is_alive:
             actor.fsm.trigger(ACTION_RETURN, actor)
             return
 
