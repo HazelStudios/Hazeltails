@@ -14,6 +14,7 @@ from settings import (
     NAV_MAX_DROP_X,
     NAV_MAX_FLIGHT_TIME,
     NAV_MAX_REACH_X,
+    NPC_EDGE_WAYPOINT_TOLERANCE_X,
     NPC_WAYPOINT_STEP,
 )
 
@@ -180,7 +181,11 @@ class PlatformNavGraph:
             if -dy > self.jump_speed ** 2 / (2 * GRAVITY):
                 continue
 
-            if self._simulate_jump(a, b, plat_a, plat_b, nearby_platforms):
+            slack = NPC_EDGE_WAYPOINT_TOLERANCE_X
+            if all(
+                self._simulate_jump(a + (offset, 0), b, plat_a, plat_b, nearby_platforms)
+                for offset in (-slack, 0, slack)
+            ):
                 cost = math.hypot(dx, dy * 1.3) + 30.0
                 node_edges.append((j, cost, PathAction.JUMP))
 

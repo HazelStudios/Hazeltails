@@ -9,6 +9,4 @@ class MeleeStats:
     recovery: float  # seconds after the hitbox until the attack ends
     cooldown: float
     damage: float
-    knockback_speed: float
-    knockback_time: float
     offset: tuple[int, int]  # offset of the hitbox from the owner (x, y)

@@ -3,11 +3,13 @@ import random
 import pygame
 from constants import (
     ACTION_ATTACK,
+    ACTION_RETURN,
     ACTION_SEARCH,
     ACTION_WANDER,
     ANIMATION_ATTACK,
     ANIMATION_DEAD,
     ANIMATION_IDLE,
+    ANIMATION_RETURN,
     ANIMATION_SEARCH,
     ANIMATION_WALK,
 )
@@ -75,13 +77,49 @@ class _PathFollowMixin:
         return False
 
 
-class NPCWanderState(State, _PathFollowMixin):
-    """Explore the level: travel to a random spot, rest, repeat until the target is seen"""
-
+class NPCWanderState(State):
     def enter(self, actor):
         super().enter(actor)
         actor.heading_to_last_seen = False
-        self._rest(actor)
+        actor.path.clear()
+        actor.velocity.x = 0
+        actor.wander_center = actor.rect.centerx
+        actor.wander_timer = 0.0
+        actor.set_animation(ANIMATION_IDLE)
+
+    def update(self, actor, dt: float):
+        if actor.on_ground and actor.can_see_target():
+            actor.fsm.trigger(ACTION_SEARCH, actor)
+            return
+        if not actor.on_ground:
+            return
+
+        actor.wander_timer -= dt
+        if actor.wander_timer > 0.0:
+            return
+
+        offset = actor.rect.centerx - actor.wander_center
+        at_limit = offset * actor.wander_direction >= actor.flyweight.wander_range / 2
+        front = actor.rect.right if actor.wander_direction > 0 else actor.rect.left - 1
+        if at_limit or not actor.nav_graph.has_ground_at(front, actor.rect.bottom):
+            actor.wander_direction *= -1
+            actor.wander_timer = random.uniform(*actor.flyweight.wander_pause)
+            actor.velocity.x = 0
+            actor.set_animation(ANIMATION_IDLE)
+            return
+
+        actor.velocity.x = actor.wander_direction * actor.flyweight.wander_speed
+        actor.set_animation(ANIMATION_WALK)
+
+
+class NPCReturnState(State, _PathFollowMixin):
+    def enter(self, actor):
+        super().enter(actor)
+        actor.heading_to_last_seen = False
+        actor.velocity.x = 0
+        actor.path = actor.nav_graph.find_path(actor.rect.midbottom, actor.spawn_foot)
+        actor.wander_timer = actor.flyweight.return_timeout
+        actor.set_animation(ANIMATION_RETURN)
 
     def update(self, actor, dt: float):
         if actor.on_ground and actor.can_see_target():
@@ -89,32 +127,9 @@ class NPCWanderState(State, _PathFollowMixin):
             return
 
         actor.wander_timer -= dt
-        if actor.path:
-            arrived = self._follow_current_path(actor, actor.flyweight.wander_speed)
-            if arrived or (actor.wander_timer <= 0.0 and actor.on_ground):
-                self._rest(actor)
-        elif actor.on_ground and actor.wander_timer <= 0.0:
-            self._start_trip(actor)
-
-    def _rest(self, actor):
-        actor.velocity.x = 0
-        actor.path.clear()
-        actor.wander_timer = random.uniform(*actor.flyweight.wander_pause)
-        actor.set_animation(ANIMATION_IDLE)
-
-    def _start_trip(self, actor):
-        nearest, farthest = actor.flyweight.wander_distance
-        spots = [
-            node for node in actor.nav_graph.nodes
-            if nearest <= abs(node.x - actor.rect.centerx) <= farthest
-        ]
-        if spots:
-            actor.path = actor.nav_graph.find_path(actor.rect.midbottom, random.choice(spots))
-        if not actor.path:
-            self._rest(actor)
-            return
-        actor.wander_timer = actor.flyweight.wander_timeout
-        actor.set_animation(ANIMATION_WALK)
+        arrived = self._follow_current_path(actor, actor.flyweight.wander_speed)
+        if actor.on_ground and (arrived or actor.wander_timer <= 0.0):
+            actor.fsm.trigger(ACTION_WANDER, actor)
 
 
 class NPCSearchState(State, _PathFollowMixin):
@@ -130,13 +145,13 @@ class NPCSearchState(State, _PathFollowMixin):
         self._remember_target(actor, visible, dt)
         target_gone = actor.target is None or not actor.target.is_alive
         if actor.heading_to_last_seen:
-            patience = actor.flyweight.wander_timeout
+            patience = actor.flyweight.trip_timeout
         else:
             patience = actor.flyweight.memory_time
         forgotten = actor.lost_timer >= patience
         # Only give up on the ground, so a jump is never cut short
         if actor.on_ground and (target_gone or forgotten):
-            actor.fsm.trigger(ACTION_WANDER, actor)
+            actor.fsm.trigger(ACTION_RETURN, actor)
             return
 
         if actor.on_ground and not target_gone and self._engage(actor):
@@ -259,7 +274,7 @@ class NPCInvestigateState(State, _PathFollowMixin):
             if arrived or (actor.wander_timer <= 0.0 and actor.on_ground):
                 self._look(actor)
         elif actor.on_ground and actor.wander_timer <= 0.0:
-            actor.fsm.trigger(ACTION_WANDER, actor)
+            actor.fsm.trigger(ACTION_RETURN, actor)
 
     def _go_check(self, actor):
         actor.hit_pending = False
@@ -273,7 +288,7 @@ class NPCInvestigateState(State, _PathFollowMixin):
             spot = min(spots, key=lambda node: abs(node.x - goal_x) + 3 * abs(node.y - actor.rect.bottom))
             actor.path = actor.nav_graph.find_path(actor.rect.midbottom, spot)
         if actor.path:
-            actor.wander_timer = actor.flyweight.wander_timeout
+            actor.wander_timer = actor.flyweight.trip_timeout
         else:
             self._look(actor)
 
@@ -282,19 +297,6 @@ class NPCInvestigateState(State, _PathFollowMixin):
         actor.path.clear()
         actor.facing = actor.hit_side
         actor.wander_timer = actor.flyweight.look_time
-
-
-class NPCKnockbackState(State):
-    def enter(self, actor):
-        super().enter(actor)
-        actor.path.clear()
-
-    def update(self, actor, dt: float):
-        actor.knockback_timer -= dt
-        if actor.knockback_timer > 0:
-            return None
-        actor.velocity.x = 0
-        return actor.interrupted_state if actor.on_ground else None
 
 
 class NPCDeadState(State):

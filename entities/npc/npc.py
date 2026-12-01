@@ -1,5 +1,5 @@
 import pygame
-from constants import ACTION_DIE, ACTION_INVESTIGATE, ACTION_KNOCKBACK, ACTION_WANDER, ANIMATION_IDLE
+from constants import ACTION_DIE, ACTION_INVESTIGATE, ACTION_WANDER, ANIMATION_IDLE
 from entities.health import Health
 from entities.hittable import Hittable
 from entities.melee.melee_weapon import MeleeWeapon
@@ -39,9 +39,9 @@ class NPC(Hittable):
         self.attack_timer: float = 0.0  # time since the current swing started
         self.gaze: int = 0  # side a state wants it to look at, 0 to look where it walks
         self.dead_timer: float = 0.0
-        self.knockback_timer: float = 0.0
-        self.interrupted_state = None  # state to resume after a knockback
-        self.wander_timer: float = 0.0  # rest left, or time left to finish a trip
+        self.wander_timer: float = 0.0  # rest left, or time left to reach a spot
+        self.wander_center: float = 0.0  # middle of the area it paces
+        self.wander_direction: int = 1
         self.lost_timer: float = 0.0  # time since the target was last seen
         self.last_seen = pygame.Vector2()  # where the target last stood in sight
         self.heading_to_last_seen = False
@@ -64,17 +64,6 @@ class NPC(Hittable):
         self.lost_timer = 0.0
         self.fsm.trigger(ACTION_INVESTIGATE, self)
 
-    def knock_back(self, direction: int, speed: float, duration: float):
-        if not self.is_alive:
-            return
-        if self.fsm.current is not self.flyweight.knockback_state:
-            # A push cancels the swing, afterwards it goes back to chasing
-            attacking = self.fsm.current is self.attack_state
-            self.interrupted_state = self.flyweight.search_state if attacking else self.fsm.current
-        self.velocity.x = direction * speed
-        self.knockback_timer = duration
-        self.fsm.trigger(ACTION_KNOCKBACK, self)
-
     def respawn(self):
         self.health.reset()
         self.hit_flash_timer = 0.0
@@ -83,7 +72,16 @@ class NPC(Hittable):
         self.rect.topleft = self.spawn
         self.velocity.update(0, 0)
         self.path.clear()
+        self.facing = 1
+        self.wander_center = self.rect.centerx
+        self.wander_direction = 1
+        self.wander_timer = 0.0
         self.fsm.trigger(ACTION_WANDER, self)
+
+    @property
+    def spawn_foot(self) -> tuple[float, float]:
+        width, height = self.flyweight.size
+        return (self.spawn[0] + width / 2, self.spawn[1] + height)
 
     @property
     def attack_state(self):
@@ -165,8 +163,8 @@ class NPC(Hittable):
         self.gaze = 0
         self.fsm.update(self, dt)
 
-        # It looks where it walks, being pushed does not turn it around
+        # It looks where it walks
         if self.gaze:
             self.facing = self.gaze
-        elif self.velocity.x and self.fsm.current is not self.flyweight.knockback_state:
+        elif self.velocity.x:
             self.facing = 1 if self.velocity.x > 0 else -1
