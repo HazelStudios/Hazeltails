@@ -78,6 +78,7 @@ class NPCWanderState(State, _PathFollowMixin):
 
     def enter(self, actor):
         super().enter(actor)
+        actor.heading_to_last_seen = False
         self._rest(actor)
 
     def update(self, actor, dt: float):
@@ -123,9 +124,14 @@ class NPCSearchState(State, _PathFollowMixin):
         actor.set_animation(ANIMATION_SEARCH)
 
     def update(self, actor, dt: float):
-        actor.lost_timer = 0.0 if actor.can_see_target() else actor.lost_timer + dt
+        visible = actor.can_see_target()
+        self._remember_target(actor, visible, dt)
         target_gone = actor.target is None or not actor.target.is_alive
-        forgotten = actor.lost_timer >= actor.flyweight.memory_time
+        if actor.heading_to_last_seen:
+            patience = actor.flyweight.wander_timeout
+        else:
+            patience = actor.flyweight.memory_time
+        forgotten = actor.lost_timer >= patience
         # Only give up on the ground, so a jump is never cut short
         if actor.on_ground and (target_gone or forgotten):
             actor.fsm.trigger(ACTION_WANDER, actor)
@@ -134,13 +140,34 @@ class NPCSearchState(State, _PathFollowMixin):
         actor.repath_timer -= dt
         if actor.repath_timer <= 0.0 and actor.on_ground:
             actor.repath_timer = NPC_REPATH_INTERVAL
+            if actor.heading_to_last_seen and not visible:
+                goal = actor.last_seen
+            else:
+                goal = actor.target.rect.midbottom
             actor.path = actor.nav_graph.find_path(
                 actor.rect.midbottom,
-                actor.target.rect.midbottom,
+                goal,
                 max_range=actor.flyweight.search_range,
             )
 
         self._follow_current_path(actor)
+
+    def _remember_target(self, actor, visible: bool, dt: float):
+        if visible:
+            actor.lost_timer = 0.0
+            if actor.target.on_ground:
+                actor.last_seen.update(actor.target.rect.midbottom)
+                actor.heading_to_last_seen = True
+            return
+
+        actor.lost_timer += dt
+        if actor.heading_to_last_seen and self._is_at(actor, actor.last_seen):
+            actor.heading_to_last_seen = False
+            actor.lost_timer = 0.0
+
+    def _is_at(self, actor, spot: pygame.Vector2) -> bool:
+        x, y = actor.rect.midbottom
+        return abs(spot.x - x) <= actor.rect.width and abs(spot.y - y) <= NPC_WAYPOINT_TOLERANCE_Y
 
 
 class NPCInvestigateState(State, _PathFollowMixin):

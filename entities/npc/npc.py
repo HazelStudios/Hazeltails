@@ -39,6 +39,8 @@ class NPC(Hittable):
         self.interrupted_state = None  # state to resume after a knockback
         self.wander_timer: float = 0.0  # rest left, or time left to finish a trip
         self.lost_timer: float = 0.0  # time since the target was last seen
+        self.last_seen = pygame.Vector2()  # where the target last stood in sight
+        self.heading_to_last_seen = False
         self.hit_side: int = 0  # side the last hit came from, 1 for right and -1 for left
         self.hit_pending = False  # a hit that still has to be investigated
 
