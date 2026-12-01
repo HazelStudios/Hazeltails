@@ -12,10 +12,11 @@ from system.pathfinding import PathAction, PlatformNavGraph, Waypoint
 class Perception:
     """What an NPC knows about its target: sight, last known spot and hits taken"""
 
-    def __init__(self, owner, target, vision_size: tuple[int, int]):
+    def __init__(self, owner, target, vision_size: tuple[int, int], obstacles: list[pygame.Rect]):
         self.owner = owner
         self.target = target
         self.vision_size = vision_size
+        self.obstacles = obstacles  # geometry that blocks the line of sight
         self.last_seen = pygame.Vector2()  # where the target last stood in sight
         self.heading_to_last_seen = False
         self.lost_timer: float = 0.0  # time since the target was last seen
@@ -42,7 +43,15 @@ class Perception:
         return rect
 
     def can_see_target(self) -> bool:
-        return self.has_target and self.vision_rect().colliderect(self.target.rect)
+        if not self.has_target or not self.vision_rect().colliderect(self.target.rect):
+            return False
+        # Seen if its center or its head is not hidden behind a platform
+        target = self.target.rect
+        return self._clear_line(target.center) or self._clear_line((target.centerx, target.top + 1))
+
+    def _clear_line(self, point: tuple[int, int]) -> bool:
+        eye = self.owner.rect.center
+        return not any(obstacle.clipline(eye, point) for obstacle in self.obstacles)
 
     def notice_hit(self, side: int):
         self.hit_side = side

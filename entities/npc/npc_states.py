@@ -66,8 +66,11 @@ class NPCWanderState(State):
 
         offset = actor.rect.centerx - data.center
         at_limit = offset * data.direction >= actor.flyweight.wander_range / 2
+        graph = actor.navigator.nav_graph
         front = actor.rect.right if data.direction > 0 else actor.rect.left - 1
-        if at_limit or not actor.navigator.nav_graph.has_ground_at(front, actor.rect.bottom):
+        no_ground = not graph.has_ground_at(front, actor.rect.bottom)
+        wall = graph.is_blocked(actor.rect.move(data.direction, 0))
+        if at_limit or no_ground or wall:
             data.direction *= -1
             data.timer = random.uniform(*actor.flyweight.wander_pause)
             actor.velocity.x = 0

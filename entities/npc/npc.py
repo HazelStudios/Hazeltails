@@ -34,7 +34,7 @@ class NPC(Hittable):
         self.gaze: int = 0  # side a state wants it to look at, 0 to look where it walks
         self.attack_timer: float = 0.0  # time since the current swing started
 
-        self.perception = Perception(self, target, flyweight.vision_size)
+        self.perception = Perception(self, target, flyweight.vision_size, nav_graph.platforms)
         self.navigator = PathFollower(self, nav_graph, flyweight.speed, flyweight.jump_speed)
 
         # Started after construction: entering a state reads self.fsm.data

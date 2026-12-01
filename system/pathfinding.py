@@ -47,6 +47,7 @@ class PlatformNavGraph:
         self.entity_width, self.entity_height = entity_size
         self.speed = speed
         self.jump_speed = jump_speed
+        self.platforms = platforms  # all solid geometry, walls included
         self.walkable: list[pygame.Rect] = [
             p for p in platforms if p.left >= 0 and p.width >= self.entity_width
         ]
@@ -194,6 +195,10 @@ class PlatformNavGraph:
 
     def has_ground_below(self, x: float, y: float) -> bool:
         return any(p.left <= x < p.right and p.top >= y for p in self.walkable)
+
+    def is_blocked(self, rect: pygame.Rect) -> bool:
+        """True if rect overlaps any solid platform or wall"""
+        return rect.collidelist(self.platforms) != -1
 
     def has_ground_at(self, x: float, y: float) -> bool:
         return any(p.left <= x < p.right and p.top == y for p in self.walkable)
