@@ -20,8 +20,8 @@ GRAVITY = 1800.0
 MAX_FALL_SPEED = 900.0
 COYOTE_TIME = 0.08  # seconds of grace after leaving a platform to still jump
 JUMP_BUFFER_TIME = 0.08  # seconds a jump pressed before landing is remembered
-PLAYER_MAX_HEALTH = 100
-PLAYER_INVULNERABILITY_TIME = 0.8  # seconds without damage after being hit
+PLAYER_MAX_HEALTH = 7
+PLAYER_INVULNERABILITY_TIME = 1.5  # seconds without damage after being hit
 PLAYER_RESPAWN_DELAY = 1.5  # seconds between dying and the level restarting
 
 # NPC Flyweight & Pathfinding settings
@@ -31,9 +31,9 @@ NPC_JUMP_SPEED = 800.0
 NPC_SEARCH_RANGE = 3000.0
 NPC_WAYPOINT_STEP = 64
 NPC_REPATH_INTERVAL = 0.25
-NPC_MAX_HEALTH = 60
+NPC_MAX_HEALTH = 25
 NPC_RESPAWN_DELAY = 3.0  # seconds between dying and coming back at the spawn
-NPC_VISION_SIZE = (250, 400)  # box in front of the NPC where it notices the player
+NPC_VISION_SIZE = (350, 250)  # box in front of the NPC where it notices the player
 NPC_VISION_COLOR = (255, 220, 120)
 NPC_MEMORY_TIME = 1.0  # seconds it keeps chasing after losing sight
 NPC_WANDER_SPEED = 130.0
@@ -44,16 +44,16 @@ NPC_INVESTIGATE_DISTANCE = 300.0  # how far it goes towards where a hit came fro
 NPC_LOOK_TIME = 1.5  # seconds it keeps looking once it gets there
 
 # NPC melee attack settings
-NPC_ATTACK_RANGE = 40.0
-NPC_ATTACK_SIZE = 40.0
+NPC_ATTACK_RANGE = 60.0
+NPC_ATTACK_SIZE = 75.0
 NPC_ATTACK_OFFSET = (5, -5)
 NPC_ATTACK_COOLDOWN = 1.0
-NPC_ATTACK_STARTUP = 0.35  # slower than the player's, time to dodge or hit first
-NPC_ATTACK_ACTIVE = 0.15
+NPC_ATTACK_STARTUP = 0.60  # slower than the player's, time to dodge or hit first
+NPC_ATTACK_ACTIVE = 0.20
 NPC_ATTACK_RECOVERY = 0.25
-NPC_ATTACK_DAMAGE = 15
+NPC_ATTACK_DAMAGE = 1
 NPC_ATTACK_MIN_GAP = 2  # space to the target below which it steps back
-NPC_ATTACK_DECISION_SIZE = (20, 24)
+NPC_ATTACK_DECISION_SIZE = (35, 42)
 NPC_ATTACK_DECISION_COLOR = (255, 130, 40)
 
 # Projectile settings
@@ -63,7 +63,7 @@ PROJECTILE_LIFETIME = 1.5
 PROJECTILE_COOLDOWN = 0.60
 PROJECTILE_COLOR = (255, 220, 40)
 PROJECTILE_POOL_SIZE = 16
-PROJECTILE_DAMAGE = 20
+PROJECTILE_DAMAGE = 5
 
 # Melee Attack settings
 MELEE_ATTACK_RANGE = 25.0
@@ -74,7 +74,7 @@ MELEE_ATTACK_STARTUP = 0.20
 MELEE_ATTACK_ACTIVE = 0.15
 MELEE_ATTACK_RECOVERY = 0.10
 MELEE_ATTACK_COLOR = (255, 0, 255)
-MELEE_ATTACK_DAMAGE = 5
+MELEE_ATTACK_DAMAGE = 3
 MELEE_ATTACK_KNOCKBACK_SPEED = 200.0
 MELEE_ATTACK_KNOCKBACK_TIME = 0.15  # seconds the target is pushed and cannot steer
 
