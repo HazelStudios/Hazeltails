@@ -11,8 +11,7 @@ ACTION_ATTACK: Final = "attack"
 
 # Actions for NPC state machine.
 ACTION_SEARCH: Final = "search"
-ACTION_RETURN: Final = "return"
-ACTION_IDLE: Final = "idle"
+ACTION_WANDER: Final = "wander"
 ACTION_KNOCKBACK: Final = "knockback"
 
 # Animation identifiers used until the animation system is implemented.
@@ -22,5 +21,4 @@ ANIMATION_JUMP: Final = "jump"
 ANIMATION_FALL: Final = "fall"
 ANIMATION_DEAD: Final = "die"
 ANIMATION_SEARCH: Final = "search"
-ANIMATION_RETURN: Final = "return"
 ANIMATION_ATTACK: Final = "attack"

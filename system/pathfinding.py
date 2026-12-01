@@ -167,7 +167,8 @@ class PlatformNavGraph:
                     drop_clearance = half_w + 10.0
                     valid_left_drop = is_left_edge_a and b.x <= (plat_a.left - drop_clearance)
                     valid_right_drop = is_right_edge_a and b.x >= (plat_a.right + drop_clearance)
-                    if valid_left_drop or valid_right_drop:
+                    reach = self.entity_width + self.speed * math.sqrt(2 * dy / GRAVITY)
+                    if (valid_left_drop or valid_right_drop) and dx <= reach:
                         node_edges.append((j, a.distance_to(b) + 15.0, PathAction.DROP))
                 continue
 

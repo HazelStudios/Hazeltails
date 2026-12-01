@@ -1,11 +1,10 @@
 import logging
-from constants import ACTION_DIE, ACTION_IDLE, ACTION_KNOCKBACK, ACTION_RETURN, ACTION_SEARCH
+from constants import ACTION_DIE, ACTION_KNOCKBACK, ACTION_SEARCH, ACTION_WANDER
 from entities.npc.npc_states import (
     NPCDeadState,
-    NPCIdleState,
     NPCKnockbackState,
-    NPCReturnState,
     NPCSearchState,
+    NPCWanderState,
 )
 
 logger = logging.getLogger(__name__)
@@ -24,28 +23,28 @@ class NPCFlyweight:
         self.contact_damage: float = shared_state["contact_damage"]
         self.contact_cooldown: float = shared_state["contact_cooldown"]
         self.respawn_delay: float = shared_state["respawn_delay"]
+        self.vision_size: tuple[int, int] = shared_state["vision_size"]
+        self.memory_time: float = shared_state["memory_time"]
+        self.wander_speed: float = shared_state["wander_speed"]
+        self.wander_distance: tuple[float, float] = shared_state["wander_distance"]
+        self.wander_pause: tuple[float, float] = shared_state["wander_pause"]
+        self.wander_timeout: float = shared_state["wander_timeout"]
 
-        self.idle_state = NPCIdleState()
+        self.wander_state = NPCWanderState()
         self.search_state = NPCSearchState()
-        self.return_state = NPCReturnState()
         self.knockback_state = NPCKnockbackState()
         self.dead_state = NPCDeadState()
 
         self.transitions = {
-            (self.idle_state, ACTION_SEARCH): self.search_state,
-            (self.idle_state, ACTION_KNOCKBACK): self.knockback_state,
-            (self.idle_state, ACTION_DIE): self.dead_state,
-            (self.search_state, ACTION_RETURN): self.return_state,
-            (self.search_state, ACTION_IDLE): self.idle_state,
+            (self.wander_state, ACTION_SEARCH): self.search_state,
+            (self.wander_state, ACTION_KNOCKBACK): self.knockback_state,
+            (self.wander_state, ACTION_DIE): self.dead_state,
+            (self.search_state, ACTION_WANDER): self.wander_state,
             (self.search_state, ACTION_KNOCKBACK): self.knockback_state,
             (self.search_state, ACTION_DIE): self.dead_state,
-            (self.return_state, ACTION_IDLE): self.idle_state,
-            (self.return_state, ACTION_SEARCH): self.search_state,
-            (self.return_state, ACTION_KNOCKBACK): self.knockback_state,
-            (self.return_state, ACTION_DIE): self.dead_state,
-            (self.knockback_state, ACTION_IDLE): self.idle_state,
+            (self.knockback_state, ACTION_WANDER): self.wander_state,
             (self.knockback_state, ACTION_DIE): self.dead_state,
-            (self.dead_state, ACTION_IDLE): self.idle_state,
+            (self.dead_state, ACTION_WANDER): self.wander_state,
         }
 
 

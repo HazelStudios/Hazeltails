@@ -1,6 +1,6 @@
 from pathlib import Path
 import pygame
-from constants import ACTION_JUMP, ACTION_SEARCH
+from constants import ACTION_JUMP
 
 BASE_DIR = Path(__file__).resolve().parent
 ASSETS_DIR = BASE_DIR / "assets"
@@ -35,6 +35,13 @@ NPC_MAX_HEALTH = 60
 NPC_CONTACT_DAMAGE = 15
 NPC_CONTACT_COOLDOWN = 1.0  # seconds between two contact hits
 NPC_RESPAWN_DELAY = 3.0  # seconds between dying and coming back at the spawn
+NPC_VISION_SIZE = (250, 400)  # box in front of the NPC where it notices the player
+NPC_VISION_COLOR = (255, 220, 120)
+NPC_MEMORY_TIME = 1.0  # seconds it keeps chasing after losing sight
+NPC_WANDER_SPEED = 130.0
+NPC_WANDER_DISTANCE = (150.0, 600.0)  # how far away the next spot to explore can be
+NPC_WANDER_PAUSE = (0.4, 1.2)  # shortest and longest rest between two trips
+NPC_WANDER_TIMEOUT = 8.0  # a trip taking longer than this is abandoned
 
 # Projectile settings
 PROJECTILE_RADIUS = 6
@@ -89,6 +96,12 @@ NPC_STALKER = {
     "contact_damage": NPC_CONTACT_DAMAGE,
     "contact_cooldown": NPC_CONTACT_COOLDOWN,
     "respawn_delay": NPC_RESPAWN_DELAY,
+    "vision_size": NPC_VISION_SIZE,
+    "memory_time": NPC_MEMORY_TIME,
+    "wander_speed": NPC_WANDER_SPEED,
+    "wander_distance": NPC_WANDER_DISTANCE,
+    "wander_pause": NPC_WANDER_PAUSE,
+    "wander_timeout": NPC_WANDER_TIMEOUT,
 }
 
 # Navigation graph tuning
@@ -104,13 +117,12 @@ NPC_WAYPOINT_TOLERANCE_X = 12
 NPC_EDGE_WAYPOINT_TOLERANCE_X = 5
 NPC_WAYPOINT_TOLERANCE_Y = 18
 NPC_LAUNCH_TOLERANCE_X = 16
-NPC_SPAWN_ARRIVE_DISTANCE = 16.0
 
 KEY_BINDINGS = {
     "move_left": [pygame.K_a, pygame.K_LEFT],
     "move_right": [pygame.K_d, pygame.K_RIGHT],
     ACTION_JUMP: [pygame.K_SPACE],
-    ACTION_SEARCH: [pygame.K_m],
+    "toggle_vision": [pygame.K_m],
     "shoot": [pygame.K_k],
     "melee_attack": [pygame.K_l],
     "pause": [pygame.K_p],

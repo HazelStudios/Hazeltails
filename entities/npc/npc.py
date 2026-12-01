@@ -1,5 +1,5 @@
 import pygame
-from constants import ACTION_DIE, ACTION_IDLE, ACTION_KNOCKBACK, ACTION_SEARCH, ANIMATION_IDLE
+from constants import ACTION_DIE, ACTION_KNOCKBACK, ACTION_WANDER, ANIMATION_IDLE
 from entities.health import Health
 from entities.hittable import Hittable
 from entities.npc.flyweight import NPCFlyweight
@@ -28,6 +28,7 @@ class NPC(Hittable):
         self.rect = pygame.Rect(spawn, self.flyweight.size)
         self.on_ground = False
         self.current_animation = ANIMATION_IDLE
+        self.facing = 1  # 1 for right, -1 for left
 
         # External A* pathfinding data
         self.path: list[Waypoint] = []
@@ -36,9 +37,11 @@ class NPC(Hittable):
         self.dead_timer: float = 0.0
         self.knockback_timer: float = 0.0
         self.interrupted_state = None  # state to resume after a knockback
+        self.wander_timer: float = 0.0  # rest left, or time left to finish a trip
+        self.lost_timer: float = 0.0  # time since the target was last seen
 
         self.fsm = FSM(
-            self.flyweight.idle_state,
+            self.flyweight.wander_state,
             transitions=self.flyweight.transitions,
             actor=self,
         )
@@ -52,6 +55,7 @@ class NPC(Hittable):
         if self.fsm.current is not self.flyweight.knockback_state:
             self.interrupted_state = self.fsm.current
         self.velocity.x = direction * speed
+        self.facing = -direction  # turn towards whoever hit
         self.knockback_timer = duration
         self.fsm.trigger(ACTION_KNOCKBACK, self)
 
@@ -63,7 +67,7 @@ class NPC(Hittable):
         self.rect.topleft = self.spawn
         self.velocity.update(0, 0)
         self.path.clear()
-        self.fsm.trigger(ACTION_IDLE, self)
+        self.fsm.trigger(ACTION_WANDER, self)
 
     @property
     def damage(self) -> float:
@@ -73,9 +77,19 @@ class NPC(Hittable):
         """Update current animation identifier for renderer integration."""
         self.current_animation = anim_name
 
-    def start_search(self):
-        """Forward the search action to the current state."""
-        self.fsm.handle_command(self, ACTION_SEARCH)
+    def vision_rect(self) -> pygame.Rect:
+        """World rect in front of the NPC where it notices its target"""
+        rect = pygame.Rect((0, 0), self.flyweight.vision_size)
+        if self.facing > 0:
+            rect.midleft = self.rect.center
+        else:
+            rect.midright = self.rect.center
+        return rect
+
+    def can_see_target(self) -> bool:
+        if self.target is None or not self.target.is_alive:
+            return False
+        return self.vision_rect().colliderect(self.target.rect)
 
     def deal_contact_damage(self, dt):
         self.contact_timer = max(0.0, self.contact_timer - dt)
@@ -132,3 +146,7 @@ class NPC(Hittable):
 
         # Update the FSM after physics to ensure the state reflects the current situation
         self.fsm.update(self, dt)
+
+        # It looks where it walks, being pushed does not turn it around
+        if self.velocity.x and self.fsm.current is not self.flyweight.knockback_state:
+            self.facing = 1 if self.velocity.x > 0 else -1

@@ -1,5 +1,5 @@
 import pygame
-from constants import ACTION_JUMP, ACTION_SEARCH
+from constants import ACTION_JUMP
 from entities.melee.melee_stats import MeleeStats
 from entities.melee.melee_weapon import MeleeWeapon
 from entities.npc.flyweight import NPCFlyweightFactory
@@ -31,6 +31,7 @@ from settings import (
     NPC_HEALTH_BAR_GAP,
     NPC_HEALTH_BAR_SIZE,
     NPC_STALKER,
+    NPC_VISION_COLOR,
     PAUSE_TEXT_POSITION,
     PLATFORM_COLOR,
     PLAYER_COLOR,
@@ -98,7 +99,7 @@ class LevelScene(Scene):
         self.help_text = self.font.render(
             f"{labels['move_left']}, {labels['move_right']}: move | "
             f"{labels[ACTION_JUMP]}: jump | {labels['shoot']}/mouse1: shoot | "
-            f"{labels['melee_attack']}/mouse2: melee |{labels[ACTION_SEARCH]}: npc search | "
+            f"{labels['melee_attack']}/mouse2: melee |{labels['toggle_vision']}: npc vision | "
             f"{labels['pause']}: pause | {labels['restart']}: restart | "
             f"{labels['quit']}: quit",
             True,
@@ -108,6 +109,7 @@ class LevelScene(Scene):
             f"Paused - press {labels['pause']} to resume", True, TEXT_COLOR
         )
         self.death_text = self.font.render("You died", True, TEXT_COLOR)
+        self.show_vision = False
         self.reset()
 
     def reset(self):
@@ -138,12 +140,10 @@ class LevelScene(Scene):
                 self.input_handler.clear()
             elif event.key in KEY_BINDINGS["restart"]:
                 self.reset()
+            elif event.key in KEY_BINDINGS["toggle_vision"]:
+                self.show_vision = not self.show_vision
             elif not self.paused:
-                if event.key in KEY_BINDINGS[ACTION_SEARCH]:
-                    for npc in self.npcs:
-                        npc.start_search()
-                else:
-                    self.input_handler.handle_event(event)
+                self.input_handler.handle_event(event)
         elif event.type == pygame.MOUSEBUTTONDOWN and not self.paused:
             self.input_handler.handle_event(event)
 
@@ -184,6 +184,8 @@ class LevelScene(Scene):
             pygame.draw.rect(surface, npc.flyweight.color, self.camera.apply(npc.rect))
             self.draw_hit(surface, npc)
             self.draw_npc_health(surface, npc)
+            if self.show_vision:
+                pygame.draw.rect(surface, NPC_VISION_COLOR, self.camera.apply(npc.vision_rect()), 1)
         for projectile in self.projectile_manager.active():
             pygame.draw.circle(surface, projectile.flyweight.color, self.camera.apply(projectile.rect).center, projectile.flyweight.radius)
         if self.player.is_alive:
