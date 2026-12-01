@@ -1,5 +1,5 @@
 import pygame
-from constants import ACTION_DIE, ACTION_INVESTIGATE, ACTION_WANDER, ANIMATION_IDLE
+from constants import ACTION_DIE, ACTION_INVESTIGATE, ANIMATION_IDLE
 from entities.health import Health
 from entities.hittable import Hittable
 from entities.melee.melee_weapon import MeleeWeapon
@@ -38,7 +38,8 @@ class NPC(Hittable):
         self.navigator = PathFollower(self, nav_graph, flyweight.speed, flyweight.jump_speed)
 
         # Started after construction: entering a state reads self.fsm.data
-        self.fsm = FSM(self.flyweight.wander_state, transitions=self.flyweight.transitions)
+        behavior = self.flyweight.behavior
+        self.fsm = FSM(behavior.initial, transitions=behavior.transitions)
         self.fsm.start(self)
 
     def on_death(self):
@@ -60,10 +61,11 @@ class NPC(Hittable):
         self.facing = 1
         self.perception.reset()
         self.navigator.clear()
-        if self.fsm.current is self.flyweight.wander_state:
-            self.fsm.start(self)  # already wandering: settle again around the spawn
+        initial = self.flyweight.behavior.initial
+        if self.fsm.current is initial:
+            self.fsm.start(self)  # already there: start it again from the spawn
         else:
-            self.fsm.trigger(ACTION_WANDER, self)
+            self.fsm.change_state(initial, self)
 
     @property
     def spawn_foot(self) -> tuple[float, float]:
@@ -72,7 +74,7 @@ class NPC(Hittable):
 
     @property
     def attack_state(self):
-        return self.flyweight.attack_state
+        return self.flyweight.behavior.attack_state
 
     def set_animation(self, anim_name):
         """Update current animation identifier for renderer integration."""

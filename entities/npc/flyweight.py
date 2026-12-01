@@ -1,20 +1,5 @@
 import logging
-from constants import (
-    ACTION_ATTACK,
-    ACTION_DIE,
-    ACTION_INVESTIGATE,
-    ACTION_RETURN,
-    ACTION_SEARCH,
-    ACTION_WANDER,
-)
-from entities.npc.npc_states import (
-    NPCAttackState,
-    NPCDeadState,
-    NPCInvestigateState,
-    NPCReturnState,
-    NPCSearchState,
-    NPCWanderState,
-)
+from entities.npc.behaviors import NPC_BEHAVIORS, NPCBehavior
 
 logger = logging.getLogger(__name__)
 
@@ -41,35 +26,7 @@ class NPCFlyweight:
         self.look_time: float = shared_state["look_time"]
         self.attack_min_gap: float = shared_state["attack_min_gap"]
         self.attack_decision_size: tuple[int, int] = shared_state["attack_decision_size"]
-
-        self.wander_state = NPCWanderState()
-        self.search_state = NPCSearchState()
-        self.attack_state = NPCAttackState()
-        self.investigate_state = NPCInvestigateState()
-        self.return_state = NPCReturnState()
-        self.dead_state = NPCDeadState()
-
-        self.transitions = {
-            (self.wander_state, ACTION_SEARCH): self.search_state,
-            (self.wander_state, ACTION_INVESTIGATE): self.investigate_state,
-            (self.wander_state, ACTION_DIE): self.dead_state,
-            (self.search_state, ACTION_RETURN): self.return_state,
-            (self.search_state, ACTION_WANDER): self.wander_state,
-            (self.search_state, ACTION_ATTACK): self.attack_state,
-            (self.search_state, ACTION_DIE): self.dead_state,
-            (self.attack_state, ACTION_SEARCH): self.search_state,
-            (self.attack_state, ACTION_WANDER): self.wander_state,
-            (self.attack_state, ACTION_DIE): self.dead_state,
-            (self.investigate_state, ACTION_SEARCH): self.search_state,
-            (self.investigate_state, ACTION_RETURN): self.return_state,
-            (self.investigate_state, ACTION_WANDER): self.wander_state,
-            (self.investigate_state, ACTION_DIE): self.dead_state,
-            (self.return_state, ACTION_SEARCH): self.search_state,
-            (self.return_state, ACTION_INVESTIGATE): self.investigate_state,
-            (self.return_state, ACTION_WANDER): self.wander_state,
-            (self.return_state, ACTION_DIE): self.dead_state,
-            (self.dead_state, ACTION_WANDER): self.wander_state,
-        }
+        self.behavior: NPCBehavior = NPC_BEHAVIORS[shared_state["behavior"]]
 
 
 class NPCFlyweightFactory:

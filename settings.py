@@ -99,6 +99,7 @@ NPC_COLOR = (214, 93, 108)
 TEXT_COLOR = (235, 235, 235)
 
 NPC_STALKER = {
+    "behavior": "stalker",  # key in entities.npc.behaviors.NPC_BEHAVIORS
     "size": NPC_SIZE,
     "speed": NPC_SPEED,
     "jump_speed": NPC_JUMP_SPEED,
