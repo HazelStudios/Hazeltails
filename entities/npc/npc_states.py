@@ -3,6 +3,7 @@ from constants import (
     ACTION_IDLE,
     ACTION_RETURN,
     ACTION_SEARCH,
+    ANIMATION_DEAD,
     ANIMATION_IDLE,
     ANIMATION_RETURN,
     ANIMATION_SEARCH,
@@ -152,3 +153,17 @@ class NPCReturnState(State, _PathFollowMixin):
         if finished or dist_to_spawn <= NPC_SPAWN_ARRIVE_DISTANCE:
             actor.velocity.x = 0
             actor.fsm.trigger(ACTION_IDLE, actor)
+
+
+class NPCDeadState(State):
+    def enter(self, actor):
+        super().enter(actor)
+        actor.velocity.x = 0
+        actor.path.clear()
+        actor.dead_timer = 0.0
+        actor.set_animation(ANIMATION_DEAD)
+
+    def update(self, actor, dt: float):
+        actor.dead_timer += dt
+        if actor.dead_timer >= actor.flyweight.respawn_delay:
+            actor.respawn()

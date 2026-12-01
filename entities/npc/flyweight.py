@@ -1,6 +1,6 @@
 import logging
 from constants import ACTION_IDLE, ACTION_RETURN, ACTION_SEARCH
-from entities.npc.npc_states import NPCIdleState, NPCReturnState, NPCSearchState
+from entities.npc.npc_states import NPCDeadState, NPCIdleState, NPCReturnState, NPCSearchState
 
 logger = logging.getLogger(__name__)
 
@@ -14,10 +14,15 @@ class NPCFlyweight:
         self.jump_speed: float = shared_state["jump_speed"]
         self.search_range: float = shared_state["search_range"]
         self.color: tuple[int, int, int] = shared_state["color"]
+        self.max_health: float = shared_state["max_health"]
+        self.contact_damage: float = shared_state["contact_damage"]
+        self.contact_cooldown: float = shared_state["contact_cooldown"]
+        self.respawn_delay: float = shared_state["respawn_delay"]
 
         self.idle_state = NPCIdleState()
         self.search_state = NPCSearchState()
         self.return_state = NPCReturnState()
+        self.dead_state = NPCDeadState()
 
         self.transitions = {
             (self.idle_state, ACTION_SEARCH): self.search_state,

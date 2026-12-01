@@ -10,6 +10,7 @@ from constants import (
     ACTION_ATTACK,
     ANIMATION_IDLE,
 )
+from entities.health import Health
 from entities.hittable import Hittable
 from entities.melee.melee_weapon import MeleeWeapon
 from entities.projectile.weapon import Weapon
@@ -20,6 +21,8 @@ from settings import (
     COYOTE_TIME,
     JUMP_BUFFER_TIME,
     JUMP_SPEED,
+    PLAYER_MAX_HEALTH,
+    PLAYER_INVULNERABILITY_TIME,
 )
 from system.fsm import FSM
 from entities.player.hazel_states import IdleState, WalkState, JumpState, AttackState, FallState, DeadState
@@ -72,6 +75,8 @@ class Hazel(Hittable):
         self.facing = 1
         self.weapon = weapon
         self.melee = melee
+        self.health = Health(PLAYER_MAX_HEALTH)
+        self.invulnerability_time = PLAYER_INVULNERABILITY_TIME
         self.attack_timer = 0.0
         self.current_animation = ANIMATION_IDLE
         self.fsm = FSM(self.idle_state, transitions=self.transitions, actor=self)
@@ -80,8 +85,13 @@ class Hazel(Hittable):
         """Update current animation identifier for renderer integration."""
         self.current_animation = anim_name
 
+    def on_death(self) -> None:
+        self.fsm.trigger(ACTION_DIE, self)
+
     def move(self, direction: int) -> None:
         """Forward movement to the current state."""
+        if not self.is_alive:
+            return
         if direction != 0:
             self.facing = direction
         action = ACTION_MOVE if direction != 0 else ACTION_STOP
@@ -89,6 +99,8 @@ class Hazel(Hittable):
 
     def jump(self) -> None:
         """Buffer the jump, then forward it to the current state."""
+        if not self.is_alive:
+            return
         self.jump_buffer_timer = JUMP_BUFFER_TIME
         self.fsm.handle_command(self, ACTION_JUMP)
 
@@ -104,11 +116,13 @@ class Hazel(Hittable):
     
     def melee_attack(self) -> None:
         """Start a melee attack if off cooldown, the transition table decides from which states."""
-        if self.melee.can_attack():
+        if self.is_alive and self.melee.can_attack():
             self.fsm.trigger(ACTION_ATTACK, self)
 
     def shoot(self) -> None:
         """Fire horizontally towards the facing side."""
+        if not self.is_alive:
+            return
         x = self.rect.right if self.facing > 0 else self.rect.left
         self.weapon.fire(self, (x, self.rect.centery), self.facing)
 
@@ -165,7 +179,7 @@ class Hazel(Hittable):
 
         # A jump pressed shortly before landing is replayed once the ground is reached
         self.jump_buffer_timer = max(0.0, self.jump_buffer_timer - dt)
-        if self.jump_buffer_timer > 0 and self.on_ground:
+        if self.is_alive and self.jump_buffer_timer > 0 and self.on_ground:
             self.fsm.handle_command(self, ACTION_JUMP)
 
         # Update the FSM after physics to ensure the state reflects the current situation

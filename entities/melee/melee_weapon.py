@@ -14,6 +14,10 @@ class MeleeWeapon:
         self.facing = 1
         self.already_hit: set = set()
 
+    @property
+    def damage(self) -> float:
+        return self.stats.damage
+
     def update(self, dt) -> None:
         self.cooldown_timer = max(0.0, self.cooldown_timer - dt)
 

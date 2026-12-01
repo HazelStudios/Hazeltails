@@ -1,5 +1,6 @@
 import pygame
 from constants import ACTION_SEARCH, ANIMATION_IDLE
+from entities.health import Health
 from entities.hittable import Hittable
 from entities.npc.flyweight import NPCFlyweight
 from settings import GRAVITY, MAX_FALL_SPEED
@@ -19,6 +20,7 @@ class NPC(Hittable):
         self.flyweight = flyweight
         self.nav_graph = nav_graph
         self.target = target
+        self.health = Health(flyweight.max_health)
 
         self.spawn = spawn
         self.position = pygame.Vector2(spawn)
@@ -30,6 +32,8 @@ class NPC(Hittable):
         # External A* pathfinding data
         self.path: list[Waypoint] = []
         self.repath_timer: float = 0.0
+        self.contact_timer: float = 0.0  # time left until it can hurt the target again
+        self.dead_timer: float = 0.0
 
         self.fsm = FSM(
             self.flyweight.idle_state,
@@ -37,12 +41,22 @@ class NPC(Hittable):
             actor=self,
         )
 
+    def on_death(self):
+        self.fsm.change_state(self.flyweight.dead_state, self)
+
     def respawn(self):
+        self.health.reset()
+        self.hit_flash_timer = 0.0
+        self.contact_timer = 0.0
         self.position.update(self.spawn)
         self.rect.topleft = self.spawn
         self.velocity.update(0, 0)
         self.path.clear()
         self.fsm.change_state(self.flyweight.idle_state, self)
+
+    @property
+    def damage(self) -> float:
+        return self.flyweight.contact_damage
 
     def set_animation(self, anim_name):
         """Update current animation identifier for renderer integration."""
@@ -51,6 +65,14 @@ class NPC(Hittable):
     def start_search(self):
         """Forward the search action to the current state."""
         self.fsm.handle_command(self, ACTION_SEARCH)
+
+    def deal_contact_damage(self, dt):
+        self.contact_timer = max(0.0, self.contact_timer - dt)
+        if not self.is_alive or self.target is None or self.contact_timer > 0:
+            return
+        if self.rect.colliderect(self.target.rect):
+            self.target.on_hit(self)
+            self.contact_timer = self.flyweight.contact_cooldown
 
     def update(self, dt, platforms: list[pygame.Rect]):
         """Advance physics simulation, resolve collisions per axis, and synchronize state machine."""
@@ -94,6 +116,8 @@ class NPC(Hittable):
                 and self.rect.right > platform.left
                 for platform in platforms
             )
+
+        self.deal_contact_damage(dt)
 
         # Update the FSM after physics to ensure the state reflects the current situation
         self.fsm.update(self, dt)
