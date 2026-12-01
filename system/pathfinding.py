@@ -202,7 +202,7 @@ class PlatformNavGraph:
             key=lambda idx: (self.nodes[idx].x - p.x) ** 2 + ((self.nodes[idx].y - p.y) * 3.0) ** 2,
         )
 
-    def find_path(self, start_pos: pygame.Vector2, goal_pos: pygame.Vector2, max_range = None):
+    def find_path(self, start_pos: pygame.Vector2, goal_pos: pygame.Vector2, max_range = None, allow_jumps = True):
         start_vec = pygame.Vector2(start_pos)
         goal_vec = pygame.Vector2(goal_pos)
 
@@ -249,6 +249,8 @@ class PlatformNavGraph:
 
             # Uses lazy edge computation with cache
             for neighbor, weight, action in self._get_edges(current):
+                if action == PathAction.JUMP and not allow_jumps:
+                    continue
                 tentative_g = g_score[current] + weight
                 if tentative_g < g_score.get(neighbor, float("inf")):
                     came_from[neighbor] = (current, action)

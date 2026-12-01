@@ -39,7 +39,9 @@ class NPC(Hittable):
         self.attack_timer: float = 0.0  # time since the current swing started
         self.gaze: int = 0  # side a state wants it to look at, 0 to look where it walks
         self.dead_timer: float = 0.0
-        self.wander_timer: float = 0.0  # rest left, or time left to finish a trip
+        self.wander_timer: float = 0.0  # rest left, or time left to reach a spot
+        self.wander_center: float = 0.0  # middle of the area it paces
+        self.wander_direction: int = 1
         self.lost_timer: float = 0.0  # time since the target was last seen
         self.last_seen = pygame.Vector2()  # where the target last stood in sight
         self.heading_to_last_seen = False
@@ -70,7 +72,16 @@ class NPC(Hittable):
         self.rect.topleft = self.spawn
         self.velocity.update(0, 0)
         self.path.clear()
+        self.facing = 1
+        self.wander_center = self.rect.centerx
+        self.wander_direction = 1
+        self.wander_timer = 0.0
         self.fsm.trigger(ACTION_WANDER, self)
+
+    @property
+    def spawn_foot(self) -> tuple[float, float]:
+        width, height = self.flyweight.size
+        return (self.spawn[0] + width / 2, self.spawn[1] + height)
 
     @property
     def attack_state(self):

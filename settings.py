@@ -37,9 +37,10 @@ NPC_VISION_SIZE = (250, 400)  # box in front of the NPC where it notices the pla
 NPC_VISION_COLOR = (255, 220, 120)
 NPC_MEMORY_TIME = 1.0  # seconds it keeps chasing after losing sight
 NPC_WANDER_SPEED = 130.0
-NPC_WANDER_DISTANCE = (150.0, 600.0)  # how far away the next spot to explore can be
-NPC_WANDER_PAUSE = (0.4, 1.2)  # shortest and longest rest between two trips
-NPC_WANDER_TIMEOUT = 8.0  # a trip taking longer than this is abandoned
+NPC_WANDER_RANGE = 200.0 # width of the area it paces around the spot where it settled
+NPC_WANDER_PAUSE = (0.4, 1.2) # shortest and longest rest before walking back
+NPC_TRIP_TIMEOUT = 8.0 # seconds it keeps trying to reach a spot while after the player
+NPC_RETURN_TIMEOUT = 15.0 # seconds it has to walk back to its spawn
 NPC_INVESTIGATE_DISTANCE = 300.0  # how far it goes towards where a hit came from
 NPC_LOOK_TIME = 1.5  # seconds it keeps looking once it gets there
 
@@ -108,9 +109,10 @@ NPC_STALKER = {
     "vision_size": NPC_VISION_SIZE,
     "memory_time": NPC_MEMORY_TIME,
     "wander_speed": NPC_WANDER_SPEED,
-    "wander_distance": NPC_WANDER_DISTANCE,
+    "wander_range": NPC_WANDER_RANGE,
     "wander_pause": NPC_WANDER_PAUSE,
-    "wander_timeout": NPC_WANDER_TIMEOUT,
+    "trip_timeout": NPC_TRIP_TIMEOUT,
+    "return_timeout": NPC_RETURN_TIMEOUT,
     "investigate_distance": NPC_INVESTIGATE_DISTANCE,
     "look_time": NPC_LOOK_TIME,
     "attack_min_gap": NPC_ATTACK_MIN_GAP,
