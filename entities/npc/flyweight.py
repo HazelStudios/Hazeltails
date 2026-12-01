@@ -3,7 +3,6 @@ from constants import (
     ACTION_ATTACK,
     ACTION_DIE,
     ACTION_INVESTIGATE,
-    ACTION_KNOCKBACK,
     ACTION_SEARCH,
     ACTION_WANDER,
 )
@@ -11,7 +10,6 @@ from entities.npc.npc_states import (
     NPCAttackState,
     NPCDeadState,
     NPCInvestigateState,
-    NPCKnockbackState,
     NPCSearchState,
     NPCWanderState,
 )
@@ -45,28 +43,21 @@ class NPCFlyweight:
         self.search_state = NPCSearchState()
         self.attack_state = NPCAttackState()
         self.investigate_state = NPCInvestigateState()
-        self.knockback_state = NPCKnockbackState()
         self.dead_state = NPCDeadState()
 
         self.transitions = {
             (self.wander_state, ACTION_SEARCH): self.search_state,
             (self.wander_state, ACTION_INVESTIGATE): self.investigate_state,
-            (self.wander_state, ACTION_KNOCKBACK): self.knockback_state,
             (self.wander_state, ACTION_DIE): self.dead_state,
             (self.search_state, ACTION_WANDER): self.wander_state,
             (self.search_state, ACTION_ATTACK): self.attack_state,
-            (self.search_state, ACTION_KNOCKBACK): self.knockback_state,
             (self.search_state, ACTION_DIE): self.dead_state,
             (self.attack_state, ACTION_SEARCH): self.search_state,
             (self.attack_state, ACTION_WANDER): self.wander_state,
-            (self.attack_state, ACTION_KNOCKBACK): self.knockback_state,
             (self.attack_state, ACTION_DIE): self.dead_state,
             (self.investigate_state, ACTION_SEARCH): self.search_state,
             (self.investigate_state, ACTION_WANDER): self.wander_state,
-            (self.investigate_state, ACTION_KNOCKBACK): self.knockback_state,
             (self.investigate_state, ACTION_DIE): self.dead_state,
-            (self.knockback_state, ACTION_WANDER): self.wander_state,
-            (self.knockback_state, ACTION_DIE): self.dead_state,
             (self.dead_state, ACTION_WANDER): self.wander_state,
         }
 

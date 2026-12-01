@@ -284,19 +284,6 @@ class NPCInvestigateState(State, _PathFollowMixin):
         actor.wander_timer = actor.flyweight.look_time
 
 
-class NPCKnockbackState(State):
-    def enter(self, actor):
-        super().enter(actor)
-        actor.path.clear()
-
-    def update(self, actor, dt: float):
-        actor.knockback_timer -= dt
-        if actor.knockback_timer > 0:
-            return None
-        actor.velocity.x = 0
-        return actor.interrupted_state if actor.on_ground else None
-
-
 class NPCDeadState(State):
     def enter(self, actor):
         super().enter(actor)
