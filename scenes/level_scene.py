@@ -21,6 +21,8 @@ from settings import (
     MELEE_ATTACK_COLOR,
     MELEE_ATTACK_COOLDOWN,
     MELEE_ATTACK_DAMAGE,
+    MELEE_ATTACK_KNOCKBACK_SPEED,
+    MELEE_ATTACK_KNOCKBACK_TIME,
     MELEE_ATTACK_RANGE,
     MELEE_ATTACK_OFFSET,
     MELEE_ATTACK_RECOVERY,
@@ -80,6 +82,8 @@ class LevelScene(Scene):
             cooldown=MELEE_ATTACK_COOLDOWN,
             offset=MELEE_ATTACK_OFFSET,
             damage=MELEE_ATTACK_DAMAGE,
+            knockback_speed=MELEE_ATTACK_KNOCKBACK_SPEED,
+            knockback_time=MELEE_ATTACK_KNOCKBACK_TIME,
         )
         self.projectile_manager = ProjectileManager(PROJECTILE_POOL_SIZE, COLLISION_CELL_SIZE)
         self.projectile_manager.set_obstacles(self.level.platforms)

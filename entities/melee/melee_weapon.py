@@ -53,4 +53,5 @@ class MeleeWeapon:
                 continue
             if rect.colliderect(target.rect):
                 self.already_hit.add(target)
-                target.on_hit(self)
+                if target.on_hit(self):
+                    target.knock_back(self.facing, self.stats.knockback_speed, self.stats.knockback_time)

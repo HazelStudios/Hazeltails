@@ -155,6 +155,24 @@ class NPCReturnState(State, _PathFollowMixin):
             actor.fsm.trigger(ACTION_IDLE, actor)
 
 
+class NPCKnockbackState(State):
+    def enter(self, actor):
+        super().enter(actor)
+        actor.path.clear()
+
+    def handle_command(self, actor, command, value=None):
+        if command == ACTION_SEARCH:
+            actor.interrupted_state = actor.flyweight.search_state
+        return None
+
+    def update(self, actor, dt: float):
+        actor.knockback_timer -= dt
+        if actor.knockback_timer > 0:
+            return None
+        actor.velocity.x = 0
+        return actor.interrupted_state if actor.on_ground else None
+
+
 class NPCDeadState(State):
     def enter(self, actor):
         super().enter(actor)

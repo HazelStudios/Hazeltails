@@ -34,6 +34,8 @@ class NPC(Hittable):
         self.repath_timer: float = 0.0
         self.contact_timer: float = 0.0  # time left until it can hurt the target again
         self.dead_timer: float = 0.0
+        self.knockback_timer: float = 0.0
+        self.interrupted_state = None  # state to resume after a knockback
 
         self.fsm = FSM(
             self.flyweight.idle_state,
@@ -43,6 +45,15 @@ class NPC(Hittable):
 
     def on_death(self):
         self.fsm.change_state(self.flyweight.dead_state, self)
+
+    def knock_back(self, direction: int, speed: float, duration: float):
+        if not self.is_alive:
+            return
+        if self.fsm.current is not self.flyweight.knockback_state:
+            self.interrupted_state = self.fsm.current
+        self.velocity.x = direction * speed
+        self.knockback_timer = duration
+        self.fsm.change_state(self.flyweight.knockback_state, self)
 
     def respawn(self):
         self.health.reset()

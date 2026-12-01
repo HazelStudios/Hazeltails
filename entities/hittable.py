@@ -13,16 +13,20 @@ class Hittable:
     def is_alive(self) -> bool:
         return self.health.alive
 
-    def on_hit(self, source):
+    def on_hit(self, source) -> bool:
         if not self.is_alive or self.invulnerable_timer > 0:
-            return
+            return False
         self.hit_flash_timer = HIT_FLASH_DURATION
         self.invulnerable_timer = self.invulnerability_time
         if self.health.damage(source.damage):
             self.on_death()
+        return True
 
     def on_death(self):
         """Called once, by the hit that took the last hit point"""
+
+    def knock_back(self, direction: int, speed: float, duration: float):
+        """Entities that can be pushed override this"""
 
     def update_hit_flash(self, dt):
         self.hit_flash_timer = max(0.0, self.hit_flash_timer - dt)

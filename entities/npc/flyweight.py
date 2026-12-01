@@ -1,6 +1,12 @@
 import logging
 from constants import ACTION_IDLE, ACTION_RETURN, ACTION_SEARCH
-from entities.npc.npc_states import NPCDeadState, NPCIdleState, NPCReturnState, NPCSearchState
+from entities.npc.npc_states import (
+    NPCDeadState,
+    NPCIdleState,
+    NPCKnockbackState,
+    NPCReturnState,
+    NPCSearchState,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -22,6 +28,7 @@ class NPCFlyweight:
         self.idle_state = NPCIdleState()
         self.search_state = NPCSearchState()
         self.return_state = NPCReturnState()
+        self.knockback_state = NPCKnockbackState()
         self.dead_state = NPCDeadState()
 
         self.transitions = {
