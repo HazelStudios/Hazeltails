@@ -117,11 +117,7 @@ class NPCReturnState(State, _PathFollowMixin):
         super().enter(actor)
         actor.heading_to_last_seen = False
         actor.velocity.x = 0
-        actor.path = actor.nav_graph.find_path(
-            actor.rect.midbottom,
-            actor.spawn_foot,
-            allow_jumps=False,
-        )
+        actor.path = actor.nav_graph.find_path(actor.rect.midbottom, actor.spawn_foot)
         actor.wander_timer = actor.flyweight.return_timeout
         actor.set_animation(ANIMATION_RETURN)
 
