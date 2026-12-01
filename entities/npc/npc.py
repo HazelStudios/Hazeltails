@@ -4,8 +4,8 @@ from entities.health import Health
 from entities.hittable import Hittable
 from entities.melee.melee_weapon import MeleeWeapon
 from entities.npc.flyweight import NPCFlyweight
-from settings import GRAVITY, MAX_FALL_SPEED
 from system.fsm import FSM
+from system.physics import move_and_collide
 from system.pathfinding import PlatformNavGraph, Waypoint
 
 
@@ -119,45 +119,7 @@ class NPC(Hittable):
         """Advance physics simulation, resolve collisions per axis, and synchronize state machine."""
         self.update_hit_timers(dt)
         self.melee.update(dt)
-        self.velocity.y = min(self.velocity.y + GRAVITY * dt, MAX_FALL_SPEED)
-
-        # Resolve each axis separately so touching a wall does not stop a fall
-        self.position.x += self.velocity.x * dt
-        self.rect.x = round(self.position.x)
-        for platform in platforms:
-            if self.rect.colliderect(platform):
-                if self.velocity.x > 0:
-                    self.rect.right = platform.left
-                elif self.velocity.x < 0:
-                    self.rect.left = platform.right
-                else:
-                    continue
-                self.position.x = self.rect.x
-                self.velocity.x = 0
-
-        self.position.y += self.velocity.y * dt
-        self.rect.y = round(self.position.y)
-        self.on_ground = False
-        for platform in platforms:
-            if self.rect.colliderect(platform):
-                if self.velocity.y > 0:
-                    self.rect.bottom = platform.top
-                    self.on_ground = True
-                elif self.velocity.y < 0:
-                    self.rect.top = platform.bottom
-                else:
-                    continue
-                self.position.y = self.rect.y
-                self.velocity.y = 0
-
-        # Rect uses integers: a tiny downward step may not overlap the floor yet
-        if self.velocity.y >= 0:
-            self.on_ground = any(
-                self.rect.bottom == platform.top
-                and self.rect.left < platform.right
-                and self.rect.right > platform.left
-                for platform in platforms
-            )
+        move_and_collide(self, dt, platforms)
 
         # Update the FSM after physics to ensure the state reflects the current situation
         self.gaze = 0
