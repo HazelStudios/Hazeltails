@@ -3,10 +3,11 @@ from constants import ACTION_DIE, ACTION_INVESTIGATE, ACTION_WANDER, ANIMATION_I
 from entities.health import Health
 from entities.hittable import Hittable
 from entities.melee.melee_weapon import MeleeWeapon
+from entities.npc.components import PathFollower, Perception
 from entities.npc.flyweight import NPCFlyweight
 from system.fsm import FSM
 from system.physics import move_and_collide
-from system.pathfinding import PlatformNavGraph, Waypoint
+from system.pathfinding import PlatformNavGraph
 
 
 class NPC(Hittable):
@@ -20,8 +21,6 @@ class NPC(Hittable):
         melee: MeleeWeapon,
     ):
         self.flyweight = flyweight
-        self.nav_graph = nav_graph
-        self.target = target
         self.melee = melee
         self.health = Health(flyweight.max_health)
 
@@ -32,51 +31,39 @@ class NPC(Hittable):
         self.on_ground = False
         self.current_animation = ANIMATION_IDLE
         self.facing = 1  # 1 for right, -1 for left
-
-        # External A* pathfinding data
-        self.path: list[Waypoint] = []
-        self.repath_timer: float = 0.0
-        self.attack_timer: float = 0.0  # time since the current swing started
         self.gaze: int = 0  # side a state wants it to look at, 0 to look where it walks
-        self.dead_timer: float = 0.0
-        self.wander_timer: float = 0.0  # rest left, or time left to reach a spot
-        self.wander_center: float = 0.0  # middle of the area it paces
-        self.wander_direction: int = 1
-        self.lost_timer: float = 0.0  # time since the target was last seen
-        self.last_seen = pygame.Vector2()  # where the target last stood in sight
-        self.heading_to_last_seen = False
-        self.hit_side: int = 0  # side the last hit came from, 1 for right and -1 for left
-        self.hit_pending = False  # a hit that still has to be investigated
+        self.attack_timer: float = 0.0  # time since the current swing started
 
-        self.fsm = FSM(
-            self.flyweight.wander_state,
-            transitions=self.flyweight.transitions,
-            actor=self,
-        )
+        self.perception = Perception(self, target, flyweight.vision_size)
+        self.navigator = PathFollower(self, nav_graph, flyweight.speed, flyweight.jump_speed)
+
+        # Started after construction: entering a state reads self.fsm.data
+        self.fsm = FSM(self.flyweight.wander_state, transitions=self.flyweight.transitions)
+        self.fsm.start(self)
 
     def on_death(self):
         self.fsm.trigger(ACTION_DIE, self)
 
     def on_hurt(self, source):
-        self.hit_side = -source.direction
-        self.hit_pending = True
-        self.facing = self.hit_side
-        self.lost_timer = 0.0
+        self.perception.notice_hit(-source.direction)
+        self.facing = self.perception.hit_side
         self.fsm.trigger(ACTION_INVESTIGATE, self)
 
     def respawn(self):
         self.health.reset()
         self.hit_flash_timer = 0.0
+        self.invulnerable_timer = 0.0
         self.melee.cooldown_timer = 0.0
         self.position.update(self.spawn)
         self.rect.topleft = self.spawn
         self.velocity.update(0, 0)
-        self.path.clear()
         self.facing = 1
-        self.wander_center = self.rect.centerx
-        self.wander_direction = 1
-        self.wander_timer = 0.0
-        self.fsm.trigger(ACTION_WANDER, self)
+        self.perception.reset()
+        self.navigator.clear()
+        if self.fsm.current is self.flyweight.wander_state:
+            self.fsm.start(self)  # already wandering: settle again around the spawn
+        else:
+            self.fsm.trigger(ACTION_WANDER, self)
 
     @property
     def spawn_foot(self) -> tuple[float, float]:
@@ -90,20 +77,6 @@ class NPC(Hittable):
     def set_animation(self, anim_name):
         """Update current animation identifier for renderer integration."""
         self.current_animation = anim_name
-
-    def vision_rect(self) -> pygame.Rect:
-        """World rect in front of the NPC where it notices its target"""
-        rect = pygame.Rect((0, 0), self.flyweight.vision_size)
-        if self.facing > 0:
-            rect.midleft = self.rect.center
-        else:
-            rect.midright = self.rect.center
-        return rect
-
-    def can_see_target(self) -> bool:
-        if self.target is None or not self.target.is_alive:
-            return False
-        return self.vision_rect().colliderect(self.target.rect)
 
     def decision_rect(self, side: int) -> pygame.Rect:
         reach, height = self.flyweight.attack_decision_size

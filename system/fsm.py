@@ -7,6 +7,10 @@ class State:
     def __init__(self, name: Optional[str] = None):
         self.name: str = name or self.__class__.__name__
 
+    def create_data(self) -> Any:
+        """Fresh per-actor data for this state, created every time it is entered"""
+        return None
+
     def enter(self, actor):
         logger.debug("Entering state: %s", self.name)
 
@@ -23,14 +27,20 @@ class FSM:
     def __init__(self, initial_state: State, transitions: Optional[dict] = None, actor = None):
         self.current = initial_state
         self.transitions = dict(transitions) if transitions is not None else {}
+        self.data: Any = None
         if actor is not None:
-            self.current.enter(actor)
+            self.start(actor)
+
+    def start(self, actor):
+        """Enter the current state with fresh data"""
+        self.data = self.current.create_data()
+        self.current.enter(actor)
 
     def change_state(self, next_state: Optional[State], actor):
         if next_state is not None and next_state is not self.current:
             self.current.exit(actor)
             self.current = next_state
-            self.current.enter(actor)
+            self.start(actor)
 
     def add_transition(self, from_state: State, event, to_state: State):
         self.transitions[(from_state, event)] = to_state

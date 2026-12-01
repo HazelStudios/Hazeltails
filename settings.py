@@ -21,7 +21,7 @@ MAX_FALL_SPEED = 900.0
 COYOTE_TIME = 0.08  # seconds of grace after leaving a platform to still jump
 JUMP_BUFFER_TIME = 0.08  # seconds a jump pressed before landing is remembered
 PLAYER_MAX_HEALTH = 7
-PLAYER_INVULNERABILITY_TIME = 1.5  # seconds without damage after being hit
+PLAYER_INVULNERABILITY_TIME = 1.0  # seconds without damage after being hit
 PLAYER_RESPAWN_DELAY = 1.5  # seconds between dying and the level restarting
 
 # NPC Flyweight & Pathfinding settings

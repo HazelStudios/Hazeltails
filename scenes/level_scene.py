@@ -206,7 +206,7 @@ class LevelScene(Scene):
             self.draw_npc_health(surface, npc)
             self.draw_melee(surface, npc)
             if self.show_vision:
-                pygame.draw.rect(surface, NPC_VISION_COLOR, self.camera.apply(npc.vision_rect()), 1)
+                pygame.draw.rect(surface, NPC_VISION_COLOR, self.camera.apply(npc.perception.vision_rect()), 1)
                 decision = self.camera.apply(npc.decision_rect(npc.facing))
                 pygame.draw.rect(surface, NPC_ATTACK_DECISION_COLOR, decision, 1)
         for projectile in self.projectile_manager.active():
