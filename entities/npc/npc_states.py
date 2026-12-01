@@ -143,6 +143,53 @@ class NPCSearchState(State, _PathFollowMixin):
         self._follow_current_path(actor)
 
 
+class NPCInvestigateState(State, _PathFollowMixin):
+    def enter(self, actor):
+        super().enter(actor)
+        actor.path.clear()
+        if actor.on_ground:
+            actor.velocity.x = 0
+        actor.set_animation(ANIMATION_SEARCH)
+
+    def update(self, actor, dt: float):
+        if actor.on_ground:
+            if actor.can_see_target():
+                actor.fsm.trigger(ACTION_SEARCH, actor)
+                return
+            if actor.hit_pending:
+                self._go_check(actor)
+
+        actor.wander_timer -= dt
+        if actor.path:
+            arrived = self._follow_current_path(actor)
+            if arrived or (actor.wander_timer <= 0.0 and actor.on_ground):
+                self._look(actor)
+        elif actor.on_ground and actor.wander_timer <= 0.0:
+            actor.fsm.trigger(ACTION_WANDER, actor)
+
+    def _go_check(self, actor):
+        actor.hit_pending = False
+        goal_x = actor.rect.centerx + actor.hit_side * actor.flyweight.investigate_distance
+        spots = [
+            node for node in actor.nav_graph.nodes
+            if (node.x - actor.rect.centerx) * actor.hit_side > 0
+        ]
+        actor.path = []
+        if spots:
+            spot = min(spots, key=lambda node: abs(node.x - goal_x) + 3 * abs(node.y - actor.rect.bottom))
+            actor.path = actor.nav_graph.find_path(actor.rect.midbottom, spot)
+        if actor.path:
+            actor.wander_timer = actor.flyweight.wander_timeout
+        else:
+            self._look(actor)
+
+    def _look(self, actor):
+        actor.velocity.x = 0
+        actor.path.clear()
+        actor.facing = actor.hit_side
+        actor.wander_timer = actor.flyweight.look_time
+
+
 class NPCKnockbackState(State):
     def enter(self, actor):
         super().enter(actor)

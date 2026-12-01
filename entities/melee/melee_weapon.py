@@ -18,6 +18,10 @@ class MeleeWeapon:
     def damage(self) -> float:
         return self.stats.damage
 
+    @property
+    def direction(self) -> int:
+        return self.facing
+
     def update(self, dt) -> None:
         self.cooldown_timer = max(0.0, self.cooldown_timer - dt)
 

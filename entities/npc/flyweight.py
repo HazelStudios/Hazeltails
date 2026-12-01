@@ -1,7 +1,8 @@
 import logging
-from constants import ACTION_DIE, ACTION_KNOCKBACK, ACTION_SEARCH, ACTION_WANDER
+from constants import ACTION_DIE, ACTION_INVESTIGATE, ACTION_KNOCKBACK, ACTION_SEARCH, ACTION_WANDER
 from entities.npc.npc_states import (
     NPCDeadState,
+    NPCInvestigateState,
     NPCKnockbackState,
     NPCSearchState,
     NPCWanderState,
@@ -29,19 +30,27 @@ class NPCFlyweight:
         self.wander_distance: tuple[float, float] = shared_state["wander_distance"]
         self.wander_pause: tuple[float, float] = shared_state["wander_pause"]
         self.wander_timeout: float = shared_state["wander_timeout"]
+        self.investigate_distance: float = shared_state["investigate_distance"]
+        self.look_time: float = shared_state["look_time"]
 
         self.wander_state = NPCWanderState()
         self.search_state = NPCSearchState()
+        self.investigate_state = NPCInvestigateState()
         self.knockback_state = NPCKnockbackState()
         self.dead_state = NPCDeadState()
 
         self.transitions = {
             (self.wander_state, ACTION_SEARCH): self.search_state,
+            (self.wander_state, ACTION_INVESTIGATE): self.investigate_state,
             (self.wander_state, ACTION_KNOCKBACK): self.knockback_state,
             (self.wander_state, ACTION_DIE): self.dead_state,
             (self.search_state, ACTION_WANDER): self.wander_state,
             (self.search_state, ACTION_KNOCKBACK): self.knockback_state,
             (self.search_state, ACTION_DIE): self.dead_state,
+            (self.investigate_state, ACTION_SEARCH): self.search_state,
+            (self.investigate_state, ACTION_WANDER): self.wander_state,
+            (self.investigate_state, ACTION_KNOCKBACK): self.knockback_state,
+            (self.investigate_state, ACTION_DIE): self.dead_state,
             (self.knockback_state, ACTION_WANDER): self.wander_state,
             (self.knockback_state, ACTION_DIE): self.dead_state,
             (self.dead_state, ACTION_WANDER): self.wander_state,

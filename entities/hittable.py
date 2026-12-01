@@ -20,10 +20,15 @@ class Hittable:
         self.invulnerable_timer = self.invulnerability_time
         if self.health.damage(source.damage):
             self.on_death()
+        else:
+            self.on_hurt(source)
         return True
 
     def on_death(self):
         """Called once, by the hit that took the last hit point"""
+
+    def on_hurt(self, source):
+        """Called by every hit that did not kill"""
 
     def knock_back(self, direction: int, speed: float, duration: float):
         """Entities that can be pushed override this"""

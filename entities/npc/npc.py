@@ -1,5 +1,5 @@
 import pygame
-from constants import ACTION_DIE, ACTION_KNOCKBACK, ACTION_WANDER, ANIMATION_IDLE
+from constants import ACTION_DIE, ACTION_INVESTIGATE, ACTION_KNOCKBACK, ACTION_WANDER, ANIMATION_IDLE
 from entities.health import Health
 from entities.hittable import Hittable
 from entities.npc.flyweight import NPCFlyweight
@@ -39,6 +39,8 @@ class NPC(Hittable):
         self.interrupted_state = None  # state to resume after a knockback
         self.wander_timer: float = 0.0  # rest left, or time left to finish a trip
         self.lost_timer: float = 0.0  # time since the target was last seen
+        self.hit_side: int = 0  # side the last hit came from, 1 for right and -1 for left
+        self.hit_pending = False  # a hit that still has to be investigated
 
         self.fsm = FSM(
             self.flyweight.wander_state,
@@ -49,13 +51,19 @@ class NPC(Hittable):
     def on_death(self):
         self.fsm.trigger(ACTION_DIE, self)
 
+    def on_hurt(self, source):
+        self.hit_side = -source.direction
+        self.hit_pending = True
+        self.facing = self.hit_side
+        self.lost_timer = 0.0
+        self.fsm.trigger(ACTION_INVESTIGATE, self)
+
     def knock_back(self, direction: int, speed: float, duration: float):
         if not self.is_alive:
             return
         if self.fsm.current is not self.flyweight.knockback_state:
             self.interrupted_state = self.fsm.current
         self.velocity.x = direction * speed
-        self.facing = -direction  # turn towards whoever hit
         self.knockback_timer = duration
         self.fsm.trigger(ACTION_KNOCKBACK, self)
 

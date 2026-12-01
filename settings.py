@@ -42,6 +42,8 @@ NPC_WANDER_SPEED = 130.0
 NPC_WANDER_DISTANCE = (150.0, 600.0)  # how far away the next spot to explore can be
 NPC_WANDER_PAUSE = (0.4, 1.2)  # shortest and longest rest between two trips
 NPC_WANDER_TIMEOUT = 8.0  # a trip taking longer than this is abandoned
+NPC_INVESTIGATE_DISTANCE = 300.0  # how far it goes towards where a hit came from
+NPC_LOOK_TIME = 1.5  # seconds it keeps looking once it gets there
 
 # Projectile settings
 PROJECTILE_RADIUS = 6
@@ -102,6 +104,8 @@ NPC_STALKER = {
     "wander_distance": NPC_WANDER_DISTANCE,
     "wander_pause": NPC_WANDER_PAUSE,
     "wander_timeout": NPC_WANDER_TIMEOUT,
+    "investigate_distance": NPC_INVESTIGATE_DISTANCE,
+    "look_time": NPC_LOOK_TIME,
 }
 
 # Navigation graph tuning
