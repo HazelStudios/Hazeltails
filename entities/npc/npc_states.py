@@ -2,8 +2,10 @@ import random
 
 import pygame
 from constants import (
+    ACTION_ATTACK,
     ACTION_SEARCH,
     ACTION_WANDER,
+    ANIMATION_ATTACK,
     ANIMATION_DEAD,
     ANIMATION_IDLE,
     ANIMATION_SEARCH,
@@ -137,13 +139,16 @@ class NPCSearchState(State, _PathFollowMixin):
             actor.fsm.trigger(ACTION_WANDER, actor)
             return
 
+        if actor.on_ground and not target_gone and self._engage(actor):
+            return
+
         actor.repath_timer -= dt
         if actor.repath_timer <= 0.0 and actor.on_ground:
             actor.repath_timer = NPC_REPATH_INTERVAL
             if actor.heading_to_last_seen and not visible:
                 goal = actor.last_seen
             else:
-                goal = actor.target.rect.midbottom
+                goal = self._spot_beside(actor)
             actor.path = actor.nav_graph.find_path(
                 actor.rect.midbottom,
                 goal,
@@ -151,6 +156,47 @@ class NPCSearchState(State, _PathFollowMixin):
             )
 
         self._follow_current_path(actor)
+
+    def _engage(self, actor) -> bool:
+        target = actor.target.rect
+        side = 1 if target.centerx >= actor.rect.centerx else -1
+        if not actor.decision_rect(side).colliderect(target):
+            return False
+        actor.gaze = side
+        actor.path.clear()
+        actor.repath_timer = 0.0
+        gap = max(target.left - actor.rect.right, actor.rect.left - target.right)
+        if gap < actor.flyweight.attack_min_gap:
+            for direction in (-side, side):
+                if self._has_room(actor, direction):
+                    actor.velocity.x = direction * actor.flyweight.speed
+                    return True
+        actor.velocity.x = 0
+        if actor.melee.can_attack():
+            actor.facing = side
+            actor.fsm.trigger(ACTION_ATTACK, actor)
+        return True
+
+    def _has_room(self, actor, side: int) -> bool:
+        target = actor.target.rect
+        gap = actor.flyweight.attack_min_gap
+        if side > 0:
+            far_edge = target.right + gap + actor.rect.width - 1
+        else:
+            far_edge = target.left - gap - actor.rect.width
+        return actor.nav_graph.has_ground_at(far_edge, actor.rect.bottom)
+
+    def _spot_beside(self, actor):
+        target = actor.target
+        distance = (target.rect.width + actor.rect.width) / 2 + actor.flyweight.attack_min_gap
+        near = 1 if target.rect.centerx >= actor.rect.centerx else -1
+        graph = actor.nav_graph
+        has_ground = graph.has_ground_at if target.on_ground else graph.has_ground_below
+        for side in (near, -near):
+            x = target.rect.centerx - side * distance
+            if has_ground(x, target.rect.bottom):
+                return (x, target.rect.bottom)
+        return target.rect.midbottom
 
     def _remember_target(self, actor, visible: bool, dt: float):
         if visible:
@@ -168,6 +214,27 @@ class NPCSearchState(State, _PathFollowMixin):
     def _is_at(self, actor, spot: pygame.Vector2) -> bool:
         x, y = actor.rect.midbottom
         return abs(spot.x - x) <= actor.rect.width and abs(spot.y - y) <= NPC_WAYPOINT_TOLERANCE_Y
+
+
+class NPCAttackState(State):
+    def enter(self, actor):
+        super().enter(actor)
+        actor.attack_timer = 0.0
+        actor.velocity.x = 0
+        actor.path.clear()
+        actor.melee.start(actor)
+        actor.set_animation(ANIMATION_ATTACK)
+
+    def update(self, actor, dt: float):
+        actor.gaze = actor.melee.facing
+        stats = actor.melee.stats
+        actor.attack_timer += dt
+
+        if actor.melee.is_active(actor.attack_timer):
+            actor.melee.swing(actor)
+
+        if actor.attack_timer >= stats.startup + stats.active + stats.recovery:
+            actor.fsm.trigger(ACTION_SEARCH, actor)
 
 
 class NPCInvestigateState(State, _PathFollowMixin):

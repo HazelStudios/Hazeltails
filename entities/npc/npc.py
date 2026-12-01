@@ -2,6 +2,7 @@ import pygame
 from constants import ACTION_DIE, ACTION_INVESTIGATE, ACTION_KNOCKBACK, ACTION_WANDER, ANIMATION_IDLE
 from entities.health import Health
 from entities.hittable import Hittable
+from entities.melee.melee_weapon import MeleeWeapon
 from entities.npc.flyweight import NPCFlyweight
 from settings import GRAVITY, MAX_FALL_SPEED
 from system.fsm import FSM
@@ -16,10 +17,12 @@ class NPC(Hittable):
         flyweight: NPCFlyweight,
         nav_graph: PlatformNavGraph,
         target,
+        melee: MeleeWeapon,
     ):
         self.flyweight = flyweight
         self.nav_graph = nav_graph
         self.target = target
+        self.melee = melee
         self.health = Health(flyweight.max_health)
 
         self.spawn = spawn
@@ -33,7 +36,8 @@ class NPC(Hittable):
         # External A* pathfinding data
         self.path: list[Waypoint] = []
         self.repath_timer: float = 0.0
-        self.contact_timer: float = 0.0  # time left until it can hurt the target again
+        self.attack_timer: float = 0.0  # time since the current swing started
+        self.gaze: int = 0  # side a state wants it to look at, 0 to look where it walks
         self.dead_timer: float = 0.0
         self.knockback_timer: float = 0.0
         self.interrupted_state = None  # state to resume after a knockback
@@ -64,7 +68,9 @@ class NPC(Hittable):
         if not self.is_alive:
             return
         if self.fsm.current is not self.flyweight.knockback_state:
-            self.interrupted_state = self.fsm.current
+            # A push cancels the swing, afterwards it goes back to chasing
+            attacking = self.fsm.current is self.attack_state
+            self.interrupted_state = self.flyweight.search_state if attacking else self.fsm.current
         self.velocity.x = direction * speed
         self.knockback_timer = duration
         self.fsm.trigger(ACTION_KNOCKBACK, self)
@@ -72,7 +78,7 @@ class NPC(Hittable):
     def respawn(self):
         self.health.reset()
         self.hit_flash_timer = 0.0
-        self.contact_timer = 0.0
+        self.melee.cooldown_timer = 0.0
         self.position.update(self.spawn)
         self.rect.topleft = self.spawn
         self.velocity.update(0, 0)
@@ -80,8 +86,8 @@ class NPC(Hittable):
         self.fsm.trigger(ACTION_WANDER, self)
 
     @property
-    def damage(self) -> float:
-        return self.flyweight.contact_damage
+    def attack_state(self):
+        return self.flyweight.attack_state
 
     def set_animation(self, anim_name):
         """Update current animation identifier for renderer integration."""
@@ -101,17 +107,20 @@ class NPC(Hittable):
             return False
         return self.vision_rect().colliderect(self.target.rect)
 
-    def deal_contact_damage(self, dt):
-        self.contact_timer = max(0.0, self.contact_timer - dt)
-        if not self.is_alive or self.target is None or self.contact_timer > 0:
-            return
-        if self.rect.colliderect(self.target.rect):
-            self.target.on_hit(self)
-            self.contact_timer = self.flyweight.contact_cooldown
+    def decision_rect(self, side: int) -> pygame.Rect:
+        reach, height = self.flyweight.attack_decision_size
+        rect = pygame.Rect(0, 0, self.rect.width // 2 + reach, height)
+        rect.centery = self.rect.centery + self.melee.stats.offset[1]
+        if side > 0:
+            rect.left = self.rect.centerx
+        else:
+            rect.right = self.rect.centerx
+        return rect
 
     def update(self, dt, platforms: list[pygame.Rect]):
         """Advance physics simulation, resolve collisions per axis, and synchronize state machine."""
         self.update_hit_timers(dt)
+        self.melee.update(dt)
         self.velocity.y = min(self.velocity.y + GRAVITY * dt, MAX_FALL_SPEED)
 
         # Resolve each axis separately so touching a wall does not stop a fall
@@ -152,11 +161,12 @@ class NPC(Hittable):
                 for platform in platforms
             )
 
-        self.deal_contact_damage(dt)
-
         # Update the FSM after physics to ensure the state reflects the current situation
+        self.gaze = 0
         self.fsm.update(self, dt)
 
         # It looks where it walks, being pushed does not turn it around
-        if self.velocity.x and self.fsm.current is not self.flyweight.knockback_state:
+        if self.gaze:
+            self.facing = self.gaze
+        elif self.velocity.x and self.fsm.current is not self.flyweight.knockback_state:
             self.facing = 1 if self.velocity.x > 0 else -1

@@ -190,6 +190,9 @@ class PlatformNavGraph:
     def has_ground_below(self, x: float, y: float) -> bool:
         return any(p.left <= x < p.right and p.top >= y for p in self.walkable)
 
+    def has_ground_at(self, x: float, y: float) -> bool:
+        return any(p.left <= x < p.right and p.top == y for p in self.walkable)
+
     def get_nearest_node(self, point):
         if not self.nodes:
             return None

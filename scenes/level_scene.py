@@ -28,6 +28,15 @@ from settings import (
     MELEE_ATTACK_RECOVERY,
     MELEE_ATTACK_SIZE,
     MELEE_ATTACK_STARTUP,
+    NPC_ATTACK_ACTIVE,
+    NPC_ATTACK_COOLDOWN,
+    NPC_ATTACK_DAMAGE,
+    NPC_ATTACK_DECISION_COLOR,
+    NPC_ATTACK_OFFSET,
+    NPC_ATTACK_RANGE,
+    NPC_ATTACK_RECOVERY,
+    NPC_ATTACK_SIZE,
+    NPC_ATTACK_STARTUP,
     NPC_HEALTH_BAR_GAP,
     NPC_HEALTH_BAR_SIZE,
     NPC_STALKER,
@@ -86,9 +95,22 @@ class LevelScene(Scene):
             knockback_speed=MELEE_ATTACK_KNOCKBACK_SPEED,
             knockback_time=MELEE_ATTACK_KNOCKBACK_TIME,
         )
+        self.npc_melee_stats = MeleeStats(
+            range=NPC_ATTACK_RANGE,
+            size=NPC_ATTACK_SIZE,
+            startup=NPC_ATTACK_STARTUP,
+            active=NPC_ATTACK_ACTIVE,
+            recovery=NPC_ATTACK_RECOVERY,
+            cooldown=NPC_ATTACK_COOLDOWN,
+            offset=NPC_ATTACK_OFFSET,
+            damage=NPC_ATTACK_DAMAGE,
+            knockback_speed=0.0,
+            knockback_time=0.0,
+        )
         self.projectile_manager = ProjectileManager(PROJECTILE_POOL_SIZE, COLLISION_CELL_SIZE)
         self.projectile_manager.set_obstacles(self.level.platforms)
         self.melee_targets = SpatialGrid(COLLISION_CELL_SIZE)
+        self.npc_targets = SpatialGrid(COLLISION_CELL_SIZE)  # only the player, no friendly fire
         self.camera = Camera(WINDOW_SIZE, self.level.bounds)
         self.input_handler = InputHandler()
         self.font = pygame.font.Font(None, 26)
@@ -123,6 +145,7 @@ class LevelScene(Scene):
                 flyweight=self.stalker_flyweight,
                 nav_graph=self.nav_graph,
                 target=self.player,
+                melee=MeleeWeapon(self.npc_melee_stats, self.npc_targets),
             )
         ]
         self.input_handler.clear()
@@ -161,6 +184,9 @@ class LevelScene(Scene):
         for command in self.input_handler.get_commands():
             command.execute(self.player)
         self.player.update(dt, self.level.platforms)
+        self.npc_targets.clear()
+        if self.player.is_alive:
+            self.npc_targets.insert(self.player, self.player.rect)
         for npc in self.npcs:
             npc.update(dt, self.level.platforms)
             if npc.is_alive and npc.rect.top > self.level.bounds.bottom:
@@ -184,8 +210,11 @@ class LevelScene(Scene):
             pygame.draw.rect(surface, npc.flyweight.color, self.camera.apply(npc.rect))
             self.draw_hit(surface, npc)
             self.draw_npc_health(surface, npc)
+            self.draw_melee(surface, npc)
             if self.show_vision:
                 pygame.draw.rect(surface, NPC_VISION_COLOR, self.camera.apply(npc.vision_rect()), 1)
+                decision = self.camera.apply(npc.decision_rect(npc.facing))
+                pygame.draw.rect(surface, NPC_ATTACK_DECISION_COLOR, decision, 1)
         for projectile in self.projectile_manager.active():
             pygame.draw.circle(surface, projectile.flyweight.color, self.camera.apply(projectile.rect).center, projectile.flyweight.radius)
         if self.player.is_alive:

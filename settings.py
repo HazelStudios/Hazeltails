@@ -32,8 +32,6 @@ NPC_SEARCH_RANGE = 3000.0
 NPC_WAYPOINT_STEP = 64
 NPC_REPATH_INTERVAL = 0.25
 NPC_MAX_HEALTH = 60
-NPC_CONTACT_DAMAGE = 15
-NPC_CONTACT_COOLDOWN = 1.0  # seconds between two contact hits
 NPC_RESPAWN_DELAY = 3.0  # seconds between dying and coming back at the spawn
 NPC_VISION_SIZE = (250, 400)  # box in front of the NPC where it notices the player
 NPC_VISION_COLOR = (255, 220, 120)
@@ -44,6 +42,19 @@ NPC_WANDER_PAUSE = (0.4, 1.2)  # shortest and longest rest between two trips
 NPC_WANDER_TIMEOUT = 8.0  # a trip taking longer than this is abandoned
 NPC_INVESTIGATE_DISTANCE = 300.0  # how far it goes towards where a hit came from
 NPC_LOOK_TIME = 1.5  # seconds it keeps looking once it gets there
+
+# NPC melee attack settings
+NPC_ATTACK_RANGE = 40.0
+NPC_ATTACK_SIZE = 40.0
+NPC_ATTACK_OFFSET = (5, -5)
+NPC_ATTACK_COOLDOWN = 1.0
+NPC_ATTACK_STARTUP = 0.35  # slower than the player's, time to dodge or hit first
+NPC_ATTACK_ACTIVE = 0.15
+NPC_ATTACK_RECOVERY = 0.25
+NPC_ATTACK_DAMAGE = 15
+NPC_ATTACK_MIN_GAP = 2  # space to the target below which it steps back
+NPC_ATTACK_DECISION_SIZE = (20, 24)
+NPC_ATTACK_DECISION_COLOR = (255, 130, 40)
 
 # Projectile settings
 PROJECTILE_RADIUS = 6
@@ -95,8 +106,6 @@ NPC_STALKER = {
     "search_range": NPC_SEARCH_RANGE,
     "color": NPC_COLOR,
     "max_health": NPC_MAX_HEALTH,
-    "contact_damage": NPC_CONTACT_DAMAGE,
-    "contact_cooldown": NPC_CONTACT_COOLDOWN,
     "respawn_delay": NPC_RESPAWN_DELAY,
     "vision_size": NPC_VISION_SIZE,
     "memory_time": NPC_MEMORY_TIME,
@@ -106,6 +115,8 @@ NPC_STALKER = {
     "wander_timeout": NPC_WANDER_TIMEOUT,
     "investigate_distance": NPC_INVESTIGATE_DISTANCE,
     "look_time": NPC_LOOK_TIME,
+    "attack_min_gap": NPC_ATTACK_MIN_GAP,
+    "attack_decision_size": NPC_ATTACK_DECISION_SIZE,
 }
 
 # Navigation graph tuning

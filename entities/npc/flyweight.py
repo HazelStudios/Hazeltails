@@ -1,6 +1,14 @@
 import logging
-from constants import ACTION_DIE, ACTION_INVESTIGATE, ACTION_KNOCKBACK, ACTION_SEARCH, ACTION_WANDER
+from constants import (
+    ACTION_ATTACK,
+    ACTION_DIE,
+    ACTION_INVESTIGATE,
+    ACTION_KNOCKBACK,
+    ACTION_SEARCH,
+    ACTION_WANDER,
+)
 from entities.npc.npc_states import (
+    NPCAttackState,
     NPCDeadState,
     NPCInvestigateState,
     NPCKnockbackState,
@@ -21,8 +29,6 @@ class NPCFlyweight:
         self.search_range: float = shared_state["search_range"]
         self.color: tuple[int, int, int] = shared_state["color"]
         self.max_health: float = shared_state["max_health"]
-        self.contact_damage: float = shared_state["contact_damage"]
-        self.contact_cooldown: float = shared_state["contact_cooldown"]
         self.respawn_delay: float = shared_state["respawn_delay"]
         self.vision_size: tuple[int, int] = shared_state["vision_size"]
         self.memory_time: float = shared_state["memory_time"]
@@ -32,9 +38,12 @@ class NPCFlyweight:
         self.wander_timeout: float = shared_state["wander_timeout"]
         self.investigate_distance: float = shared_state["investigate_distance"]
         self.look_time: float = shared_state["look_time"]
+        self.attack_min_gap: float = shared_state["attack_min_gap"]
+        self.attack_decision_size: tuple[int, int] = shared_state["attack_decision_size"]
 
         self.wander_state = NPCWanderState()
         self.search_state = NPCSearchState()
+        self.attack_state = NPCAttackState()
         self.investigate_state = NPCInvestigateState()
         self.knockback_state = NPCKnockbackState()
         self.dead_state = NPCDeadState()
@@ -45,8 +54,13 @@ class NPCFlyweight:
             (self.wander_state, ACTION_KNOCKBACK): self.knockback_state,
             (self.wander_state, ACTION_DIE): self.dead_state,
             (self.search_state, ACTION_WANDER): self.wander_state,
+            (self.search_state, ACTION_ATTACK): self.attack_state,
             (self.search_state, ACTION_KNOCKBACK): self.knockback_state,
             (self.search_state, ACTION_DIE): self.dead_state,
+            (self.attack_state, ACTION_SEARCH): self.search_state,
+            (self.attack_state, ACTION_WANDER): self.wander_state,
+            (self.attack_state, ACTION_KNOCKBACK): self.knockback_state,
+            (self.attack_state, ACTION_DIE): self.dead_state,
             (self.investigate_state, ACTION_SEARCH): self.search_state,
             (self.investigate_state, ACTION_WANDER): self.wander_state,
             (self.investigate_state, ACTION_KNOCKBACK): self.knockback_state,
