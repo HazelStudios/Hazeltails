@@ -13,6 +13,7 @@ ACTION_ATTACK: Final = "attack"
 ACTION_SEARCH: Final = "search"
 ACTION_RETURN: Final = "return"
 ACTION_IDLE: Final = "idle"
+ACTION_KNOCKBACK: Final = "knockback"
 
 # Animation identifiers used until the animation system is implemented.
 ANIMATION_IDLE: Final = "idle"

@@ -28,6 +28,6 @@ class Hittable:
     def knock_back(self, direction: int, speed: float, duration: float):
         """Entities that can be pushed override this"""
 
-    def update_hit_flash(self, dt):
+    def update_hit_timers(self, dt):
         self.hit_flash_timer = max(0.0, self.hit_flash_timer - dt)
         self.invulnerable_timer = max(0.0, self.invulnerable_timer - dt)

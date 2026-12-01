@@ -1,5 +1,5 @@
 import pygame
-from constants import ACTION_SEARCH, ANIMATION_IDLE
+from constants import ACTION_DIE, ACTION_IDLE, ACTION_KNOCKBACK, ACTION_SEARCH, ANIMATION_IDLE
 from entities.health import Health
 from entities.hittable import Hittable
 from entities.npc.flyweight import NPCFlyweight
@@ -44,7 +44,7 @@ class NPC(Hittable):
         )
 
     def on_death(self):
-        self.fsm.change_state(self.flyweight.dead_state, self)
+        self.fsm.trigger(ACTION_DIE, self)
 
     def knock_back(self, direction: int, speed: float, duration: float):
         if not self.is_alive:
@@ -53,7 +53,7 @@ class NPC(Hittable):
             self.interrupted_state = self.fsm.current
         self.velocity.x = direction * speed
         self.knockback_timer = duration
-        self.fsm.change_state(self.flyweight.knockback_state, self)
+        self.fsm.trigger(ACTION_KNOCKBACK, self)
 
     def respawn(self):
         self.health.reset()
@@ -63,7 +63,7 @@ class NPC(Hittable):
         self.rect.topleft = self.spawn
         self.velocity.update(0, 0)
         self.path.clear()
-        self.fsm.change_state(self.flyweight.idle_state, self)
+        self.fsm.trigger(ACTION_IDLE, self)
 
     @property
     def damage(self) -> float:
@@ -87,7 +87,7 @@ class NPC(Hittable):
 
     def update(self, dt, platforms: list[pygame.Rect]):
         """Advance physics simulation, resolve collisions per axis, and synchronize state machine."""
-        self.update_hit_flash(dt)
+        self.update_hit_timers(dt)
         self.velocity.y = min(self.velocity.y + GRAVITY * dt, MAX_FALL_SPEED)
 
         # Resolve each axis separately so touching a wall does not stop a fall
