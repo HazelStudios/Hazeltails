@@ -20,6 +20,9 @@ GRAVITY = 1800.0
 MAX_FALL_SPEED = 900.0
 COYOTE_TIME = 0.08  # seconds of grace after leaving a platform to still jump
 JUMP_BUFFER_TIME = 0.08  # seconds a jump pressed before landing is remembered
+PLAYER_MAX_HEALTH = 100
+PLAYER_INVULNERABILITY_TIME = 0.8  # seconds without damage after being hit
+PLAYER_RESPAWN_DELAY = 1.5  # seconds between dying and the level restarting
 
 # NPC Flyweight & Pathfinding settings
 NPC_SIZE = (32, 48)
@@ -28,6 +31,10 @@ NPC_JUMP_SPEED = 800.0
 NPC_SEARCH_RANGE = 3000.0
 NPC_WAYPOINT_STEP = 64
 NPC_REPATH_INTERVAL = 0.25
+NPC_MAX_HEALTH = 60
+NPC_CONTACT_DAMAGE = 15
+NPC_CONTACT_COOLDOWN = 1.0  # seconds between two contact hits
+NPC_RESPAWN_DELAY = 3.0  # seconds between dying and coming back at the spawn
 
 # Projectile settings
 PROJECTILE_RADIUS = 6
@@ -36,6 +43,7 @@ PROJECTILE_LIFETIME = 1.5
 PROJECTILE_COOLDOWN = 0.60
 PROJECTILE_COLOR = (255, 220, 40)
 PROJECTILE_POOL_SIZE = 16
+PROJECTILE_DAMAGE = 20
 
 # Melee Attack settings
 MELEE_ATTACK_RANGE = 25.0
@@ -46,11 +54,22 @@ MELEE_ATTACK_STARTUP = 0.20
 MELEE_ATTACK_ACTIVE = 0.15
 MELEE_ATTACK_RECOVERY = 0.10
 MELEE_ATTACK_COLOR = (255, 0, 255)
+MELEE_ATTACK_DAMAGE = 5
 
 # Collision settings
 COLLISION_CELL_SIZE = 128
 HIT_FLASH_DURATION = 0.1
 HIT_FLASH_COLOR = (255, 255, 255, 128)
+
+# Health bar and HUD settings
+NPC_HEALTH_BAR_SIZE = (40, 6)
+NPC_HEALTH_BAR_GAP = 6  # space between the bar and the top of the NPC
+PLAYER_HEALTH_BAR_SIZE = (200, 14)
+PLAYER_HEALTH_BAR_POSITION = (16, 42)
+PAUSE_TEXT_POSITION = (16, 68)
+HEALTH_BAR_COLOR = (88, 204, 110)
+HEALTH_BAR_BACKGROUND_COLOR = (110, 35, 40)
+HEALTH_BAR_BORDER_COLOR = (235, 235, 235)
 
 BACKGROUND_COLOR = (26, 32, 44)
 PLATFORM_COLOR = (82, 125, 90)
@@ -64,6 +83,10 @@ NPC_STALKER = {
     "jump_speed": NPC_JUMP_SPEED,
     "search_range": NPC_SEARCH_RANGE,
     "color": NPC_COLOR,
+    "max_health": NPC_MAX_HEALTH,
+    "contact_damage": NPC_CONTACT_DAMAGE,
+    "contact_cooldown": NPC_CONTACT_COOLDOWN,
+    "respawn_delay": NPC_RESPAWN_DELAY,
 }
 
 # Navigation graph tuning
