@@ -16,6 +16,7 @@ class Level:
             pygame.Rect(1040, 390, 180, 24),
             pygame.Rect(1360, 300, 180, 24),
             pygame.Rect(1690, 390, 180, 24),
+            pygame.Rect(1010, 400, 30, 100),  # wall on the floor, inside the NPC's wander area
             pygame.Rect(-32, 0, 32, 720),
             pygame.Rect(2200, 0, 32, 720),
         ]

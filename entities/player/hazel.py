@@ -10,18 +10,20 @@ from constants import (
     ACTION_ATTACK,
     ANIMATION_IDLE,
 )
+from entities.health import Health
 from entities.hittable import Hittable
 from entities.melee.melee_weapon import MeleeWeapon
 from entities.projectile.weapon import Weapon
 from settings import (
-    GRAVITY,
-    MAX_FALL_SPEED,
     PLAYER_SIZE,
     COYOTE_TIME,
     JUMP_BUFFER_TIME,
     JUMP_SPEED,
+    PLAYER_MAX_HEALTH,
+    PLAYER_INVULNERABILITY_TIME,
 )
 from system.fsm import FSM
+from system.physics import move_and_collide
 from entities.player.hazel_states import IdleState, WalkState, JumpState, AttackState, FallState, DeadState
 
 
@@ -72,6 +74,8 @@ class Hazel(Hittable):
         self.facing = 1
         self.weapon = weapon
         self.melee = melee
+        self.health = Health(PLAYER_MAX_HEALTH)
+        self.invulnerability_time = PLAYER_INVULNERABILITY_TIME
         self.attack_timer = 0.0
         self.current_animation = ANIMATION_IDLE
         self.fsm = FSM(self.idle_state, transitions=self.transitions, actor=self)
@@ -80,8 +84,13 @@ class Hazel(Hittable):
         """Update current animation identifier for renderer integration."""
         self.current_animation = anim_name
 
+    def on_death(self) -> None:
+        self.fsm.trigger(ACTION_DIE, self)
+
     def move(self, direction: int) -> None:
         """Forward movement to the current state."""
+        if not self.is_alive:
+            return
         if direction != 0:
             self.facing = direction
         action = ACTION_MOVE if direction != 0 else ACTION_STOP
@@ -89,6 +98,8 @@ class Hazel(Hittable):
 
     def jump(self) -> None:
         """Buffer the jump, then forward it to the current state."""
+        if not self.is_alive:
+            return
         self.jump_buffer_timer = JUMP_BUFFER_TIME
         self.fsm.handle_command(self, ACTION_JUMP)
 
@@ -104,11 +115,13 @@ class Hazel(Hittable):
     
     def melee_attack(self) -> None:
         """Start a melee attack if off cooldown, the transition table decides from which states."""
-        if self.melee.can_attack():
+        if self.is_alive and self.melee.can_attack():
             self.fsm.trigger(ACTION_ATTACK, self)
 
     def shoot(self) -> None:
         """Fire horizontally towards the facing side."""
+        if not self.is_alive:
+            return
         x = self.rect.right if self.facing > 0 else self.rect.left
         self.weapon.fire(self, (x, self.rect.centery), self.facing)
 
@@ -116,46 +129,8 @@ class Hazel(Hittable):
         """Advance physics simulation, resolve collisions per axis, and synchronize state machine."""
         self.weapon.update(dt)
         self.melee.update(dt)
-        self.update_hit_flash(dt)
-        self.velocity.y = min(self.velocity.y + GRAVITY * dt, MAX_FALL_SPEED)
-
-        # Resolve each axis separately so touching a wall does not stop a fall
-        self.position.x += self.velocity.x * dt
-        self.rect.x = round(self.position.x)
-        for platform in platforms:
-            if self.rect.colliderect(platform):
-                if self.velocity.x > 0:
-                    self.rect.right = platform.left
-                elif self.velocity.x < 0:
-                    self.rect.left = platform.right
-                else:
-                    continue
-                self.position.x = self.rect.x
-                self.velocity.x = 0
-
-        self.position.y += self.velocity.y * dt
-        self.rect.y = round(self.position.y)
-        self.on_ground = False
-        for platform in platforms:
-            if self.rect.colliderect(platform):
-                if self.velocity.y > 0:
-                    self.rect.bottom = platform.top
-                    self.on_ground = True
-                elif self.velocity.y < 0:
-                    self.rect.top = platform.bottom
-                else:
-                    continue
-                self.position.y = self.rect.y
-                self.velocity.y = 0
-
-        # Rect uses integers: a tiny downward step may not overlap the floor yet
-        if self.velocity.y >= 0:
-            self.on_ground = any(
-                self.rect.bottom == platform.top
-                and self.rect.left < platform.right
-                and self.rect.right > platform.left
-                for platform in platforms
-            )
+        self.update_hit_timers(dt)
+        move_and_collide(self, dt, platforms)
 
         # If on ground resets grace timer
         if self.on_ground:
@@ -165,7 +140,7 @@ class Hazel(Hittable):
 
         # A jump pressed shortly before landing is replayed once the ground is reached
         self.jump_buffer_timer = max(0.0, self.jump_buffer_timer - dt)
-        if self.jump_buffer_timer > 0 and self.on_ground:
+        if self.is_alive and self.jump_buffer_timer > 0 and self.on_ground:
             self.fsm.handle_command(self, ACTION_JUMP)
 
         # Update the FSM after physics to ensure the state reflects the current situation

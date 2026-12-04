@@ -14,6 +14,14 @@ class Projectile:
         self.age = 0.0
         self.active = False
 
+    @property
+    def damage(self) -> float:
+        return self.flyweight.damage
+
+    @property
+    def direction(self) -> int:
+        return 1 if self.velocity.x > 0 else -1
+
     def activate(self, flyweight, owner, center, direction):
         self.flyweight = flyweight
         self.owner = owner

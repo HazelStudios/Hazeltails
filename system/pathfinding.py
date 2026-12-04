@@ -14,6 +14,7 @@ from settings import (
     NAV_MAX_DROP_X,
     NAV_MAX_FLIGHT_TIME,
     NAV_MAX_REACH_X,
+    NPC_EDGE_WAYPOINT_TOLERANCE_X,
     NPC_WAYPOINT_STEP,
 )
 
@@ -46,6 +47,7 @@ class PlatformNavGraph:
         self.entity_width, self.entity_height = entity_size
         self.speed = speed
         self.jump_speed = jump_speed
+        self.platforms = platforms  # all solid geometry, walls included
         self.walkable: list[pygame.Rect] = [
             p for p in platforms if p.left >= 0 and p.width >= self.entity_width
         ]
@@ -167,7 +169,8 @@ class PlatformNavGraph:
                     drop_clearance = half_w + 10.0
                     valid_left_drop = is_left_edge_a and b.x <= (plat_a.left - drop_clearance)
                     valid_right_drop = is_right_edge_a and b.x >= (plat_a.right + drop_clearance)
-                    if valid_left_drop or valid_right_drop:
+                    reach = self.entity_width + self.speed * math.sqrt(2 * dy / GRAVITY)
+                    if (valid_left_drop or valid_right_drop) and dx <= reach:
                         node_edges.append((j, a.distance_to(b) + 15.0, PathAction.DROP))
                 continue
 
@@ -179,12 +182,26 @@ class PlatformNavGraph:
             if -dy > self.jump_speed ** 2 / (2 * GRAVITY):
                 continue
 
-            if self._simulate_jump(a, b, plat_a, plat_b, nearby_platforms):
+            slack = NPC_EDGE_WAYPOINT_TOLERANCE_X
+            if all(
+                self._simulate_jump(a + (offset, 0), b, plat_a, plat_b, nearby_platforms)
+                for offset in (-slack, 0, slack)
+            ):
                 cost = math.hypot(dx, dy * 1.3) + 30.0
                 node_edges.append((j, cost, PathAction.JUMP))
 
         self.edges[i] = node_edges
         return node_edges
+
+    def has_ground_below(self, x: float, y: float) -> bool:
+        return any(p.left <= x < p.right and p.top >= y for p in self.walkable)
+
+    def is_blocked(self, rect: pygame.Rect) -> bool:
+        """True if rect overlaps any solid platform or wall"""
+        return rect.collidelist(self.platforms) != -1
+
+    def has_ground_at(self, x: float, y: float) -> bool:
+        return any(p.left <= x < p.right and p.top == y for p in self.walkable)
 
     def get_nearest_node(self, point):
         if not self.nodes:

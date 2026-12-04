@@ -1,10 +1,13 @@
 import pygame
-from constants import ACTION_SEARCH, ANIMATION_IDLE
+from constants import ACTION_DIE, ACTION_INVESTIGATE, ANIMATION_IDLE
+from entities.health import Health
 from entities.hittable import Hittable
+from entities.melee.melee_weapon import MeleeWeapon
+from entities.npc.components import PathFollower, Perception
 from entities.npc.flyweight import NPCFlyweight
-from settings import GRAVITY, MAX_FALL_SPEED
 from system.fsm import FSM
-from system.pathfinding import PlatformNavGraph, Waypoint
+from system.physics import move_and_collide
+from system.pathfinding import PlatformNavGraph
 
 
 class NPC(Hittable):
@@ -15,10 +18,11 @@ class NPC(Hittable):
         flyweight: NPCFlyweight,
         nav_graph: PlatformNavGraph,
         target,
+        melee: MeleeWeapon,
     ):
         self.flyweight = flyweight
-        self.nav_graph = nav_graph
-        self.target = target
+        self.melee = melee
+        self.health = Health(flyweight.max_health)
 
         self.spawn = spawn
         self.position = pygame.Vector2(spawn)
@@ -26,74 +30,78 @@ class NPC(Hittable):
         self.rect = pygame.Rect(spawn, self.flyweight.size)
         self.on_ground = False
         self.current_animation = ANIMATION_IDLE
+        self.facing = 1  # 1 for right, -1 for left
+        self.gaze: int = 0  # side a state wants it to look at, 0 to look where it walks
+        self.attack_timer: float = 0.0  # time since the current swing started
 
-        # External A* pathfinding data
-        self.path: list[Waypoint] = []
-        self.repath_timer: float = 0.0
+        self.perception = Perception(self, target, flyweight.vision_size, nav_graph.platforms)
+        self.navigator = PathFollower(self, nav_graph, flyweight.speed, flyweight.jump_speed)
 
-        self.fsm = FSM(
-            self.flyweight.idle_state,
-            transitions=self.flyweight.transitions,
-            actor=self,
-        )
+        # Started after construction: entering a state reads self.fsm.data
+        behavior = self.flyweight.behavior
+        self.fsm = FSM(behavior.initial, transitions=behavior.transitions)
+        self.fsm.start(self)
+
+    def on_death(self):
+        self.fsm.trigger(ACTION_DIE, self)
+
+    def on_hurt(self, source):
+        self.perception.notice_hit(-source.direction)
+        self.facing = self.perception.hit_side
+        self.fsm.trigger(ACTION_INVESTIGATE, self)
 
     def respawn(self):
+        self.health.reset()
+        self.hit_flash_timer = 0.0
+        self.invulnerable_timer = 0.0
+        self.melee.cooldown_timer = 0.0
         self.position.update(self.spawn)
         self.rect.topleft = self.spawn
         self.velocity.update(0, 0)
-        self.path.clear()
-        self.fsm.change_state(self.flyweight.idle_state, self)
+        self.facing = 1
+        self.perception.reset()
+        self.navigator.clear()
+        initial = self.flyweight.behavior.initial
+        if self.fsm.current is initial:
+            self.fsm.start(self)  # already there: start it again from the spawn
+        else:
+            self.fsm.change_state(initial, self)
+
+    @property
+    def spawn_foot(self) -> tuple[float, float]:
+        width, height = self.flyweight.size
+        return (self.spawn[0] + width / 2, self.spawn[1] + height)
+
+    @property
+    def attack_state(self):
+        return self.flyweight.behavior.attack_state
 
     def set_animation(self, anim_name):
         """Update current animation identifier for renderer integration."""
         self.current_animation = anim_name
 
-    def start_search(self):
-        """Forward the search action to the current state."""
-        self.fsm.handle_command(self, ACTION_SEARCH)
+    def decision_rect(self, side: int) -> pygame.Rect:
+        reach, height = self.flyweight.attack_decision_size
+        rect = pygame.Rect(0, 0, self.rect.width // 2 + reach, height)
+        rect.centery = self.rect.centery + self.melee.stats.offset[1]
+        if side > 0:
+            rect.left = self.rect.centerx
+        else:
+            rect.right = self.rect.centerx
+        return rect
 
     def update(self, dt, platforms: list[pygame.Rect]):
         """Advance physics simulation, resolve collisions per axis, and synchronize state machine."""
-        self.update_hit_flash(dt)
-        self.velocity.y = min(self.velocity.y + GRAVITY * dt, MAX_FALL_SPEED)
-
-        # Resolve each axis separately so touching a wall does not stop a fall
-        self.position.x += self.velocity.x * dt
-        self.rect.x = round(self.position.x)
-        for platform in platforms:
-            if self.rect.colliderect(platform):
-                if self.velocity.x > 0:
-                    self.rect.right = platform.left
-                elif self.velocity.x < 0:
-                    self.rect.left = platform.right
-                else:
-                    continue
-                self.position.x = self.rect.x
-                self.velocity.x = 0
-
-        self.position.y += self.velocity.y * dt
-        self.rect.y = round(self.position.y)
-        self.on_ground = False
-        for platform in platforms:
-            if self.rect.colliderect(platform):
-                if self.velocity.y > 0:
-                    self.rect.bottom = platform.top
-                    self.on_ground = True
-                elif self.velocity.y < 0:
-                    self.rect.top = platform.bottom
-                else:
-                    continue
-                self.position.y = self.rect.y
-                self.velocity.y = 0
-
-        # Rect uses integers: a tiny downward step may not overlap the floor yet
-        if self.velocity.y >= 0:
-            self.on_ground = any(
-                self.rect.bottom == platform.top
-                and self.rect.left < platform.right
-                and self.rect.right > platform.left
-                for platform in platforms
-            )
+        self.update_hit_timers(dt)
+        self.melee.update(dt)
+        move_and_collide(self, dt, platforms)
 
         # Update the FSM after physics to ensure the state reflects the current situation
+        self.gaze = 0
         self.fsm.update(self, dt)
+
+        # It looks where it walks
+        if self.gaze:
+            self.facing = self.gaze
+        elif self.velocity.x:
+            self.facing = 1 if self.velocity.x > 0 else -1
