@@ -1,0 +1,16 @@
+# Distances in pixels; speeds in pixels/second; gravity in pixels/second
+GRAVITY = 1800.0
+MAX_FALL_SPEED = 900.0
+
+# Collision settings
+COLLISION_CELL_SIZE = 128
+
+# Navigation graph tuning
+NAV_WAYPOINT_STEP = 64
+NAV_EDGE_WAYPOINT_TOLERANCE_X = 5
+NAV_MAX_REACH_X = 320.0
+NAV_MAX_DROP_X = 200.0
+NAV_LEVEL_TOLERANCE_Y = 16
+NAV_FALL_PAST_TARGET_TOLERANCE = 16.0
+NAV_MAX_FLIGHT_TIME = 2.5
+NAV_LANDING_TOLERANCE_FACTOR = 0.75

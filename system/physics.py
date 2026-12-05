@@ -2,7 +2,7 @@ from typing import Protocol
 
 import pygame
 
-from settings import GRAVITY, MAX_FALL_SPEED
+from system.settings import GRAVITY, MAX_FALL_SPEED
 
 
 class KinematicBody(Protocol):

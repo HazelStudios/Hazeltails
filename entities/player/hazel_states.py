@@ -1,17 +1,14 @@
-from constants import (
+from constants import ANIMATION_ATTACK, ANIMATION_DEAD, ANIMATION_IDLE, ANIMATION_WALK
+from entities.player.constants import (
     ACTION_FALL,
     ACTION_JUMP,
     ACTION_LAND,
     ACTION_MOVE,
     ACTION_STOP,
-    ANIMATION_DEAD,
     ANIMATION_FALL,
-    ANIMATION_IDLE,
     ANIMATION_JUMP,
-    ANIMATION_WALK,
-    ANIMATION_ATTACK,
 )
-from settings import PLAYER_SPEED
+from entities.player.settings import PLAYER_SPEED
 from system.fsm import State
 
 

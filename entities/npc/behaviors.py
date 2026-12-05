@@ -1,8 +1,7 @@
 from dataclasses import dataclass
 
-from constants import (
-    ACTION_ATTACK,
-    ACTION_DIE,
+from constants import ACTION_ATTACK, ACTION_DIE
+from entities.npc.constants import (
     ACTION_INVESTIGATE,
     ACTION_RETURN,
     ACTION_SEARCH,

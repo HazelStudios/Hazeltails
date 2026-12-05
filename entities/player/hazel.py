@@ -1,20 +1,18 @@
 import pygame
 
-from constants import (
-    ACTION_DIE,
+from constants import ACTION_ATTACK, ACTION_DIE, ANIMATION_IDLE
+from entities.player.constants import (
     ACTION_FALL,
     ACTION_JUMP,
     ACTION_LAND,
     ACTION_MOVE,
     ACTION_STOP,
-    ACTION_ATTACK,
-    ANIMATION_IDLE,
 )
 from entities.health import Health
 from entities.hittable import Hittable
 from entities.melee.melee_weapon import MeleeWeapon
 from entities.projectile.weapon import Weapon
-from settings import (
+from entities.player.settings import (
     PLAYER_SIZE,
     COYOTE_TIME,
     JUMP_BUFFER_TIME,
