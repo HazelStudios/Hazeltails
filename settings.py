@@ -23,6 +23,7 @@ JUMP_BUFFER_TIME = 0.08  # seconds a jump pressed before landing is remembered
 PLAYER_MAX_HEALTH = 7
 PLAYER_INVULNERABILITY_TIME = 1.0  # seconds without damage after being hit
 PLAYER_RESPAWN_DELAY = 1.5  # seconds between dying and the level restarting
+PLAYER_MAX_AMMO = 10
 
 # NPC Flyweight & Pathfinding settings
 NPC_SIZE = (32, 48)
@@ -65,6 +66,7 @@ PROJECTILE_COOLDOWN = 0.60
 PROJECTILE_COLOR = (255, 220, 40)
 PROJECTILE_POOL_SIZE = 16
 PROJECTILE_DAMAGE = 5
+PROJECTILE_AMMO_REPLENISH = 3  # shots given back for each melee hit landed
 
 # Melee Attack settings
 MELEE_ATTACK_RANGE = 25.0
@@ -87,6 +89,7 @@ NPC_HEALTH_BAR_SIZE = (40, 6)
 NPC_HEALTH_BAR_GAP = 6  # space between the bar and the top of the NPC
 PLAYER_HEALTH_BAR_SIZE = (200, 14)
 PLAYER_HEALTH_BAR_POSITION = (16, 42)
+PLAYER_AMMO_TEXT_POSITION = (228, 38)
 PAUSE_TEXT_POSITION = (16, 68)
 HEALTH_BAR_COLOR = (88, 204, 110)
 HEALTH_BAR_BACKGROUND_COLOR = (110, 35, 40)

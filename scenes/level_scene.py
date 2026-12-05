@@ -6,6 +6,7 @@ from entities.npc.flyweight import NPCFlyweightFactory
 from entities.npc.npc import NPC
 from entities.player.hazel import Hazel
 from entities.projectile.flyweight import ProjectileFlyweightFactory
+from entities.projectile.ammo import Ammo
 from entities.projectile.manager import ProjectileManager
 from entities.projectile.weapon import Weapon
 from scenes.base import Scene
@@ -33,10 +34,13 @@ from settings import (
     NPC_VISION_COLOR,
     PAUSE_TEXT_POSITION,
     PLATFORM_COLOR,
+    PLAYER_AMMO_TEXT_POSITION,
     PLAYER_COLOR,
     PLAYER_HEALTH_BAR_POSITION,
     PLAYER_HEALTH_BAR_SIZE,
+    PLAYER_MAX_AMMO,
     PLAYER_RESPAWN_DELAY,
+    PROJECTILE_AMMO_REPLENISH,
     PROJECTILE_COLOR,
     PROJECTILE_COOLDOWN,
     PROJECTILE_DAMAGE,
@@ -72,6 +76,7 @@ class LevelScene(Scene):
             "cooldown": PROJECTILE_COOLDOWN,
             "color": PROJECTILE_COLOR,
             "damage": PROJECTILE_DAMAGE,
+            "ammo_replenish": PROJECTILE_AMMO_REPLENISH,
         })
         self.melee_stats = MeleeStats(
             range=MELEE_ATTACK_RANGE,
@@ -112,7 +117,7 @@ class LevelScene(Scene):
 
     def reset(self):
         self.projectile_manager.clear()
-        weapon = Weapon(self.projectile_flyweight, self.projectile_manager)
+        weapon = Weapon(self.projectile_flyweight, self.projectile_manager, Ammo(PLAYER_MAX_AMMO))
         melee = MeleeWeapon(self.melee_stats, self.melee_targets)
         self.player = Hazel(self.level.spawn, weapon, melee)
         self.npcs = [
@@ -201,6 +206,9 @@ class LevelScene(Scene):
         surface.blit(self.help_text, (16, 16))
         player_bar = pygame.Rect(PLAYER_HEALTH_BAR_POSITION, PLAYER_HEALTH_BAR_SIZE)
         self.draw_health_bar(surface, player_bar, self.player.health)
+        ammo = self.player.weapon.ammo
+        ammo_text = self.font.render(f"Ammo: {ammo.current}/{ammo.capacity}", True, TEXT_COLOR)
+        surface.blit(ammo_text, PLAYER_AMMO_TEXT_POSITION)
         if self.paused:
             surface.blit(self.pause_text, PAUSE_TEXT_POSITION)
         if not self.player.is_alive:
