@@ -4,8 +4,8 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import Optional
 import pygame
-from settings import (
-    FIXED_DT,
+from settings import FIXED_DT
+from system.settings import (
     GRAVITY,
     MAX_FALL_SPEED,
     NAV_FALL_PAST_TARGET_TOLERANCE,
@@ -14,8 +14,8 @@ from settings import (
     NAV_MAX_DROP_X,
     NAV_MAX_FLIGHT_TIME,
     NAV_MAX_REACH_X,
-    NPC_EDGE_WAYPOINT_TOLERANCE_X,
-    NPC_WAYPOINT_STEP,
+    NAV_EDGE_WAYPOINT_TOLERANCE_X,
+    NAV_WAYPOINT_STEP,
 )
 
 
@@ -65,7 +65,7 @@ class PlatformNavGraph:
             if start_x >= end_x:
                 xs = [plat.centerx]
             else:
-                xs = list(range(start_x, end_x + 1, NPC_WAYPOINT_STEP))
+                xs = list(range(start_x, end_x + 1, NAV_WAYPOINT_STEP))
                 if xs[-1] != end_x:
                     xs.append(end_x)
 
@@ -118,7 +118,7 @@ class PlatformNavGraph:
                     if vel.y < 0:
                         return False
                     if vel.y > 0 and prev_bottom <= plat.top + 2.0:
-                        if plat is target_plat and abs(sim_rect.centerx - target.x) <= NPC_WAYPOINT_STEP * NAV_LANDING_TOLERANCE_FACTOR:
+                        if plat is target_plat and abs(sim_rect.centerx - target.x) <= NAV_WAYPOINT_STEP * NAV_LANDING_TOLERANCE_FACTOR:
                             return True
                         return False
 
@@ -159,7 +159,7 @@ class PlatformNavGraph:
 
             # Walk along the same platform
             if self.node_platform[i] == self.node_platform[j]:
-                if dx <= NPC_WAYPOINT_STEP * 1.25:
+                if dx <= NAV_WAYPOINT_STEP * 1.25:
                     node_edges.append((j, dx, PathAction.WALK))
                 continue
 
@@ -182,7 +182,7 @@ class PlatformNavGraph:
             if -dy > self.jump_speed ** 2 / (2 * GRAVITY):
                 continue
 
-            slack = NPC_EDGE_WAYPOINT_TOLERANCE_X
+            slack = NAV_EDGE_WAYPOINT_TOLERANCE_X
             if all(
                 self._simulate_jump(a + (offset, 0), b, plat_a, plat_b, nearby_platforms)
                 for offset in (-slack, 0, slack)

@@ -1,17 +1,13 @@
 import random
 from dataclasses import dataclass
 
-from constants import (
-    ACTION_ATTACK,
+from constants import ACTION_ATTACK, ANIMATION_ATTACK, ANIMATION_DEAD, ANIMATION_IDLE, ANIMATION_WALK
+from entities.npc.constants import (
     ACTION_RETURN,
     ACTION_SEARCH,
     ACTION_WANDER,
-    ANIMATION_ATTACK,
-    ANIMATION_DEAD,
-    ANIMATION_IDLE,
     ANIMATION_RETURN,
     ANIMATION_SEARCH,
-    ANIMATION_WALK,
 )
 from system.fsm import State
 

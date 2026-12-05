@@ -1,5 +1,6 @@
 import pygame
-from constants import ACTION_DIE, ACTION_INVESTIGATE, ANIMATION_IDLE
+from constants import ACTION_DIE, ANIMATION_IDLE
+from entities.npc.constants import ACTION_INVESTIGATE
 from entities.health import Health
 from entities.hittable import Hittable
 from entities.melee.melee_weapon import MeleeWeapon
