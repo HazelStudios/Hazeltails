@@ -1,5 +1,5 @@
 import pygame
-from constants import ACTION_JUMP
+from entities.player.constants import ACTION_JUMP
 from entities.melee.melee_stats import MeleeStats
 from entities.melee.melee_weapon import MeleeWeapon
 from entities.npc.flyweight import NPCFlyweightFactory
@@ -10,13 +10,16 @@ from entities.projectile.manager import ProjectileManager
 from entities.projectile.weapon import Weapon
 from scenes.base import Scene
 from settings import (
-    BACKGROUND_COLOR,
-    COLLISION_CELL_SIZE,
     HEALTH_BAR_BACKGROUND_COLOR,
     HEALTH_BAR_BORDER_COLOR,
     HEALTH_BAR_COLOR,
-    HIT_FLASH_COLOR,
     KEY_BINDINGS,
+    PAUSE_TEXT_POSITION,
+    TEXT_COLOR,
+    WINDOW_SIZE,
+)
+from entities.settings import HIT_FLASH_COLOR
+from entities.melee.settings import (
     MELEE_ATTACK_ACTIVE,
     MELEE_ATTACK_COLOR,
     MELEE_ATTACK_COOLDOWN,
@@ -26,17 +29,21 @@ from settings import (
     MELEE_ATTACK_RECOVERY,
     MELEE_ATTACK_SIZE,
     MELEE_ATTACK_STARTUP,
+)
+from entities.npc.settings import (
     NPC_ATTACK_DECISION_COLOR,
     NPC_HEALTH_BAR_GAP,
     NPC_HEALTH_BAR_SIZE,
     NPC_STALKER,
     NPC_VISION_COLOR,
-    PAUSE_TEXT_POSITION,
-    PLATFORM_COLOR,
+)
+from entities.player.settings import (
     PLAYER_COLOR,
     PLAYER_HEALTH_BAR_POSITION,
     PLAYER_HEALTH_BAR_SIZE,
     PLAYER_RESPAWN_DELAY,
+)
+from entities.projectile.settings import (
     PROJECTILE_COLOR,
     PROJECTILE_COOLDOWN,
     PROJECTILE_DAMAGE,
@@ -44,14 +51,14 @@ from settings import (
     PROJECTILE_POOL_SIZE,
     PROJECTILE_RADIUS,
     PROJECTILE_SPEED,
-    TEXT_COLOR,
-    WINDOW_SIZE,
 )
 from system.camera import Camera
+from system.settings import COLLISION_CELL_SIZE
 from system.input_handler import InputHandler
 from system.pathfinding import PlatformNavGraph
 from system.spatial_grid import SpatialGrid
 from world.level import Level
+from world.settings import BACKGROUND_COLOR, PLATFORM_COLOR
 
 
 class LevelScene(Scene):

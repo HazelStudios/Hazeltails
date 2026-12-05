@@ -1,5 +1,5 @@
 from entities.health import Health
-from settings import HIT_FLASH_DURATION
+from entities.settings import HIT_FLASH_DURATION
 
 
 class Hittable:

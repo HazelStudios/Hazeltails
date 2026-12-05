@@ -1,11 +1,11 @@
 import pygame
 
-from settings import (
-    NPC_EDGE_WAYPOINT_TOLERANCE_X,
+from entities.npc.settings import (
     NPC_LAUNCH_TOLERANCE_X,
     NPC_WAYPOINT_TOLERANCE_X,
     NPC_WAYPOINT_TOLERANCE_Y,
 )
+from system.settings import NAV_EDGE_WAYPOINT_TOLERANCE_X
 from system.pathfinding import PathAction, PlatformNavGraph, Waypoint
 
 
@@ -110,7 +110,7 @@ class PathFollower:
 
         next_is_edge_action = len(self.path) > 1 and self.path[1].action.is_edge_action
         if next_is_edge_action:
-            x_tolerance = NPC_EDGE_WAYPOINT_TOLERANCE_X
+            x_tolerance = NAV_EDGE_WAYPOINT_TOLERANCE_X
         else:
             x_tolerance = NPC_WAYPOINT_TOLERANCE_X
 
