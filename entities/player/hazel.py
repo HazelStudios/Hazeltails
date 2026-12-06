@@ -27,6 +27,7 @@ from entities.player.hazel_states import IdleState, WalkState, JumpState, Attack
 
 class Hazel(Hittable):
     """Player movement and collisions, independent of keyboard and camera"""
+    team = "player"
     idle_state = IdleState()
     walk_state = WalkState()
     jump_state = JumpState()
@@ -120,8 +121,7 @@ class Hazel(Hittable):
         """Fire horizontally towards the facing side."""
         if not self.is_alive:
             return
-        x = self.rect.right if self.facing > 0 else self.rect.left
-        self.weapon.fire(self, (x, self.rect.centery), self.facing)
+        self.weapon.fire_forward(self)
 
     def update(self, dt: float, platforms: list[pygame.Rect]) -> None:
         """Advance physics simulation, resolve collisions per axis, and synchronize state machine."""
