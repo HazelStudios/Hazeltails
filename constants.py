@@ -4,6 +4,11 @@ from typing import Final
 ACTION_DIE: Final = "die"
 ACTION_ATTACK: Final = "attack"
 
+# Teams, projectiles do not hit their own team.
+TEAM_PLAYER: Final = "player"
+TEAM_ENEMY: Final = "enemy"
+TEAM_NEUTRAL: Final = "neutral"
+
 # Animation identifiers used until the animation system is implemented.
 ANIMATION_IDLE: Final = "idle"
 ANIMATION_WALK: Final = "walk"

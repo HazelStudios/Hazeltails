@@ -1,3 +1,4 @@
+from constants import TEAM_NEUTRAL
 from entities.health import Health
 from entities.settings import HIT_FLASH_DURATION
 
@@ -5,7 +6,7 @@ from entities.settings import HIT_FLASH_DURATION
 class Hittable:
     """Entities that projectiles and melee attacks can hit"""
     health: Health
-    team = "neutral"
+    team = TEAM_NEUTRAL
     hit_flash_timer = 0.0
     invulnerable_timer = 0.0
     invulnerability_time = 0.0

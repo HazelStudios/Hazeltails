@@ -1,6 +1,6 @@
 import pygame
 
-from constants import ACTION_ATTACK, ACTION_DIE, ANIMATION_IDLE
+from constants import ACTION_ATTACK, ACTION_DIE, ANIMATION_IDLE, TEAM_PLAYER
 from entities.player.constants import (
     ACTION_FALL,
     ACTION_JUMP,
@@ -27,7 +27,7 @@ from entities.player.hazel_states import IdleState, WalkState, JumpState, Attack
 
 class Hazel(Hittable):
     """Player movement and collisions, independent of keyboard and camera"""
-    team = "player"
+    team = TEAM_PLAYER
     idle_state = IdleState()
     walk_state = WalkState()
     jump_state = JumpState()
