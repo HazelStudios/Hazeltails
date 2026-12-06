@@ -37,7 +37,6 @@ from entities.npc.settings import (
     NPC_HEALTH_BAR_SIZE,
     NPC_TYPES,
     NPC_VISION_COLOR,
-    SHOOTER_BARREL_SIZE,
 )
 from entities.player.settings import (
     PLAYER_AMMO_TEXT_POSITION,
@@ -75,8 +74,8 @@ class LevelScene(Scene):
         self.nav_graph = PlatformNavGraph(
             self.level.platforms,
             self.stalker_flyweight.size,
-            self.stalker_flyweight.speed,
-            self.stalker_flyweight.jump_speed,
+            self.stalker_flyweight.movement.speed,
+            self.stalker_flyweight.movement.jump_speed,
         )
         self.projectile_flyweight = ProjectileFlyweightFactory().get_flyweight({
             "radius": PROJECTILE_RADIUS,
@@ -136,9 +135,11 @@ class LevelScene(Scene):
         self.camera.follow(self.player.rect)
 
     def build_npc(self, spawn: NPCSpawn) -> NPC:
+        if spawn.kind not in self.npc_flyweights:
+            raise ValueError(f"Unknown NPC kind '{spawn.kind}', expected one of {sorted(self.npc_flyweights)}")
         flyweight = self.npc_flyweights[spawn.kind]
-        melee = MeleeWeapon(flyweight.melee, self.npc_targets) if flyweight.melee else None
-        weapon = Weapon(flyweight.projectile, self.projectile_manager) if flyweight.projectile else None
+        melee = MeleeWeapon(flyweight.melee, self.npc_targets) if flyweight.melee is not None else None
+        weapon = Weapon(flyweight.ranged.projectile, self.projectile_manager) if flyweight.ranged is not None else None
         return NPC(
             spawn=spawn.position,
             flyweight=flyweight,
@@ -210,7 +211,7 @@ class LevelScene(Scene):
             self.draw_melee(surface, npc)
             if self.show_vision:
                 pygame.draw.rect(surface, NPC_VISION_COLOR, self.camera.apply(npc.perception.vision_rect()), 1)
-                if npc.melee:
+                if npc.melee is not None:
                     decision = self.camera.apply(npc.decision_rect(npc.facing))
                     pygame.draw.rect(surface, NPC_ATTACK_DECISION_COLOR, decision, 1)
         for projectile in self.projectile_manager.active():
@@ -234,7 +235,7 @@ class LevelScene(Scene):
 
     def draw_melee(self, surface, entity) -> None:
         """Debug outline of the hitbox while the attack is running"""
-        if not entity.melee or entity.fsm.current is not entity.attack_state:
+        if entity.melee is None or entity.fsm.current is not entity.attack_state:
             return
         if not entity.melee.is_active(entity.attack_timer):
             return
@@ -242,9 +243,9 @@ class LevelScene(Scene):
         pygame.draw.rect(surface, MELEE_ATTACK_COLOR, self.camera.apply(entity.melee.hitbox(entity)), 1)
 
     def draw_barrel(self, surface, npc) -> None:
-        if not npc.flyweight.fixed_facing:
+        if npc.weapon is None:
             return
-        barrel = pygame.Rect((0, 0), SHOOTER_BARREL_SIZE)
+        barrel = pygame.Rect((0, 0), npc.flyweight.ranged.barrel_size)
         barrel.centery = npc.rect.centery
         if npc.facing > 0:
             barrel.left = npc.rect.right

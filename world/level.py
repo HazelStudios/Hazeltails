@@ -7,6 +7,10 @@ class NPCSpawn:
     position: tuple[int, int]
     facing: int = 1
 
+    def __post_init__(self):
+        if self.facing not in (1, -1):
+            raise ValueError(f"NPC spawn facing must be 1 or -1, got {self.facing}")
+
 class Level:
     """Temporary level geometry"""
 

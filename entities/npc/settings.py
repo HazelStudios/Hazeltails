@@ -52,59 +52,64 @@ NPC_STALKER = {
         "offset": NPC_ATTACK_OFFSET,
         "damage": NPC_ATTACK_DAMAGE,
     },
+    "movement": {
+        "speed": NPC_SPEED,
+        "jump_speed": NPC_JUMP_SPEED,
+        "search_range": NPC_SEARCH_RANGE,
+        "repath_interval": NPC_REPATH_INTERVAL,
+        "memory_time": NPC_MEMORY_TIME,
+        "wander_speed": NPC_WANDER_SPEED,
+        "wander_range": NPC_WANDER_RANGE,
+        "wander_pause": NPC_WANDER_PAUSE,
+        "trip_timeout": NPC_TRIP_TIMEOUT,
+        "return_timeout": NPC_RETURN_TIMEOUT,
+        "investigate_distance": NPC_INVESTIGATE_DISTANCE,
+        "look_time": NPC_LOOK_TIME,
+        "attack_min_gap": NPC_ATTACK_MIN_GAP,
+        "attack_decision_size": NPC_ATTACK_DECISION_SIZE,
+    },
     "size": NPC_SIZE,
-    "speed": NPC_SPEED,
-    "jump_speed": NPC_JUMP_SPEED,
-    "search_range": NPC_SEARCH_RANGE,
-    "repath_interval": NPC_REPATH_INTERVAL,
     "color": NPC_COLOR,
     "max_health": NPC_MAX_HEALTH,
     "respawn_delay": NPC_RESPAWN_DELAY,
     "vision_size": NPC_VISION_SIZE,
-    "memory_time": NPC_MEMORY_TIME,
-    "wander_speed": NPC_WANDER_SPEED,
-    "wander_range": NPC_WANDER_RANGE,
-    "wander_pause": NPC_WANDER_PAUSE,
-    "trip_timeout": NPC_TRIP_TIMEOUT,
-    "return_timeout": NPC_RETURN_TIMEOUT,
-    "investigate_distance": NPC_INVESTIGATE_DISTANCE,
-    "look_time": NPC_LOOK_TIME,
-    "attack_min_gap": NPC_ATTACK_MIN_GAP,
-    "attack_decision_size": NPC_ATTACK_DECISION_SIZE,
 }
 
 # Shooter
-SHOOTER_COLOR = (92, 128, 214)
-SHOOTER_BARREL_SIZE = (12, 8)
-SHOOTER_MAX_HEALTH = 15
-SHOOTER_VISION_SIZE = (400, 12)
-SHOOTER_SHOT_STARTUP = 0.6
-SHOOTER_SHOT_RECOVERY = 0.3
-SHOOTER_PROJECTILE_RADIUS = 6
-SHOOTER_PROJECTILE_SPEED = 450.0  # slower than the player's
-SHOOTER_PROJECTILE_LIFETIME = 1.5
-SHOOTER_PROJECTILE_COOLDOWN = 1.5
-SHOOTER_PROJECTILE_COLOR = (120, 220, 255)
-SHOOTER_PROJECTILE_DAMAGE = 1
+NPC_SHOOTER_COLOR = (92, 128, 214)
+NPC_SHOOTER_BARREL_SIZE = (12, 8)
+NPC_SHOOTER_MAX_HEALTH = 15
+NPC_SHOOTER_VISION_SIZE = (400, 12)
+NPC_SHOOTER_SHOT_STARTUP = 0.6
+NPC_SHOOTER_SHOT_RECOVERY = 0.3
+NPC_SHOOTER_PROJECTILE_RADIUS = 6
+NPC_SHOOTER_PROJECTILE_SPEED = 450.0  # slower than the player's
+NPC_SHOOTER_PROJECTILE_LIFETIME = 1.5
+NPC_SHOOTER_PROJECTILE_COOLDOWN = 1.5
+NPC_SHOOTER_PROJECTILE_COLOR = (120, 220, 255)
+NPC_SHOOTER_PROJECTILE_DAMAGE = 1
 
 NPC_SHOOTER = {
     "behavior": "shooter",
-    "projectile": {
-        "radius": SHOOTER_PROJECTILE_RADIUS,
-        "speed": SHOOTER_PROJECTILE_SPEED,
-        "lifetime": SHOOTER_PROJECTILE_LIFETIME,
-        "cooldown": SHOOTER_PROJECTILE_COOLDOWN,
-        "color": SHOOTER_PROJECTILE_COLOR,
-        "damage": SHOOTER_PROJECTILE_DAMAGE,
+    "ranged": {
+        "projectile": {
+            "radius": NPC_SHOOTER_PROJECTILE_RADIUS,
+            "speed": NPC_SHOOTER_PROJECTILE_SPEED,
+            "lifetime": NPC_SHOOTER_PROJECTILE_LIFETIME,
+            "cooldown": NPC_SHOOTER_PROJECTILE_COOLDOWN,
+            "color": NPC_SHOOTER_PROJECTILE_COLOR,
+            "damage": NPC_SHOOTER_PROJECTILE_DAMAGE,
+        },
+        "startup": NPC_SHOOTER_SHOT_STARTUP,
+        "recovery": NPC_SHOOTER_SHOT_RECOVERY,
+        "barrel_size": NPC_SHOOTER_BARREL_SIZE,
     },
     "fixed_facing": True,
-    "shot_startup": SHOOTER_SHOT_STARTUP,
-    "shot_recovery": SHOOTER_SHOT_RECOVERY,
     "size": NPC_SIZE,
-    "color": SHOOTER_COLOR,
-    "max_health": SHOOTER_MAX_HEALTH,
+    "color": NPC_SHOOTER_COLOR,
+    "max_health": NPC_SHOOTER_MAX_HEALTH,
     "respawn_delay": NPC_RESPAWN_DELAY,
-    "vision_size": SHOOTER_VISION_SIZE,
+    "vision_size": NPC_SHOOTER_VISION_SIZE,
 }
 
 NPC_TYPES = {"stalker": NPC_STALKER, "shooter": NPC_SHOOTER}

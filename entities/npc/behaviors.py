@@ -26,6 +26,7 @@ class NPCBehavior:
     """States and transitions of an NPC kind, shared by every NPC that uses it"""
     initial: State  # where it starts and comes back to on respawn
     transitions: dict[tuple[State, str], State]
+    requires: frozenset[str] # settings keys the behavior cannot work without
     attack_state: State | None = None
 
 
@@ -58,7 +59,7 @@ def _stalker() -> NPCBehavior:
         (go_back, ACTION_DIE): dead,
         (dead, ACTION_WANDER): wander,
     }
-    return NPCBehavior(initial=wander, transitions=transitions, attack_state=attack)
+    return NPCBehavior(initial=wander, transitions=transitions, requires=frozenset({"melee", "movement"}), attack_state=attack)
 
 
 def _shooter() -> NPCBehavior:
@@ -73,7 +74,7 @@ def _shooter() -> NPCBehavior:
         (shoot, ACTION_DIE): dead,
         (dead, ACTION_GUARD): guard,
     }
-    return NPCBehavior(initial=guard, transitions=transitions, attack_state=shoot)
+    return NPCBehavior(initial=guard, transitions=transitions, requires=frozenset({"ranged"}), attack_state=shoot)
 
 
 # Stateless states, so one instance of each behavior serves every NPC type

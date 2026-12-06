@@ -1,5 +1,5 @@
 import pygame
-from constants import ACTION_DIE, ANIMATION_IDLE
+from constants import ACTION_DIE, ANIMATION_IDLE, TEAM_ENEMY
 from entities.npc.constants import ACTION_INVESTIGATE
 from entities.health import Health
 from entities.hittable import Hittable
@@ -13,7 +13,7 @@ from system.pathfinding import PlatformNavGraph
 
 
 class NPC(Hittable):
-    team = "enemy"
+    team = TEAM_ENEMY
 
     def __init__(
         self,
@@ -42,7 +42,10 @@ class NPC(Hittable):
         self.attack_timer: float = 0.0  # time since the current swing started
 
         self.perception = Perception(self, target, flyweight.vision_size, nav_graph.platforms)
-        self.navigator = PathFollower(self, nav_graph, flyweight.speed, flyweight.jump_speed)
+        # Also used by the dead state and respawn, so an NPC that never moves still needs one
+        movement = flyweight.movement
+        speed, jump_speed = (movement.speed, movement.jump_speed) if movement is not None else (0.0, 0.0)
+        self.navigator = PathFollower(self, nav_graph, speed, jump_speed)
 
         # Started after construction: entering a state reads self.fsm.data
         behavior = self.flyweight.behavior
@@ -63,9 +66,9 @@ class NPC(Hittable):
         self.health.reset()
         self.hit_flash_timer = 0.0
         self.invulnerable_timer = 0.0
-        if self.melee:
+        if self.melee is not None:
             self.melee.cooldown_timer = 0.0
-        if self.weapon:
+        if self.weapon is not None:
             self.weapon.cooldown_timer = 0.0
         self.position.update(self.spawn)
         self.rect.topleft = self.spawn
@@ -93,9 +96,9 @@ class NPC(Hittable):
         self.current_animation = anim_name
 
     def decision_rect(self, side: int) -> pygame.Rect:
-        reach, height = self.flyweight.attack_decision_size
+        reach, height = self.flyweight.movement.attack_decision_size
         rect = pygame.Rect(0, 0, self.rect.width // 2 + reach, height)
-        offset_y = self.melee.stats.offset[1] if self.melee else 0
+        offset_y = self.melee.stats.offset[1] if self.melee is not None else 0
         rect.centery = self.rect.centery + offset_y
         if side > 0:
             rect.left = self.rect.centerx
@@ -106,15 +109,18 @@ class NPC(Hittable):
     def update(self, dt, platforms: list[pygame.Rect]):
         """Advance physics simulation, resolve collisions per axis, and synchronize state machine."""
         self.update_hit_timers(dt)
-        if self.melee:
+        if self.melee is not None:
             self.melee.update(dt)
-        if self.weapon:
+        if self.weapon is not None:
             self.weapon.update(dt)
         move_and_collide(self, dt, platforms)
 
         # Update the FSM after physics to ensure the state reflects the current situation
         self.gaze = 0
         self.fsm.update(self, dt)
+
+        if self.flyweight.fixed_facing:
+            return
 
         # It looks where it walks
         if self.gaze:
