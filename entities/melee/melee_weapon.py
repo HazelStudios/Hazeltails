@@ -49,12 +49,16 @@ class MeleeWeapon:
             rect.right = owner.rect.left - offset_x
         return rect
 
-    def swing(self, owner) -> None:
-        """Called every step while the attack is in its active phase, each target is hit once per swing"""
+    def swing(self, owner) -> int:
+        """Called every step while the attack is in its active phase, each target is hit once per swing.
+        Returns how many hits landed this step"""
         rect = self.hitbox(owner)
+        landed = 0
         for target in self.targets.query(rect):
             if target is owner or target in self.already_hit:
                 continue
             if rect.colliderect(target.rect):
                 self.already_hit.add(target)
-                target.on_hit(self)
+                if target.on_hit(self):
+                    landed += 1
+        return landed

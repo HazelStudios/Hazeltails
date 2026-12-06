@@ -15,13 +15,14 @@ class Hittable:
 
     def on_hit(self, source):
         if not self.is_alive or self.invulnerable_timer > 0:
-            return
+            return False
         self.hit_flash_timer = HIT_FLASH_DURATION
         self.invulnerable_timer = self.invulnerability_time
         if self.health.damage(source.damage):
             self.on_death()
         else:
             self.on_hurt(source)
+        return True
 
     def on_death(self):
         """Called once, by the hit that took the last hit point"""

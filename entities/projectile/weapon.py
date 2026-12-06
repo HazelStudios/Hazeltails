@@ -1,13 +1,15 @@
+from entities.projectile.ammo import Ammo
 from entities.projectile.flyweight import ProjectileFlyweight
 from entities.projectile.manager import ProjectileManager
 
 
 class Weapon:
-    """Fires one kind of projectile with a cooldown"""
+    """Fires one kind of projectile with a cooldown and ammo limit, if applicable"""
 
-    def __init__(self, flyweight: ProjectileFlyweight, manager: ProjectileManager):
+    def __init__(self, flyweight: ProjectileFlyweight, manager: ProjectileManager, ammo: Ammo | None = None):
         self.flyweight = flyweight
         self.manager = manager
+        self.ammo = ammo
         self.cooldown_timer = 0.0
 
     def update(self, dt):
@@ -16,5 +18,12 @@ class Weapon:
     def fire(self, owner, origin, direction) -> None:
         if self.cooldown_timer > 0:
             return
+        if self.ammo is not None and not self.ammo.consume():
+            return
         self.cooldown_timer = self.flyweight.cooldown
         self.manager.spawn(self.flyweight, owner, origin, direction)
+
+    def replenish(self, hits):
+        """Refill ammo for the melee hits the owner just landed"""
+        if self.ammo is not None:
+            self.ammo.refill(hits * self.flyweight.ammo_replenish)

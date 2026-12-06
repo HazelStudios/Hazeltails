@@ -8,6 +8,7 @@ class ProjectileFlyweight:
         self.cooldown: float = shared_state["cooldown"]
         self.color: tuple[int, int, int] = shared_state["color"]
         self.damage: float = shared_state["damage"]
+        self.ammo_replenish: int = shared_state.get("ammo_replenish", 0)
 
 
 class ProjectileFlyweightFactory:

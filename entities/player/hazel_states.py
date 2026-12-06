@@ -89,7 +89,9 @@ class AttackState(State):
         t = actor.attack_timer
 
         if actor.melee.is_active(t):
-            actor.melee.swing(actor) # ignora quem ja foi atingido
+            landed = actor.melee.swing(actor) # ignore who was already hit
+            if landed:
+                actor.weapon.replenish(landed)
 
         if t >= stats.startup + stats.active + stats.recovery:
             if not actor.on_ground:
