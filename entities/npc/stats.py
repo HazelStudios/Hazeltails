@@ -23,4 +23,3 @@ class RangedStats:
     projectile: ProjectileFlyweight
     startup: float # seconds between seeing the target and firing
     recovery: float # seconds after the shot until it can act again
-    barrel_size: tuple[int, int]

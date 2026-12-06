@@ -207,7 +207,6 @@ class LevelScene(Scene):
             pygame.draw.rect(surface, npc.flyweight.color, self.camera.apply(npc.rect))
             self.draw_hit(surface, npc)
             self.draw_npc_health(surface, npc)
-            self.draw_barrel(surface, npc)
             self.draw_melee(surface, npc)
             if self.show_vision:
                 pygame.draw.rect(surface, NPC_VISION_COLOR, self.camera.apply(npc.perception.vision_rect()), 1)
@@ -241,17 +240,6 @@ class LevelScene(Scene):
             return
         # Replace with the attack animation later
         pygame.draw.rect(surface, MELEE_ATTACK_COLOR, self.camera.apply(entity.melee.hitbox(entity)), 1)
-
-    def draw_barrel(self, surface, npc) -> None:
-        if npc.weapon is None:
-            return
-        barrel = pygame.Rect((0, 0), npc.flyweight.ranged.barrel_size)
-        barrel.centery = npc.rect.centery
-        if npc.facing > 0:
-            barrel.left = npc.rect.right
-        else:
-            barrel.right = npc.rect.left
-        pygame.draw.rect(surface, npc.flyweight.color, self.camera.apply(barrel))
 
     def draw_npc_health(self, surface, npc) -> None:
         npc_rect = self.camera.apply(npc.rect)
