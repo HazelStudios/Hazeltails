@@ -3,6 +3,7 @@ from dataclasses import dataclass
 
 from constants import ACTION_ATTACK, ANIMATION_ATTACK, ANIMATION_DEAD, ANIMATION_IDLE, ANIMATION_WALK
 from entities.npc.constants import (
+    ACTION_GUARD,
     ACTION_RETURN,
     ACTION_SEARCH,
     ACTION_WANDER,
@@ -32,6 +33,12 @@ class TimerData:
 @dataclass
 class ElapsedData:
     elapsed: float = 0.0
+
+
+@dataclass
+class ShotData:
+    elapsed: float = 0.0
+    fired: bool = False
 
 
 class NPCWanderState(State):
@@ -272,3 +279,35 @@ class NPCDeadState(State):
         data.elapsed += dt
         if data.elapsed >= actor.flyweight.respawn_delay:
             actor.respawn()
+
+class NPCGuardState(State):
+    def enter(self, actor):
+        super().enter(actor)
+        actor.velocity.x = 0
+        actor.set_animation(ANIMATION_IDLE)
+
+    def update(self, actor, dt: float):
+        if actor.on_ground and actor.perception.can_see_target() and actor.weapon.can_fire():
+            actor.fsm.trigger(ACTION_ATTACK, actor)
+
+class NPCShootState(State):
+    def create_data(self) -> ShotData:
+        return ShotData()
+
+    def enter(self, actor):
+        super().enter(actor)
+        actor.velocity.x = 0
+        actor.set_animation(ANIMATION_ATTACK)
+
+    def update(self, actor, dt: float):
+        data: ShotData = actor.fsm.data
+        flyweight = actor.flyweight
+        data.elapsed += dt
+        if not data.fired and data.elapsed >= flyweight.shot_startup:
+            if not actor.perception.can_see_target():
+                actor.fsm.trigger(ACTION_GUARD, actor)
+                return
+            actor.weapon.fire_forward(actor)
+            data.fired = True
+        if data.elapsed >= flyweight.shot_startup + flyweight.shot_recovery:
+            actor.fsm.trigger(ACTION_GUARD, actor)

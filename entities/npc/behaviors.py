@@ -2,6 +2,7 @@ from dataclasses import dataclass
 
 from constants import ACTION_ATTACK, ACTION_DIE
 from entities.npc.constants import (
+    ACTION_GUARD,
     ACTION_INVESTIGATE,
     ACTION_RETURN,
     ACTION_SEARCH,
@@ -10,9 +11,11 @@ from entities.npc.constants import (
 from entities.npc.npc_states import (
     NPCAttackState,
     NPCDeadState,
+    NPCGuardState,
     NPCInvestigateState,
     NPCReturnState,
     NPCSearchState,
+    NPCShootState,
     NPCWanderState,
 )
 from system.fsm import State
@@ -58,7 +61,23 @@ def _stalker() -> NPCBehavior:
     return NPCBehavior(initial=wander, transitions=transitions, attack_state=attack)
 
 
+def _shooter() -> NPCBehavior:
+    guard = NPCGuardState()
+    shoot = NPCShootState()
+    dead = NPCDeadState()
+
+    transitions = {
+        (guard, ACTION_ATTACK): shoot,
+        (guard, ACTION_DIE): dead,
+        (shoot, ACTION_GUARD): guard,
+        (shoot, ACTION_DIE): dead,
+        (dead, ACTION_GUARD): guard,
+    }
+    return NPCBehavior(initial=guard, transitions=transitions, attack_state=shoot)
+
+
 # Stateless states, so one instance of each behavior serves every NPC type
 NPC_BEHAVIORS: dict[str, NPCBehavior] = {
     "stalker": _stalker(),
+    "shooter": _shooter(),
 }
