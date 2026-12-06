@@ -1,5 +1,11 @@
+from dataclasses import dataclass
 import pygame
 
+@dataclass(frozen=True)
+class NPCSpawn:
+    kind: str
+    position: tuple[int, int]
+    facing: int = 1
 
 class Level:
     """Temporary level geometry"""
@@ -7,7 +13,10 @@ class Level:
     def __init__(self):
         self.bounds = pygame.Rect(0, 0, 2200, 720)
         self.spawn = (80, 400)
-        self.npc_spawn = (1100, 452)
+        self.npc_spawns = [
+            NPCSpawn("stalker", (1100, 452)),
+            NPCSpawn("shooter", (1700, 452), -1),
+        ]
         self.platforms = [
             pygame.Rect(0, 500, 800, 220),
             pygame.Rect(940, 500, 1260, 220),

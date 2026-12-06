@@ -35,8 +35,9 @@ from entities.npc.settings import (
     NPC_ATTACK_DECISION_COLOR,
     NPC_HEALTH_BAR_GAP,
     NPC_HEALTH_BAR_SIZE,
-    NPC_STALKER,
+    NPC_TYPES,
     NPC_VISION_COLOR,
+    SHOOTER_BARREL_SIZE,
 )
 from entities.player.settings import (
     PLAYER_AMMO_TEXT_POSITION,
@@ -61,15 +62,16 @@ from system.settings import COLLISION_CELL_SIZE
 from system.input_handler import InputHandler
 from system.pathfinding import PlatformNavGraph
 from system.spatial_grid import SpatialGrid
-from world.level import Level
+from world.level import Level, NPCSpawn
 from world.settings import BACKGROUND_COLOR, PLATFORM_COLOR
 
 
 class LevelScene(Scene):
     def __init__(self):
         self.level = Level()
-        self.npc_factory = NPCFlyweightFactory([NPC_STALKER])
-        self.stalker_flyweight = self.npc_factory.get_flyweight(NPC_STALKER)
+        self.npc_factory = NPCFlyweightFactory(list(NPC_TYPES.values()))
+        self.npc_flyweights = {kind: self.npc_factory.get_flyweight(state) for kind, state in NPC_TYPES.items()}
+        self.stalker_flyweight = self.npc_flyweights["stalker"]
         self.nav_graph = PlatformNavGraph(
             self.level.platforms,
             self.stalker_flyweight.size,
@@ -127,19 +129,25 @@ class LevelScene(Scene):
         weapon = Weapon(self.projectile_flyweight, self.projectile_manager, Ammo(PLAYER_MAX_AMMO))
         melee = MeleeWeapon(self.melee_stats, self.melee_targets)
         self.player = Hazel(self.level.spawn, weapon, melee)
-        self.npcs = [
-            NPC(
-                spawn=self.level.npc_spawn,
-                flyweight=self.stalker_flyweight,
-                nav_graph=self.nav_graph,
-                target=self.player,
-                melee=MeleeWeapon(self.stalker_flyweight.melee, self.npc_targets),
-            )
-        ]
+        self.npcs = [self.build_npc(spawn) for spawn in self.level.npc_spawns]
         self.input_handler.clear()
         self.death_timer = 0.0
         self.paused = False
         self.camera.follow(self.player.rect)
+
+    def build_npc(self, spawn: NPCSpawn) -> NPC:
+        flyweight = self.npc_flyweights[spawn.kind]
+        melee = MeleeWeapon(flyweight.melee, self.npc_targets) if flyweight.melee else None
+        weapon = Weapon(flyweight.projectile, self.projectile_manager) if flyweight.projectile else None
+        return NPC(
+            spawn=spawn.position,
+            flyweight=flyweight,
+            nav_graph=self.nav_graph,
+            target=self.player,
+            melee=melee,
+            weapon=weapon,
+            facing=spawn.facing,
+        )
 
     def handle_event(self, event):
         if event.type == pygame.WINDOWFOCUSLOST:
@@ -198,11 +206,13 @@ class LevelScene(Scene):
             pygame.draw.rect(surface, npc.flyweight.color, self.camera.apply(npc.rect))
             self.draw_hit(surface, npc)
             self.draw_npc_health(surface, npc)
+            self.draw_barrel(surface, npc)
             self.draw_melee(surface, npc)
             if self.show_vision:
                 pygame.draw.rect(surface, NPC_VISION_COLOR, self.camera.apply(npc.perception.vision_rect()), 1)
-                decision = self.camera.apply(npc.decision_rect(npc.facing))
-                pygame.draw.rect(surface, NPC_ATTACK_DECISION_COLOR, decision, 1)
+                if npc.melee:
+                    decision = self.camera.apply(npc.decision_rect(npc.facing))
+                    pygame.draw.rect(surface, NPC_ATTACK_DECISION_COLOR, decision, 1)
         for projectile in self.projectile_manager.active():
             pygame.draw.circle(surface, projectile.flyweight.color, self.camera.apply(projectile.rect).center, projectile.flyweight.radius)
         if self.player.is_alive:
@@ -224,10 +234,23 @@ class LevelScene(Scene):
 
     def draw_melee(self, surface, entity) -> None:
         """Debug outline of the hitbox while the attack is running"""
-        if entity.fsm.current is not entity.attack_state or not entity.melee.is_active(entity.attack_timer):
+        if not entity.melee or entity.fsm.current is not entity.attack_state:
+            return
+        if not entity.melee.is_active(entity.attack_timer):
             return
         # Replace with the attack animation later
         pygame.draw.rect(surface, MELEE_ATTACK_COLOR, self.camera.apply(entity.melee.hitbox(entity)), 1)
+
+    def draw_barrel(self, surface, npc) -> None:
+        if not npc.flyweight.fixed_facing:
+            return
+        barrel = pygame.Rect((0, 0), SHOOTER_BARREL_SIZE)
+        barrel.centery = npc.rect.centery
+        if npc.facing > 0:
+            barrel.left = npc.rect.right
+        else:
+            barrel.right = npc.rect.left
+        pygame.draw.rect(surface, npc.flyweight.color, self.camera.apply(barrel))
 
     def draw_npc_health(self, surface, npc) -> None:
         npc_rect = self.camera.apply(npc.rect)
