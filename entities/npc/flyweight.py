@@ -3,34 +3,25 @@ from dataclasses import dataclass
 
 from entities.melee.melee_stats import MeleeStats
 from entities.npc.behaviors import NPC_BEHAVIORS, NPCBehavior
+from entities.npc.stats import MovementStats, RangedStats
+from entities.projectile.flyweight import ProjectileFlyweightFactory
 
 logger = logging.getLogger(__name__)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class NPCFlyweight:
     """Everything that defines an NPC type, shared by every NPC of that type"""
     behavior: NPCBehavior
-    melee: MeleeStats
     size: tuple[int, int]
-    speed: float
-    jump_speed: float
-    search_range: float
-    repath_interval: float
     color: tuple[int, int, int]
     max_health: float
     respawn_delay: float
     vision_size: tuple[int, int]
-    memory_time: float
-    wander_speed: float
-    wander_range: float
-    wander_pause: tuple[float, float]
-    trip_timeout: float
-    return_timeout: float
-    investigate_distance: float
-    look_time: float
-    attack_min_gap: float
-    attack_decision_size: tuple[int, int]
+    fixed_facing: bool = False  # never turns, not even when hit from behind
+    melee: MeleeStats | None = None
+    movement: MovementStats | None = None
+    ranged: RangedStats | None = None
 
     @classmethod
     def from_dict(cls, data: dict) -> "NPCFlyweight":
@@ -39,8 +30,19 @@ class NPCFlyweight:
         name = fields["behavior"]
         if name not in NPC_BEHAVIORS:
             raise ValueError(f"Unknown NPC behavior '{name}', expected one of {sorted(NPC_BEHAVIORS)}")
-        fields["behavior"] = NPC_BEHAVIORS[name]
-        fields["melee"] = MeleeStats(**fields["melee"])
+        behavior = NPC_BEHAVIORS[name]
+        missing = sorted(behavior.requires - fields.keys())
+        if missing:
+            raise ValueError(f"NPC behavior '{name}' requires {missing} in its settings")
+        fields["behavior"] = behavior
+        if "melee" in fields:
+            fields["melee"] = MeleeStats(**fields["melee"])
+        if "movement" in fields:
+            fields["movement"] = MovementStats(**fields["movement"])
+        if "ranged" in fields:
+            ranged = dict(fields["ranged"])
+            ranged["projectile"] = ProjectileFlyweightFactory().get_flyweight(ranged["projectile"])
+            fields["ranged"] = RangedStats(**ranged)
         return cls(**fields)
 
 

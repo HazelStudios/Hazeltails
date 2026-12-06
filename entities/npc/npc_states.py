@@ -3,6 +3,7 @@ from dataclasses import dataclass
 
 from constants import ACTION_ATTACK, ANIMATION_ATTACK, ANIMATION_DEAD, ANIMATION_IDLE, ANIMATION_WALK
 from entities.npc.constants import (
+    ACTION_GUARD,
     ACTION_RETURN,
     ACTION_SEARCH,
     ACTION_WANDER,
@@ -34,6 +35,12 @@ class ElapsedData:
     elapsed: float = 0.0
 
 
+@dataclass
+class ShotData:
+    elapsed: float = 0.0
+    fired: bool = False
+
+
 class NPCWanderState(State):
     def create_data(self) -> WanderData:
         return WanderData()
@@ -61,19 +68,19 @@ class NPCWanderState(State):
             return
 
         offset = actor.rect.centerx - data.center
-        at_limit = offset * data.direction >= actor.flyweight.wander_range / 2
+        at_limit = offset * data.direction >= actor.flyweight.movement.wander_range / 2
         graph = actor.navigator.nav_graph
         front = actor.rect.right if data.direction > 0 else actor.rect.left - 1
         no_ground = not graph.has_ground_at(front, actor.rect.bottom)
         wall = graph.is_blocked(actor.rect.move(data.direction, 0))
         if at_limit or no_ground or wall:
             data.direction *= -1
-            data.timer = random.uniform(*actor.flyweight.wander_pause)
+            data.timer = random.uniform(*actor.flyweight.movement.wander_pause)
             actor.velocity.x = 0
             actor.set_animation(ANIMATION_IDLE)
             return
 
-        actor.velocity.x = data.direction * actor.flyweight.wander_speed
+        actor.velocity.x = data.direction * actor.flyweight.movement.wander_speed
         actor.set_animation(ANIMATION_WALK)
 
 
@@ -87,7 +94,7 @@ class NPCReturnState(State):
         actor.perception.heading_to_last_seen = False
         actor.velocity.x = 0
         actor.navigator.go_to(actor.spawn_foot)
-        data.timer = actor.flyweight.return_timeout
+        data.timer = actor.flyweight.movement.return_timeout
         actor.set_animation(ANIMATION_RETURN)
 
     def update(self, actor, dt: float):
@@ -97,7 +104,7 @@ class NPCReturnState(State):
             return
 
         data.timer -= dt
-        arrived = actor.navigator.follow(actor.flyweight.wander_speed)
+        arrived = actor.navigator.follow(actor.flyweight.movement.wander_speed)
         if actor.on_ground and (arrived or data.timer <= 0.0):
             actor.fsm.trigger(ACTION_WANDER, actor)
 
@@ -118,9 +125,9 @@ class NPCSearchState(State):
         visible = perception.can_see_target()
         perception.remember(visible, dt)
         if perception.heading_to_last_seen:
-            patience = actor.flyweight.trip_timeout
+            patience = actor.flyweight.movement.trip_timeout
         else:
-            patience = actor.flyweight.memory_time
+            patience = actor.flyweight.movement.memory_time
         forgotten = perception.lost_timer >= patience
         # Only give up on the ground, so a jump is never cut short
         if actor.on_ground and (not perception.has_target or forgotten):
@@ -132,12 +139,12 @@ class NPCSearchState(State):
 
         data.repath_timer -= dt
         if data.repath_timer <= 0.0 and actor.on_ground:
-            data.repath_timer = actor.flyweight.repath_interval
+            data.repath_timer = actor.flyweight.movement.repath_interval
             if perception.heading_to_last_seen and not visible:
                 goal = perception.last_seen
             else:
                 goal = self._spot_beside(actor)
-            actor.navigator.go_to(goal, max_range=actor.flyweight.search_range)
+            actor.navigator.go_to(goal, max_range=actor.flyweight.movement.search_range)
 
         actor.navigator.follow()
 
@@ -150,10 +157,10 @@ class NPCSearchState(State):
         actor.navigator.clear()
         data.repath_timer = 0.0
         gap = max(target.left - actor.rect.right, actor.rect.left - target.right)
-        if gap < actor.flyweight.attack_min_gap:
+        if gap < actor.flyweight.movement.attack_min_gap:
             for direction in (-side, side):
                 if self._has_room(actor, direction):
-                    actor.velocity.x = direction * actor.flyweight.speed
+                    actor.velocity.x = direction * actor.flyweight.movement.speed
                     return True
         actor.velocity.x = 0
         if actor.melee.can_attack():
@@ -163,7 +170,7 @@ class NPCSearchState(State):
 
     def _has_room(self, actor, side: int) -> bool:
         target = actor.perception.target.rect
-        gap = actor.flyweight.attack_min_gap
+        gap = actor.flyweight.movement.attack_min_gap
         if side > 0:
             far_edge = target.right + gap + actor.rect.width - 1
         else:
@@ -172,7 +179,7 @@ class NPCSearchState(State):
 
     def _spot_beside(self, actor):
         target = actor.perception.target
-        distance = (target.rect.width + actor.rect.width) / 2 + actor.flyweight.attack_min_gap
+        distance = (target.rect.width + actor.rect.width) / 2 + actor.flyweight.movement.attack_min_gap
         near = 1 if target.rect.centerx >= actor.rect.centerx else -1
         graph = actor.navigator.nav_graph
         has_ground = graph.has_ground_at if target.on_ground else graph.has_ground_below
@@ -236,7 +243,7 @@ class NPCInvestigateState(State):
         perception = actor.perception
         perception.hit_pending = False
         graph = actor.navigator.nav_graph
-        goal_x = actor.rect.centerx + perception.hit_side * actor.flyweight.investigate_distance
+        goal_x = actor.rect.centerx + perception.hit_side * actor.flyweight.movement.investigate_distance
         spots = [
             node for node in graph.nodes
             if (node.x - actor.rect.centerx) * perception.hit_side > 0
@@ -246,7 +253,7 @@ class NPCInvestigateState(State):
             spot = min(spots, key=lambda node: abs(node.x - goal_x) + 3 * abs(node.y - actor.rect.bottom))
             actor.navigator.go_to(spot)
         if actor.navigator.path:
-            data.timer = actor.flyweight.trip_timeout
+            data.timer = actor.flyweight.movement.trip_timeout
         else:
             self._look(actor, data)
 
@@ -254,7 +261,7 @@ class NPCInvestigateState(State):
         actor.velocity.x = 0
         actor.navigator.clear()
         actor.facing = actor.perception.hit_side
-        data.timer = actor.flyweight.look_time
+        data.timer = actor.flyweight.movement.look_time
 
 
 class NPCDeadState(State):
@@ -272,3 +279,34 @@ class NPCDeadState(State):
         data.elapsed += dt
         if data.elapsed >= actor.flyweight.respawn_delay:
             actor.respawn()
+
+
+class NPCGuardState(State):
+    def enter(self, actor):
+        super().enter(actor)
+        actor.velocity.x = 0
+        actor.set_animation(ANIMATION_IDLE)
+
+    def update(self, actor, dt: float):
+        if actor.on_ground and actor.perception.can_see_target() and actor.weapon.can_fire():
+            actor.fsm.trigger(ACTION_ATTACK, actor)
+
+
+class NPCShootState(State):
+    def create_data(self) -> ShotData:
+        return ShotData()
+
+    def enter(self, actor):
+        super().enter(actor)
+        actor.velocity.x = 0
+        actor.set_animation(ANIMATION_ATTACK)
+
+    def update(self, actor, dt: float):
+        data: ShotData = actor.fsm.data
+        ranged = actor.flyweight.ranged
+        data.elapsed += dt
+        if not data.fired and data.elapsed >= ranged.startup:
+            actor.weapon.fire_forward(actor)
+            data.fired = True
+        if data.elapsed >= ranged.startup + ranged.recovery:
+            actor.fsm.trigger(ACTION_GUARD, actor)

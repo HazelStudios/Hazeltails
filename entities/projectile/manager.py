@@ -37,7 +37,9 @@ class ProjectileManager:
     def check_collisions(self, projectile):
         rect = projectile.rect
         for target in self.targets.query(rect):
-            if target is not projectile.owner and rect.colliderect(target.rect):
+            if target is projectile.owner or target.team == projectile.owner.team:
+                continue
+            if rect.colliderect(target.rect):
                 target.on_hit(projectile)
                 projectile.active = False
                 return

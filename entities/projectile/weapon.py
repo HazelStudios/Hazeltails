@@ -15,6 +15,13 @@ class Weapon:
     def update(self, dt):
         self.cooldown_timer = max(0.0, self.cooldown_timer - dt)
 
+    def can_fire(self) -> bool:
+        return self.cooldown_timer <= 0
+
+    def fire_forward(self, owner) -> None:
+        x = owner.rect.right if owner.facing > 0 else owner.rect.left
+        self.fire(owner, (x, owner.rect.centery), owner.facing)
+
     def fire(self, owner, origin, direction) -> None:
         if self.cooldown_timer > 0:
             return
