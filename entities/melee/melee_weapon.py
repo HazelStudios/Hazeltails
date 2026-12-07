@@ -6,7 +6,6 @@ from system.spatial_grid import SpatialGrid
 
 class MeleeWeapon:
     """One melee attack with a cooldown, the timing is driven by AttackState"""
-    knockback = None
 
     def __init__(self, stats: MeleeStats, targets: SpatialGrid):
         self.stats = stats

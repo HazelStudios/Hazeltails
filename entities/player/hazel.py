@@ -20,6 +20,7 @@ from entities.player.settings import (
     PLAYER_MAX_HEALTH,
     PLAYER_INVULNERABILITY_TIME,
     PLAYER_KNOCKBACK_TIME,
+    PLAYER_KNOCKBACK_COOLDOWN,
 )
 from system.fsm import FSM
 from system.physics import move_and_collide
@@ -78,6 +79,7 @@ class Hazel(Hittable):
         self.invulnerability_time = PLAYER_INVULNERABILITY_TIME
         self.attack_timer = 0.0
         self.knockback_timer = 0.0
+        self.knockback_cooldown_timer = 0.0  # runs from the push, lock included
         self.current_animation = ANIMATION_IDLE
         self.fsm = FSM(self.idle_state, transitions=self.transitions, actor=self)
 
@@ -88,16 +90,19 @@ class Hazel(Hittable):
     def on_death(self) -> None:
         self.fsm.trigger(ACTION_DIE, self)
 
-    def on_hurt(self, source) -> None:
-        if source.knockback is None:
-            return
+    def knock_back(self, source) -> bool:
+        """Push away from source, False while the previous push is still cooling down."""
+        if self.knockback_cooldown_timer > 0:
+            return False
         direction = 1 if self.rect.centerx > source.rect.centerx else -1
         speed, hop_speed = source.knockback
         self.velocity.update(direction * speed, -hop_speed)
         self.knockback_timer = PLAYER_KNOCKBACK_TIME
+        self.knockback_cooldown_timer = PLAYER_KNOCKBACK_TIME + PLAYER_KNOCKBACK_COOLDOWN
         self.on_ground = False
         self.coyote_timer = 0.0
         self.jump_buffer_timer = 0.0
+        return True
 
     def move_clear_of(self, other: pygame.Rect, platforms: list[pygame.Rect]) -> None:
         """Step out of an overlap to whichever side of other has room, preferring the side Hazel is on."""
@@ -158,6 +163,7 @@ class Hazel(Hittable):
         self.weapon.update(dt)
         self.melee.update(dt)
         self.update_hit_timers(dt)
+        self.knockback_cooldown_timer = max(0.0, self.knockback_cooldown_timer - dt)
         if self.knockback_timer > 0:
             self.knockback_timer = max(0.0, self.knockback_timer - dt)
             if self.knockback_timer == 0:

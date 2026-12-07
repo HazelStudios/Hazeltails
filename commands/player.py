@@ -12,6 +12,7 @@ class Command(ABC):
 
 class MovementCommand(Command):
     direction: int
+
     def execute(self, player: Hazel) -> None:
         if player.knockback_timer <= 0:
             player.move(self.direction)
