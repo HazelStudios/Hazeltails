@@ -19,8 +19,6 @@ from entities.player.settings import (
     JUMP_SPEED,
     PLAYER_MAX_HEALTH,
     PLAYER_INVULNERABILITY_TIME,
-    PLAYER_KNOCKBACK_SPEED,
-    PLAYER_KNOCKBACK_HOP_SPEED,
     PLAYER_KNOCKBACK_TIME,
 )
 from system.fsm import FSM
@@ -91,20 +89,21 @@ class Hazel(Hittable):
         self.fsm.trigger(ACTION_DIE, self)
 
     def on_hurt(self, source) -> None:
-        if not source.knocks_back:
+        if source.knockback is None:
             return
         direction = 1 if self.rect.centerx > source.rect.centerx else -1
-        self.velocity.update(direction * PLAYER_KNOCKBACK_SPEED, -PLAYER_KNOCKBACK_HOP_SPEED)
+        speed, hop_speed = source.knockback
+        self.velocity.update(direction * speed, -hop_speed)
         self.knockback_timer = PLAYER_KNOCKBACK_TIME
         self.on_ground = False
         self.coyote_timer = 0.0
         self.jump_buffer_timer = 0.0
 
     def move_clear_of(self, other: pygame.Rect, platforms: list[pygame.Rect]) -> None:
-        """Step out of an overlap to whichever side of other has room, preferring the knockback side."""
+        """Step out of an overlap to whichever side of other has room, preferring the side Hazel is on."""
         if not self.rect.colliderect(other):
             return
-        away = 1 if self.velocity.x > 0 else -1
+        away = 1 if self.rect.centerx > other.centerx else -1
         for side in (away, -away):
             target = self.rect.copy()
             if side > 0:

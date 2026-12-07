@@ -6,7 +6,6 @@ from entities.hittable import Hittable
 from entities.melee.melee_weapon import MeleeWeapon
 from entities.npc.components import PathFollower, Perception
 from entities.npc.flyweight import NPCFlyweight
-from entities.npc.settings import NPC_CONTACT_DAMAGE
 from entities.projectile.weapon import Weapon
 from system.fsm import FSM
 from system.physics import move_and_collide
@@ -15,9 +14,7 @@ from system.pathfinding import PlatformNavGraph
 
 class NPC(Hittable):
     team = TEAM_ENEMY
-    damage = NPC_CONTACT_DAMAGE
-    knocks_back = True
-    
+
     def __init__(
         self,
         spawn: tuple[int, int],
@@ -54,6 +51,14 @@ class NPC(Hittable):
         behavior = self.flyweight.behavior
         self.fsm = FSM(behavior.initial, transitions=behavior.transitions)
         self.fsm.start(self)
+
+    @property
+    def damage(self) -> float:
+        return self.flyweight.contact_damage
+
+    @property
+    def knockback(self) -> tuple[float, float] | None:
+        return self.flyweight.knockback
 
     def on_death(self):
         self.fsm.trigger(ACTION_DIE, self)

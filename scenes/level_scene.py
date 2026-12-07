@@ -200,7 +200,7 @@ class LevelScene(Scene):
 
     def check_contacts(self):
         for npc in self.npcs:
-            if not npc.is_alive or not self.player.rect.colliderect(npc.rect):
+            if not npc.is_alive or not npc.damage or not self.player.rect.colliderect(npc.rect):
                 continue
             if self.player.on_hit(npc) and self.player.is_alive:
                 self.player.move_clear_of(npc.rect, self.level.platforms)

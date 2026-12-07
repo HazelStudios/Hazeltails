@@ -4,7 +4,7 @@ from entities.projectile.flyweight import ProjectileFlyweight
 
 
 class Projectile:
-    knocks_back = False
+    knockback = None
 
     def __init__(self):
         self.flyweight: ProjectileFlyweight | None = None

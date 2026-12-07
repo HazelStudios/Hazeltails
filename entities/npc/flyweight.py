@@ -19,6 +19,8 @@ class NPCFlyweight:
     respawn_delay: float
     vision_size: tuple[int, int]
     fixed_facing: bool = False  # never turns, not even when hit from behind
+    contact_damage: float = 0  # 0: touching it does not hurt
+    knockback: tuple[float, float] | None = None  # push and hop speed of a contact hit
     melee: MeleeStats | None = None
     movement: MovementStats | None = None
     ranged: RangedStats | None = None
