@@ -19,6 +19,9 @@ from entities.player.settings import (
     JUMP_SPEED,
     PLAYER_MAX_HEALTH,
     PLAYER_INVULNERABILITY_TIME,
+    PLAYER_KNOCKBACK_SPEED,
+    PLAYER_KNOCKBACK_HOP_SPEED,
+    PLAYER_KNOCKBACK_TIME,
 )
 from system.fsm import FSM
 from system.physics import move_and_collide
@@ -76,6 +79,7 @@ class Hazel(Hittable):
         self.health = Health(PLAYER_MAX_HEALTH)
         self.invulnerability_time = PLAYER_INVULNERABILITY_TIME
         self.attack_timer = 0.0
+        self.knockback_timer = 0.0
         self.current_animation = ANIMATION_IDLE
         self.fsm = FSM(self.idle_state, transitions=self.transitions, actor=self)
 
@@ -85,6 +89,33 @@ class Hazel(Hittable):
 
     def on_death(self) -> None:
         self.fsm.trigger(ACTION_DIE, self)
+
+    def on_hurt(self, source) -> None:
+        if not source.knocks_back:
+            return
+        direction = 1 if self.rect.centerx > source.rect.centerx else -1
+        self.velocity.update(direction * PLAYER_KNOCKBACK_SPEED, -PLAYER_KNOCKBACK_HOP_SPEED)
+        self.knockback_timer = PLAYER_KNOCKBACK_TIME
+        self.on_ground = False
+        self.coyote_timer = 0.0
+        self.jump_buffer_timer = 0.0
+
+    def move_clear_of(self, other: pygame.Rect, platforms: list[pygame.Rect]) -> None:
+        """Step out of an overlap to whichever side of other has room, preferring the knockback side."""
+        if not self.rect.colliderect(other):
+            return
+        away = 1 if self.velocity.x > 0 else -1
+        for side in (away, -away):
+            target = self.rect.copy()
+            if side > 0:
+                target.left = other.right
+            else:
+                target.right = other.left
+            if target.collidelist(platforms) == -1:
+                self.rect.x = target.x
+                self.position.x = target.x
+                self.velocity.x = side * abs(self.velocity.x)
+                return
 
     def move(self, direction: int) -> None:
         """Forward movement to the current state."""
@@ -128,6 +159,10 @@ class Hazel(Hittable):
         self.weapon.update(dt)
         self.melee.update(dt)
         self.update_hit_timers(dt)
+        if self.knockback_timer > 0:
+            self.knockback_timer = max(0.0, self.knockback_timer - dt)
+            if self.knockback_timer == 0:
+                self.velocity.x = 0
         move_and_collide(self, dt, platforms)
 
         # If on ground resets grace timer

@@ -17,6 +17,7 @@ NPC_RETURN_TIMEOUT = 15.0 # seconds it has to walk back to its spawn
 NPC_INVESTIGATE_DISTANCE = 300.0  # how far it goes towards where a hit came from
 NPC_LOOK_TIME = 1.5  # seconds it keeps looking once it gets there
 NPC_COLOR = (214, 93, 108)
+NPC_CONTACT_DAMAGE = 1  # dealt by touching any living NPC
 
 # NPC melee attack settings
 NPC_ATTACK_RANGE = 60.0
