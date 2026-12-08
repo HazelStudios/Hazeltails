@@ -52,6 +52,14 @@ class NPC(Hittable):
         self.fsm = FSM(behavior.initial, transitions=behavior.transitions)
         self.fsm.start(self)
 
+    @property
+    def damage(self) -> float:
+        return self.flyweight.contact_damage
+
+    @property
+    def knockback(self) -> tuple[float, float] | None:
+        return self.flyweight.knockback
+
     def on_death(self):
         self.fsm.trigger(ACTION_DIE, self)
 

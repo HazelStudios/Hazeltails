@@ -1,6 +1,6 @@
 from constants import TEAM_NEUTRAL
 from entities.health import Health
-from entities.settings import HIT_FLASH_DURATION
+from entities.settings import HIT_BLINK_INTERVAL, HIT_FLASH_DURATION
 
 
 class Hittable:
@@ -14,6 +14,13 @@ class Hittable:
     @property
     def is_alive(self) -> bool:
         return self.health.alive
+
+    @property
+    def flash_visible(self) -> bool:
+        if self.invulnerable_timer > 0:
+            elapsed = self.invulnerability_time - self.invulnerable_timer
+            return int(elapsed / HIT_BLINK_INTERVAL) % 2 == 0
+        return self.hit_flash_timer > 0
 
     def on_hit(self, source):
         if not self.is_alive or self.invulnerable_timer > 0:

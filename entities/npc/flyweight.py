@@ -19,6 +19,8 @@ class NPCFlyweight:
     respawn_delay: float
     vision_size: tuple[int, int]
     fixed_facing: bool = False  # never turns, not even when hit from behind
+    contact_damage: float = 0  # 0: touching it does not hurt
+    knockback: tuple[float, float] | None = None  # push and hop speed of a contact hit
     melee: MeleeStats | None = None
     movement: MovementStats | None = None
     ranged: RangedStats | None = None
@@ -34,6 +36,8 @@ class NPCFlyweight:
         missing = sorted(behavior.requires - fields.keys())
         if missing:
             raise ValueError(f"NPC behavior '{name}' requires {missing} in its settings")
+        if fields.get("knockback") is not None and not fields.get("contact_damage"):
+            raise ValueError(f"NPC behavior '{name}' has knockback, which requires a contact_damage above 0")
         fields["behavior"] = behavior
         if "melee" in fields:
             fields["melee"] = MeleeStats(**fields["melee"])
