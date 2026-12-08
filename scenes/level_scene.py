@@ -200,12 +200,11 @@ class LevelScene(Scene):
 
     def check_contacts(self):
         for npc in self.npcs:
-            harmless = not npc.damage and npc.knockback is None
-            if harmless or not npc.is_alive or not self.player.rect.colliderect(npc.rect):
+            if not npc.damage or not npc.is_alive or not self.player.rect.colliderect(npc.rect):
                 continue
-            if npc.damage:
-                self.player.on_hit(npc)
-            if npc.knockback is not None and self.player.is_alive and self.player.knock_back(npc):
+            if self.player.on_hit(npc) and self.player.is_alive:
+                if npc.knockback is not None:
+                    self.player.knock_back(npc)
                 self.player.move_clear_of(npc.rect, self.level.platforms)
 
     def render(self, surface: pygame.Surface) -> None:
@@ -266,7 +265,7 @@ class LevelScene(Scene):
         pygame.draw.rect(surface, HEALTH_BAR_BORDER_COLOR, rect, 1)
 
     def draw_hit(self, surface, entity) -> None:
-        if entity.hit_flash_timer <= 0:
+        if not entity.flash_visible:
             return
         rect = self.camera.apply(entity.rect)
         flash = pygame.Surface(rect.size, pygame.SRCALPHA)

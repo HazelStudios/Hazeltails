@@ -36,6 +36,8 @@ class NPCFlyweight:
         missing = sorted(behavior.requires - fields.keys())
         if missing:
             raise ValueError(f"NPC behavior '{name}' requires {missing} in its settings")
+        if fields.get("knockback") is not None and not fields.get("contact_damage"):
+            raise ValueError(f"NPC behavior '{name}' has knockback, which requires a contact_damage above 0")
         fields["behavior"] = behavior
         if "melee" in fields:
             fields["melee"] = MeleeStats(**fields["melee"])
