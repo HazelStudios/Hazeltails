@@ -1,21 +1,19 @@
 import pygame
-from entities.player.constants import ACTION_JUMP
-from entities.player.settings import (
-    PLAYER_AMMO_TEXT_POSITION,
-    PLAYER_HEALTH_BAR_POSITION,
-    PLAYER_HEALTH_BAR_SIZE,
-    PLAYER_RESPAWN_DELAY,
-)
+from entities.player.settings import PLAYER_RESPAWN_DELAY
 from entities.projectile.manager import ProjectileManager
 from entities.projectile.settings import PROJECTILE_POOL_SIZE
 from scenes.base import Scene
 from scenes.entity_factory import EntityFactory
-from scenes.level_renderer import LevelRenderer, draw_health_bar
-from settings import KEY_BINDINGS, PAUSE_TEXT_POSITION, TEXT_COLOR, WINDOW_SIZE
+from scenes.level_renderer import LevelRenderer
+from settings import KEY_BINDINGS, TEXT_COLOR, WINDOW_SIZE
 from system.camera import Camera
 from system.input_handler import InputHandler
 from system.settings import COLLISION_CELL_SIZE
 from system.spatial_grid import SpatialGrid
+from ui.canvas import UICanvas
+from ui.controls_menu import ControlsMenu
+from ui.hud import PlayerHUD
+from ui.settings import MENU_PAUSES_GAME, UI_SCALE
 from world.level import Level
 from world.settings import FIRST_LEVEL
 
@@ -32,24 +30,12 @@ class LevelScene(Scene):
         self.renderer = LevelRenderer(self.camera)
         self.input_handler = InputHandler()
         self.font = pygame.font.Font(None, 26)
-        labels = {
-            action: "/".join(pygame.key.name(key) for key in keys) or "-"
-            for action, keys in KEY_BINDINGS.items()
-        }
-        self.help_text = self.font.render(
-            f"{labels['move_left']}, {labels['move_right']}: move | "
-            f"{labels[ACTION_JUMP]}: jump | {labels['shoot']}/mouse1: shoot | "
-            f"{labels['melee_attack']}/mouse2: melee |{labels['toggle_vision']}: npc vision | "
-            f"{labels['pause']}: pause | {labels['restart']}: restart | "
-            f"{labels['quit']}: quit",
-            True,
-            TEXT_COLOR,
-        )
-        self.pause_text = self.font.render(
-            f"Paused - press {labels['pause']} to resume", True, TEXT_COLOR
-        )
         self.death_text = self.font.render("You died", True, TEXT_COLOR)
+        self.ui_canvas = UICanvas(WINDOW_SIZE, UI_SCALE)
+        self.hud = PlayerHUD()
+        self.controls_menu = ControlsMenu()
         self.show_vision = False
+        self.paused = False
         self.reset()
 
     def reset(self):
@@ -61,18 +47,21 @@ class LevelScene(Scene):
         ]
         self.input_handler.clear()
         self.death_timer = 0.0
-        self.paused = False
         self.camera.follow(self.player.rect)
+
+    def set_menu_open(self, is_open):
+        self.controls_menu.is_open = is_open
+        self.paused = is_open and MENU_PAUSES_GAME
+        self.input_handler.clear()
 
     def handle_event(self, event):
         if event.type == pygame.WINDOWFOCUSLOST:
-            self.paused = True
-            self.input_handler.clear()
+            self.set_menu_open(True)
         elif event.type == pygame.KEYDOWN:
             if event.key in KEY_BINDINGS["pause"]:
-                self.paused = not self.paused
-                self.input_handler.clear()
+                self.set_menu_open(not self.controls_menu.is_open)
             elif event.key in KEY_BINDINGS["restart"]:
+                self.set_menu_open(False)
                 self.reset()
             elif event.key in KEY_BINDINGS["toggle_vision"]:
                 self.show_vision = not self.show_vision
@@ -128,15 +117,14 @@ class LevelScene(Scene):
         for projectile in self.projectile_manager.active():
             self.renderer.draw_projectile(surface, projectile)
         self.renderer.draw_player(surface, self.player)
-        # HUD coordinates stay on screen instead of passing through the camera.
-        surface.blit(self.help_text, (16, 16))
-        player_bar = pygame.Rect(PLAYER_HEALTH_BAR_POSITION, PLAYER_HEALTH_BAR_SIZE)
-        draw_health_bar(surface, player_bar, self.player.health)
-        ammo = self.player.weapon.ammo
-        ammo_text = self.font.render(f"Ammo: {ammo.current}/{ammo.capacity}", True, TEXT_COLOR)
-        surface.blit(ammo_text, PLAYER_AMMO_TEXT_POSITION)
-        if self.paused:
-            surface.blit(self.pause_text, PAUSE_TEXT_POSITION)
         if not self.player.is_alive:
             center = surface.get_rect().center
             surface.blit(self.death_text, self.death_text.get_rect(center=center))
+        self.draw_ui(surface)
+
+    def draw_ui(self, surface):
+        """UI coordinates stay on screen instead of passing through the camera"""
+        self.ui_canvas.clear()
+        self.hud.draw(self.ui_canvas.surface, self.player)
+        self.controls_menu.draw(self.ui_canvas.surface)
+        self.ui_canvas.present(surface)

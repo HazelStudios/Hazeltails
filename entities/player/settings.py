@@ -10,8 +10,3 @@ PLAYER_RESPAWN_DELAY = 1.5  # seconds between dying and the level restarting
 PLAYER_KNOCKBACK_TIME = 0.2  # seconds movement input is ignored after a knockback
 PLAYER_COLOR = (225, 157, 88)
 PLAYER_MAX_AMMO = 8
-
-# HUD health bar
-PLAYER_HEALTH_BAR_SIZE = (200, 14)
-PLAYER_HEALTH_BAR_POSITION = (16, 42)
-PLAYER_AMMO_TEXT_POSITION = (228, 38)
