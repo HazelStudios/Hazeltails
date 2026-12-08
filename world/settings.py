@@ -18,7 +18,7 @@ SURFACE_COLORS = {
 EMPTY_TILE = (255, 255, 255)
 GROUND_TILES = {
     (0, 128, 0): "grass",
-    (128, 128, 128): "stone",
+    (160, 160, 160): "stone",
 }
 PLATFORM_TILES = {
     (128, 64, 0): "leaves",
