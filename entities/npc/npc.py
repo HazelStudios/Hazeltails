@@ -10,6 +10,7 @@ from entities.projectile.weapon import Weapon
 from system.fsm import FSM
 from system.physics import move_and_collide
 from system.pathfinding import PlatformNavGraph
+from world.objects import WorldObject
 
 
 class NPC(Hittable):
@@ -41,7 +42,7 @@ class NPC(Hittable):
         self.gaze: int = 0  # side a state wants it to look at, 0 to look where it walks
         self.attack_timer: float = 0.0  # time since the current swing started
 
-        self.perception = Perception(self, target, flyweight.vision_size, nav_graph.platforms)
+        self.perception = Perception(self, target, flyweight.vision_size, nav_graph.ground)
         # Also used by the dead state and respawn, so an NPC that never moves still needs one
         movement = flyweight.movement
         speed, jump_speed = (movement.speed, movement.jump_speed) if movement is not None else (0.0, 0.0)
@@ -114,14 +115,14 @@ class NPC(Hittable):
             rect.right = self.rect.centerx
         return rect
 
-    def update(self, dt, platforms: list[pygame.Rect]):
+    def update(self, dt, objects: list[WorldObject]):
         """Advance physics simulation, resolve collisions per axis, and synchronize state machine."""
         self.update_hit_timers(dt)
         if self.melee is not None:
             self.melee.update(dt)
         if self.weapon is not None:
             self.weapon.update(dt)
-        move_and_collide(self, dt, platforms)
+        move_and_collide(self, dt, objects)
 
         # Update the FSM after physics to ensure the state reflects the current situation
         self.gaze = 0

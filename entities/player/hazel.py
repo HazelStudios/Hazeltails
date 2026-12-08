@@ -24,6 +24,7 @@ from entities.player.settings import (
 from system.fsm import FSM
 from system.physics import move_and_collide
 from entities.player.hazel_states import IdleState, WalkState, JumpState, AttackState, FallState, DeadState
+from world.objects import WorldObject
 
 
 class Hazel(Hittable):
@@ -97,7 +98,7 @@ class Hazel(Hittable):
         self.coyote_timer = 0.0
         self.jump_buffer_timer = 0.0
 
-    def move_clear_of(self, other: pygame.Rect, platforms: list[pygame.Rect]) -> None:
+    def move_clear_of(self, other: pygame.Rect, ground: list[pygame.Rect]) -> None:
         """Step out of an overlap to whichever side of other has room, preferring the side Hazel is on."""
         if not self.rect.colliderect(other):
             return
@@ -108,7 +109,7 @@ class Hazel(Hittable):
                 target.left = other.right
             else:
                 target.right = other.left
-            if target.collidelist(platforms) == -1:
+            if target.collidelist(ground) == -1:
                 self.rect.x = target.x
                 self.position.x = target.x
                 self.velocity.x = side * abs(self.velocity.x)
@@ -151,7 +152,7 @@ class Hazel(Hittable):
             return
         self.weapon.fire_forward(self)
 
-    def update(self, dt: float, platforms: list[pygame.Rect]) -> None:
+    def update(self, dt: float, objects: list[WorldObject]) -> None:
         """Advance physics simulation, resolve collisions per axis, and synchronize state machine."""
         self.weapon.update(dt)
         self.melee.update(dt)
@@ -160,7 +161,7 @@ class Hazel(Hittable):
             self.knockback_timer = max(0.0, self.knockback_timer - dt)
             if self.knockback_timer == 0:
                 self.velocity.x = 0
-        move_and_collide(self, dt, platforms)
+        move_and_collide(self, dt, objects)
 
         # If on ground resets grace timer
         if self.on_ground:

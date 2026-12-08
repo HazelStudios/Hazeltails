@@ -8,6 +8,7 @@ COLLISION_CELL_SIZE = 128
 # Navigation graph tuning
 NAV_WAYPOINT_STEP = 64
 NAV_EDGE_WAYPOINT_TOLERANCE_X = 5
+NAV_STEER_TOLERANCE_X = 3  # closer than this to a waypoint there is no need to move sideways
 NAV_MAX_REACH_X = 320.0
 NAV_MAX_DROP_X = 200.0
 NAV_LEVEL_TOLERANCE_Y = 16
