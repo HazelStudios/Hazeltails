@@ -4,7 +4,7 @@ NPC_SPEED = 210.0
 NPC_JUMP_SPEED = 800.0
 NPC_SEARCH_RANGE = 3000.0
 NPC_REPATH_INTERVAL = 0.25
-NPC_MAX_HEALTH = 21
+NPC_MAX_HEALTH = 15
 NPC_RESPAWN_DELAY = 3.0  # seconds between dying and coming back at the spawn
 NPC_VISION_SIZE = (350, 250)  # box in front of the NPC where it notices the player
 NPC_VISION_COLOR = (255, 220, 120)
@@ -17,6 +17,8 @@ NPC_RETURN_TIMEOUT = 15.0 # seconds it has to walk back to its spawn
 NPC_INVESTIGATE_DISTANCE = 300.0  # how far it goes towards where a hit came from
 NPC_LOOK_TIME = 1.5  # seconds it keeps looking once it gets there
 NPC_COLOR = (214, 93, 108)
+NPC_CONTACT_DAMAGE = 1
+NPC_KNOCKBACK = (300.0, 300.0)  # push and hop speed
 
 # NPC melee attack settings
 NPC_ATTACK_RANGE = 60.0
@@ -70,6 +72,8 @@ NPC_STALKER = {
     },
     "size": NPC_SIZE,
     "color": NPC_COLOR,
+    "contact_damage": NPC_CONTACT_DAMAGE,
+    "knockback": NPC_KNOCKBACK,
     "max_health": NPC_MAX_HEALTH,
     "respawn_delay": NPC_RESPAWN_DELAY,
     "vision_size": NPC_VISION_SIZE,
@@ -105,6 +109,8 @@ NPC_SHOOTER = {
     "fixed_facing": True,
     "size": NPC_SIZE,
     "color": NPC_SHOOTER_COLOR,
+    "contact_damage": NPC_CONTACT_DAMAGE,
+    "knockback": NPC_KNOCKBACK,
     "max_health": NPC_SHOOTER_MAX_HEALTH,
     "respawn_delay": NPC_RESPAWN_DELAY,
     "vision_size": NPC_SHOOTER_VISION_SIZE,

@@ -178,6 +178,7 @@ class LevelScene(Scene):
             npc.update(dt, self.level.platforms)
             if npc.is_alive and npc.rect.top > self.level.bounds.bottom:
                 npc.respawn()
+        self.check_contacts()
         self.projectile_manager.update(dt, self.level.bounds, self.hittables())
         if not self.player.is_alive:
             self.death_timer += dt
@@ -186,6 +187,15 @@ class LevelScene(Scene):
         elif self.player.rect.top > self.level.bounds.bottom:
             self.reset()
         self.camera.follow(self.player.rect)
+
+    def check_contacts(self):
+        for npc in self.npcs:
+            if not npc.damage or not npc.is_alive or not self.player.rect.colliderect(npc.rect):
+                continue
+            if self.player.on_hit(npc) and self.player.is_alive:
+                if npc.knockback is not None:
+                    self.player.knock_back(npc)
+                self.player.move_clear_of(npc.rect, self.level.platforms)
 
     def render(self, surface: pygame.Surface) -> None:
         surface.fill(BACKGROUND_COLOR)
@@ -244,7 +254,7 @@ class LevelScene(Scene):
         pygame.draw.rect(surface, HEALTH_BAR_BORDER_COLOR, rect, 1)
 
     def draw_hit(self, surface, entity):
-        if entity.hit_flash_timer <= 0:
+        if not entity.flash_visible:
             return
         rect = self.camera.apply(entity.rect)
         flash = pygame.Surface(rect.size, pygame.SRCALPHA)
