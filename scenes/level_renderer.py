@@ -1,0 +1,84 @@
+import pygame
+
+from entities.melee.settings import MELEE_ATTACK_COLOR
+from entities.npc.npc import NPC
+from entities.npc.settings import (
+    NPC_ATTACK_DECISION_COLOR,
+    NPC_HEALTH_BAR_GAP,
+    NPC_HEALTH_BAR_SIZE,
+    NPC_VISION_COLOR,
+)
+from entities.player.hazel import Hazel
+from entities.player.settings import PLAYER_COLOR
+from entities.settings import HIT_FLASH_COLOR
+from settings import HEALTH_BAR_BACKGROUND_COLOR, HEALTH_BAR_BORDER_COLOR, HEALTH_BAR_COLOR
+from system.camera import Camera
+from world.objects import WorldObject
+from world.settings import BACKGROUND_COLOR, SURFACE_COLORS
+
+
+def draw_health_bar(surface: pygame.Surface, rect: pygame.Rect, health) -> None:
+    pygame.draw.rect(surface, HEALTH_BAR_BACKGROUND_COLOR, rect)
+    fill = rect.copy()
+    fill.width = round(rect.width * health.ratio)
+    pygame.draw.rect(surface, HEALTH_BAR_COLOR, fill)
+    pygame.draw.rect(surface, HEALTH_BAR_BORDER_COLOR, rect, 1)
+
+
+class LevelRenderer:
+    """Draws everything that lives in the world, as seen by the camera"""
+
+    def __init__(self, camera: Camera):
+        self.camera = camera
+
+    def draw_world(self, surface: pygame.Surface, objects: list[WorldObject]) -> None:
+        surface.fill(BACKGROUND_COLOR)
+        for item in objects:
+            pygame.draw.rect(surface, SURFACE_COLORS[item.surface], self.camera.apply(item.rect))
+
+    def draw_npc(self, surface: pygame.Surface, npc: NPC, show_vision: bool) -> None:
+        if not npc.is_alive:
+            return
+        pygame.draw.rect(surface, npc.flyweight.color, self.camera.apply(npc.rect))
+        self._draw_hit(surface, npc)
+        self._draw_npc_health(surface, npc)
+        self._draw_melee(surface, npc)
+        if show_vision:
+            pygame.draw.rect(surface, NPC_VISION_COLOR, self.camera.apply(npc.perception.vision_rect()), 1)
+            if npc.melee is not None:
+                decision = self.camera.apply(npc.decision_rect(npc.facing))
+                pygame.draw.rect(surface, NPC_ATTACK_DECISION_COLOR, decision, 1)
+
+    def draw_projectile(self, surface: pygame.Surface, projectile) -> None:
+        flyweight = projectile.flyweight
+        pygame.draw.circle(surface, flyweight.color, self.camera.apply(projectile.rect).center, flyweight.radius)
+
+    def draw_player(self, surface: pygame.Surface, player: Hazel) -> None:
+        if not player.is_alive:
+            return
+        pygame.draw.rect(surface, PLAYER_COLOR, self.camera.apply(player.rect))
+        self._draw_hit(surface, player)
+        self._draw_melee(surface, player)
+
+    def _draw_melee(self, surface: pygame.Surface, entity) -> None:
+        """Debug outline of the hitbox while the attack is running"""
+        if entity.melee is None or entity.fsm.current is not entity.attack_state:
+            return
+        if not entity.melee.is_active(entity.attack_timer):
+            return
+        # Replace with the attack animation later
+        pygame.draw.rect(surface, MELEE_ATTACK_COLOR, self.camera.apply(entity.melee.hitbox(entity)), 1)
+
+    def _draw_npc_health(self, surface: pygame.Surface, npc: NPC) -> None:
+        npc_rect = self.camera.apply(npc.rect)
+        bar = pygame.Rect((0, 0), NPC_HEALTH_BAR_SIZE)
+        bar.midbottom = (npc_rect.centerx, npc_rect.top - NPC_HEALTH_BAR_GAP)
+        draw_health_bar(surface, bar, npc.health)
+
+    def _draw_hit(self, surface: pygame.Surface, entity) -> None:
+        if not entity.flash_visible:
+            return
+        rect = self.camera.apply(entity.rect)
+        flash = pygame.Surface(rect.size, pygame.SRCALPHA)
+        flash.fill(HIT_FLASH_COLOR)
+        surface.blit(flash, rect)

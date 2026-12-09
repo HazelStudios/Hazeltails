@@ -5,7 +5,7 @@ from entities.npc.settings import (
     NPC_WAYPOINT_TOLERANCE_X,
     NPC_WAYPOINT_TOLERANCE_Y,
 )
-from system.settings import NAV_EDGE_WAYPOINT_TOLERANCE_X
+from system.settings import NAV_EDGE_WAYPOINT_TOLERANCE_X, NAV_STEER_TOLERANCE_X
 from system.pathfinding import PathAction, PlatformNavGraph, Waypoint
 
 
@@ -45,7 +45,7 @@ class Perception:
     def can_see_target(self) -> bool:
         if not self.has_target or not self.vision_rect().colliderect(self.target.rect):
             return False
-        # Seen if its center or its head is not hidden behind a platform
+        # Seen if its center or its head is not hidden behind the ground
         target = self.target.rect
         return self._clear_line(target.center) or self._clear_line((target.centerx, target.top + 1))
 
@@ -128,8 +128,9 @@ class PathFollower:
             dx = waypoint.position.x - foot.x
             dy = waypoint.position.y - foot.y
 
-        if abs(dx) > 3:
-            direction = 1 if dx > 0 else -1
+        walking_off = waypoint.action == PathAction.DROP and owner.on_ground  # keep going until it leaves the edge
+        if abs(dx) > NAV_STEER_TOLERANCE_X or walking_off:
+            direction = 1 if dx > 0 else -1 if dx < 0 else owner.facing
             slow = walk_speed and owner.on_ground and waypoint.action == PathAction.WALK
             owner.velocity.x = direction * (walk_speed if slow else self.speed)
         else:
