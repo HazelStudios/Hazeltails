@@ -41,6 +41,8 @@ class Game:
                 self.quit()
                 return
             self.scene.handle_event(event)
+            if not self.running:
+                return
 
     def update(self, dt):
         self.scene.update(dt)

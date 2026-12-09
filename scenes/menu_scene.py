@@ -14,6 +14,7 @@ from ui.settings import (
     MENU_DIVIDER_COLOR,
     MENU_DIVIDER_ICON_GAP,
     MENU_DIVIDER_PADDING,
+    MENU_DIVIDER_THICKNESS,
     MENU_SECTION_GAP,
     SCREEN_TITLE_FONT_SIZE,
     UI_FONT_PATH,
@@ -76,6 +77,6 @@ class MenuScene(Scene):
         middle = divider.get_rect().centery
         gap = icon.get_width() // 2 + MENU_DIVIDER_ICON_GAP
         for start, end in ((0, width // 2 - gap), (width // 2 + gap, width)):
-            divider.fill(MENU_DIVIDER_COLOR, (start, middle, end - start, 1))
+            divider.fill(MENU_DIVIDER_COLOR, (start, middle, end - start, MENU_DIVIDER_THICKNESS))
         divider.blit(icon, icon.get_rect(center=divider.get_rect().center))
         return divider

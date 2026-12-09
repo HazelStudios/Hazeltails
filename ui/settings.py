@@ -49,6 +49,7 @@ MENU_MARKER_RIGHT = "<"
 MENU_MARKER_GAP = 6  # between the markers of the selected item and its label
 MENU_SECTION_GAP = 10  # between the heading, the dividers and the entries
 MENU_DIVIDER_COLOR = (117, 106, 85)
+MENU_DIVIDER_THICKNESS = 1  # art pixels
 MENU_DIVIDER_PADDING = 16  # how far each divider extends past the widest entry
 MENU_DIVIDER_ICON_GAP = 4  # empty space on each side of the divider icon
 GAME_TITLE_FONT_SIZE = 3 * UI_FONT_SIZE

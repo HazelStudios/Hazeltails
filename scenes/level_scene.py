@@ -1,4 +1,5 @@
 from collections.abc import Callable
+from pathlib import Path
 
 import pygame
 from entities.player.settings import PLAYER_FALL_DAMAGE, PLAYER_RESPAWN_DELAY, PLAYER_SIZE
@@ -21,7 +22,7 @@ from world.level import Level
 
 
 class LevelScene(Scene):
-    def __init__(self, level_path, weapon: WeaponEntry, on_exit: Callable[[], None]):
+    def __init__(self, level_path: Path, weapon: WeaponEntry, on_exit: Callable[[], None]):
         self.level = Level(level_path)
         self.weapon = weapon
         self.on_exit = on_exit
