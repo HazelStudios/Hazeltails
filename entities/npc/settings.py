@@ -1,14 +1,14 @@
 # NPC Flyweight & Pathfinding settings
 NPC_SIZE = (32, 48)
 NPC_SPEED = 210.0
-NPC_JUMP_SPEED = 800.0
+NPC_JUMP_SPEED = 720.0
 NPC_SEARCH_RANGE = 3000.0
 NPC_REPATH_INTERVAL = 0.25
 NPC_MAX_HEALTH = 15
 NPC_RESPAWN_DELAY = 3.0  # seconds between dying and coming back at the spawn
 NPC_VISION_SIZE = (350, 150)  # box in front of the NPC where it notices the player
 NPC_VISION_COLOR = (255, 220, 120)
-NPC_MEMORY_TIME = 1.0  # seconds it keeps chasing after losing sight
+NPC_MEMORY_TIME = 2.0  # seconds it keeps chasing after losing sight
 NPC_WANDER_SPEED = 130.0
 NPC_WANDER_RANGE = 200.0 # width of the area it paces around the spot where it settled
 NPC_WANDER_PAUSE = (0.4, 1.2) # shortest and longest rest before walking back
@@ -82,12 +82,12 @@ NPC_STALKER = {
 # Shooter
 NPC_SHOOTER_COLOR = (92, 128, 214)
 NPC_SHOOTER_MAX_HEALTH = 10
-NPC_SHOOTER_VISION_SIZE = (400, 25)
+NPC_SHOOTER_VISION_SIZE = (450, 40)
 NPC_SHOOTER_SHOT_STARTUP = 0.6
 NPC_SHOOTER_SHOT_RECOVERY = 0.7
-NPC_SHOOTER_PROJECTILE_RADIUS = 8
-NPC_SHOOTER_PROJECTILE_SPEED = 500.0  # slower than the player's
-NPC_SHOOTER_PROJECTILE_LIFETIME = 1.7
+NPC_SHOOTER_PROJECTILE_RADIUS = 12
+NPC_SHOOTER_PROJECTILE_SPEED = 450.0  # slower than the player's
+NPC_SHOOTER_PROJECTILE_LIFETIME = 2.0
 NPC_SHOOTER_PROJECTILE_COOLDOWN = 0.7
 NPC_SHOOTER_PROJECTILE_COLOR = (120, 220, 255)
 NPC_SHOOTER_PROJECTILE_DAMAGE = 1
