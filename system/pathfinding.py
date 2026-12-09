@@ -133,10 +133,15 @@ class PlatformNavGraph:
         rect.midbottom = (round(start.x), round(start.y))
         body = SimulatedBody(pygame.Vector2(rect.topleft), pygame.Vector2(0, -launch_speed), rect)
 
+        direction = math.copysign(1.0, target.x - start.x)
         airborne = False
         for _ in range(int(NAV_MAX_FLIGHT_TIME / FIXED_DT)):
-            dx = target.x - body.rect.centerx
-            body.velocity.x = math.copysign(self.speed, dx) if abs(dx) > NAV_STEER_TOLERANCE_X else 0.0
+            walking_off = launch_speed == 0 and not airborne
+            if walking_off:
+                body.velocity.x = direction * self.speed
+            else:
+                dx = target.x - body.rect.centerx
+                body.velocity.x = math.copysign(self.speed, dx) if abs(dx) > NAV_STEER_TOLERANCE_X else 0.0
             move_and_collide(body, FIXED_DT, objects)
 
             if not body.on_ground:
@@ -189,7 +194,7 @@ class PlatformNavGraph:
             # Drop down from an elevated platform's left or right edge
             if dy > NAV_LEVEL_TOLERANCE_Y:
                 if is_edge_a and dx <= NAV_MAX_DROP_X:
-                    drop_clearance = half_w + 10.0
+                    drop_clearance = half_w
                     valid_left_drop = is_left_edge_a and b.x <= (plat_a.left - drop_clearance)
                     valid_right_drop = is_right_edge_a and b.x >= (plat_a.right + drop_clearance)
                     in_range = dx <= self._max_travel(dy, 0.0)

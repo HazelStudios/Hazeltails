@@ -128,8 +128,9 @@ class PathFollower:
             dx = waypoint.position.x - foot.x
             dy = waypoint.position.y - foot.y
 
-        if abs(dx) > NAV_STEER_TOLERANCE_X:
-            direction = 1 if dx > 0 else -1
+        walking_off = waypoint.action == PathAction.DROP and owner.on_ground  # keep going until it leaves the edge
+        if abs(dx) > NAV_STEER_TOLERANCE_X or walking_off:
+            direction = 1 if dx > 0 else -1 if dx < 0 else owner.facing
             slow = walk_speed and owner.on_ground and waypoint.action == PathAction.WALK
             owner.velocity.x = direction * (walk_speed if slow else self.speed)
         else:
