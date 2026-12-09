@@ -34,22 +34,28 @@ class LevelRenderer:
     def draw_world(self, surface: pygame.Surface, objects: list[WorldObject]) -> None:
         surface.fill(BACKGROUND_COLOR)
         for item in objects:
-            pygame.draw.rect(surface, SURFACE_COLORS[item.surface], self.camera.apply(item.rect))
+            if self.camera.sees(item.rect):
+                pygame.draw.rect(surface, SURFACE_COLORS[item.surface], self.camera.apply(item.rect))
 
     def draw_npc(self, surface: pygame.Surface, npc: NPC, show_vision: bool) -> None:
         if not npc.is_alive:
+            return
+        vision = npc.perception.vision_rect()
+        if not self.camera.sees(npc.rect) and not (show_vision and self.camera.sees(vision)):
             return
         pygame.draw.rect(surface, npc.flyweight.color, self.camera.apply(npc.rect))
         self._draw_hit(surface, npc)
         self._draw_npc_health(surface, npc)
         self._draw_melee(surface, npc)
         if show_vision:
-            pygame.draw.rect(surface, NPC_VISION_COLOR, self.camera.apply(npc.perception.vision_rect()), 1)
+            pygame.draw.rect(surface, NPC_VISION_COLOR, self.camera.apply(vision), 1)
             if npc.melee is not None:
                 decision = self.camera.apply(npc.decision_rect(npc.facing))
                 pygame.draw.rect(surface, NPC_ATTACK_DECISION_COLOR, decision, 1)
 
     def draw_projectile(self, surface: pygame.Surface, projectile) -> None:
+        if not self.camera.sees(projectile.rect):
+            return
         flyweight = projectile.flyweight
         pygame.draw.circle(surface, flyweight.color, self.camera.apply(projectile.rect).center, flyweight.radius)
 
