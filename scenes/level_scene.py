@@ -1,9 +1,9 @@
 import pygame
-from entities.player.settings import PLAYER_RESPAWN_DELAY
+from entities.player.settings import PLAYER_FALL_DAMAGE, PLAYER_RESPAWN_DELAY, PLAYER_SIZE
 from entities.projectile.manager import ProjectileManager
 from entities.projectile.settings import PROJECTILE_POOL_SIZE
 from scenes.base import Scene
-from scenes.entity_factory import EntityFactory
+from scenes.entity_factory import EntityFactory, standing_at
 from scenes.level_renderer import LevelRenderer
 from settings import KEY_BINDINGS, TEXT_COLOR, WINDOW_SIZE
 from system.camera import Camera
@@ -98,8 +98,13 @@ class LevelScene(Scene):
             if self.death_timer >= PLAYER_RESPAWN_DELAY:
                 self.reset()
         elif self.player.rect.top > self.level.bounds.bottom:
-            self.reset()
+            self.respawn_player()
         self.camera.follow(self.player.rect)
+
+    def respawn_player(self):
+        self.player.take_damage(PLAYER_FALL_DAMAGE)
+        if self.player.is_alive:
+            self.player.respawn_at(standing_at(self.level.spawn, PLAYER_SIZE))
 
     def check_contacts(self):
         for npc in self.npcs:

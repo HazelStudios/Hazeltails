@@ -98,6 +98,17 @@ class Hazel(Hittable):
         self.coyote_timer = 0.0
         self.jump_buffer_timer = 0.0
 
+    def respawn_at(self, topleft: tuple[int, int]) -> None:
+        self.rect.topleft = topleft
+        self.position.update(topleft)
+        self.velocity.update(0, 0)
+        self.on_ground = False
+        self.knockback_timer = 0.0
+        self.coyote_timer = 0.0
+        self.jump_buffer_timer = 0.0
+        self.attack_timer = 0.0
+        self.fsm.change_state(self.idle_state, self)  # it falls from there if the spawn has no ground
+
     def move_clear_of(self, other: pygame.Rect, ground: list[pygame.Rect]) -> None:
         """Step out of an overlap to whichever side of other has room, preferring the side Hazel is on."""
         if not self.rect.colliderect(other):
