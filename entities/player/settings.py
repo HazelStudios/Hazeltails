@@ -7,6 +7,7 @@ JUMP_BUFFER_TIME = 0.08  # seconds a jump pressed before landing is remembered
 PLAYER_MAX_HEALTH = 5
 PLAYER_INVULNERABILITY_TIME = 1.0  # seconds without damage after being hit
 PLAYER_RESPAWN_DELAY = 1.5  # seconds between dying and the level restarting
+PLAYER_FALL_DAMAGE = 1  # taken when falling off the level
 PLAYER_KNOCKBACK_TIME = 0.2  # seconds movement input is ignored after a knockback
 PLAYER_COLOR = (225, 157, 88)
 PLAYER_MAX_AMMO = 8
