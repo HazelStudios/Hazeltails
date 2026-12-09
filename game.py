@@ -1,8 +1,8 @@
 import pygame
 
 from scenes.base import Scene
-from scenes.level_scene import LevelScene
-from settings import FIXED_DT, KEY_BINDINGS, MAX_FRAME_TIME, TARGET_FPS
+from scenes.menus import main_menu
+from settings import FIXED_DT, MAX_FRAME_TIME, TARGET_FPS
 from system.renderer import Renderer
 
 
@@ -10,11 +10,14 @@ class Game:
     def __init__(self):
         self.renderer = Renderer()
         self.clock = pygame.time.Clock()
-        self.scene = LevelScene()
+        self.scene = main_menu(self.change_scene, self.quit)
         self.running = False
 
     def change_scene(self, scene: Scene) -> None:
         self.scene = scene
+
+    def quit(self) -> None:
+        self.running = False
 
     def run(self):
         self.running = True
@@ -34,10 +37,8 @@ class Game:
 
     def handle_events(self):
         for event in pygame.event.get():
-            if event.type == pygame.QUIT or (
-                event.type == pygame.KEYDOWN and event.key in KEY_BINDINGS["quit"]
-            ):
-                self.running = False
+            if event.type == pygame.QUIT:
+                self.quit()
                 return
             self.scene.handle_event(event)
 
