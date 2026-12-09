@@ -11,11 +11,13 @@ UI_FONT_SIZE = 8  # native size of the font, use only multiples of it
 HEART_ICON_PATH = ASSETS_DIR / "ui" / "heart.png"  # grayscale, tinted with the health color
 HAZELNUT_ICON_PATH = ASSETS_DIR / "ui" / "hazelnut.png"
 PANEL_PATH = ASSETS_DIR / "ui" / "panel.png"
+MENU_BACKGROUND_PATH = ASSETS_DIR / "ui" / "menu_background.png"
 
 UI_OUTLINE_COLOR = (24, 20, 37)
 UI_TEXT_COLOR = (234, 212, 170)
 UI_TITLE_COLOR = (254, 174, 52)
 UI_DISABLED_COLOR = (110, 98, 90)
+UI_SHADOW_OFFSET = 1  # art pixels
 
 # HUD
 HUD_POSITION = (8, 8)
@@ -42,12 +44,15 @@ MENU_COLUMN_GAP = 16
 
 # Menu screens
 MENU_ITEM_HEIGHT = 16
-MENU_MARKER = ">"
-MENU_MARKER_GAP = 6  # between the marker of the selected item and its label
-MENU_MIN_WIDTH = 120
-MENU_BELOW_TITLE_OFFSET = 22  # how far the main menu moves down to make room for the game title
-GAME_TITLE_FONT_SIZE = 2 * UI_FONT_SIZE
-GAME_TITLE_TOP = 40
+MENU_MARKER_LEFT = ">"
+MENU_MARKER_RIGHT = "<"
+MENU_MARKER_GAP = 6  # between the markers of the selected item and its label
+MENU_SECTION_GAP = 10  # between the heading, the dividers and the entries
+MENU_DIVIDER_COLOR = (117, 106, 85)
+MENU_DIVIDER_PADDING = 16  # how far each divider extends past the widest entry
+MENU_DIVIDER_ICON_GAP = 4  # empty space on each side of the divider icon
+GAME_TITLE_FONT_SIZE = 3 * UI_FONT_SIZE
+SCREEN_TITLE_FONT_SIZE = 2 * UI_FONT_SIZE
 
 
 @dataclass(frozen=True)
