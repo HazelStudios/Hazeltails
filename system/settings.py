@@ -2,6 +2,9 @@
 GRAVITY = 1800.0
 MAX_FALL_SPEED = 900.0
 
+# Camera settings
+CAMERA_CULL_MARGIN = 64  # world pixels around the screen that are still drawn
+
 # Collision settings
 COLLISION_CELL_SIZE = 128
 

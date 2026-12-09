@@ -1,5 +1,5 @@
 import pygame
-
+from system.settings import CAMERA_CULL_MARGIN
 
 class Camera:
     """Translate world rectangles into screen coordinates without moving them"""
@@ -18,3 +18,7 @@ class Camera:
 
     def apply(self, rect):
         return rect.move(-round(self.offset.x), -round(self.offset.y))
+
+    def sees(self, rect):
+        view = pygame.Rect(self.offset, self.window_size).inflate(CAMERA_CULL_MARGIN * 2, CAMERA_CULL_MARGIN * 2)
+        return view.colliderect(rect)
