@@ -11,6 +11,7 @@ WINDOW_SIZE = (960, 540)
 TARGET_FPS = 60
 FIXED_DT = 1.0 / 120.0
 MAX_FRAME_TIME = 0.1
+PIXEL_SCALE = 2
 
 # Health bar and text settings
 HEALTH_BAR_COLOR = (88, 204, 110)

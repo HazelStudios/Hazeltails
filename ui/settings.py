@@ -1,14 +1,15 @@
 from dataclasses import dataclass
 
 from entities.player.constants import ACTION_JUMP
-from settings import ASSETS_DIR
+from entities.player.settings import PLAYER_COLOR
+from settings import ASSETS_DIR, PIXEL_SCALE
 
 # Distances in art pixels, each one covers UI_SCALE x UI_SCALE screen pixels
-UI_SCALE = 2
+UI_SCALE = PIXEL_SCALE
 
 UI_FONT_PATH = ASSETS_DIR / "fonts" / "PressStart2P-Regular.ttf"
 UI_FONT_SIZE = 8  # native size of the font, use only multiples of it
-HEART_ICON_PATH = ASSETS_DIR / "ui" / "heart.png"  # grayscale, tinted with the health color
+HEART_ICON_PATH = ASSETS_DIR / "ui" / "heart.png"  # neutral grays take the health color
 HAZELNUT_ICON_PATH = ASSETS_DIR / "ui" / "hazelnut.png"
 PANEL_PATH = ASSETS_DIR / "ui" / "panel.png"
 
@@ -20,7 +21,7 @@ UI_TITLE_COLOR = (254, 174, 52)
 HUD_POSITION = (8, 8)
 HUD_ROW_GAP = 2
 HUD_ICON_OVERLAP = 8  # how far each bar starts behind its icon
-HUD_HEALTH_COLOR = (228, 59, 68)
+HUD_HEALTH_COLOR = PLAYER_COLOR
 HUD_AMMO_COLOR = (184, 111, 80)
 HUD_HEALTH_BAR_HEIGHT = 10
 HUD_HEALTH_SEGMENT_WIDTH = 10

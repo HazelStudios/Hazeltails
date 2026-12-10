@@ -1,4 +1,5 @@
-from ui.assets import load_image, tint
+from system.palette import tint_grays
+from ui.assets import load_image
 from ui.segmented_bar import BarStyle, SegmentedBar
 from ui.settings import (
     HAZELNUT_ICON_PATH,
@@ -20,7 +21,7 @@ class PlayerHUD:
 
     def __init__(self, position=HUD_POSITION, health_color=HUD_HEALTH_COLOR):
         self.position = position
-        self.heart = tint(load_image(HEART_ICON_PATH), health_color)
+        self.heart = tint_grays(load_image(HEART_ICON_PATH), health_color)
         self.hazelnut = load_image(HAZELNUT_ICON_PATH)
         self.health_bar = SegmentedBar(BarStyle(health_color, HUD_HEALTH_BAR_HEIGHT, HUD_HEALTH_SEGMENT_WIDTH, HUD_ICON_OVERLAP))
         self.ammo_bar = SegmentedBar(BarStyle(HUD_AMMO_COLOR, HUD_AMMO_BAR_HEIGHT, HUD_AMMO_SEGMENT_WIDTH, HUD_ICON_OVERLAP))

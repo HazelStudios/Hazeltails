@@ -15,8 +15,9 @@ from entities.melee.settings import (
 from entities.npc.flyweight import NPCFlyweightFactory
 from entities.npc.npc import NPC
 from entities.npc.settings import NPC_TYPES
+from constants import ANIMATION_IDLE
 from entities.player.hazel import Hazel
-from entities.player.settings import PLAYER_MAX_AMMO, PLAYER_SIZE
+from entities.player.settings import PLAYER_ANIMATIONS, PLAYER_COLOR, PLAYER_MAX_AMMO, PLAYER_SIZE
 from entities.projectile.ammo import Ammo
 from entities.projectile.flyweight import ProjectileFlyweightFactory
 from entities.projectile.manager import ProjectileManager
@@ -30,6 +31,7 @@ from entities.projectile.settings import (
     PROJECTILE_SPEED,
 )
 from entities.projectile.weapon import Weapon
+from system.animation import Animator, build_clips
 from system.pathfinding import PlatformNavGraph
 from system.spatial_grid import SpatialGrid
 from world.objects import NPCSpawn, WorldObject
@@ -75,11 +77,16 @@ class EntityFactory:
             offset=MELEE_ATTACK_OFFSET,
             damage=MELEE_ATTACK_DAMAGE,
         )
+        melee_phases = (self.melee_stats.startup, self.melee_stats.active, self.melee_stats.recovery)
+        self.player_clips = build_clips(PLAYER_ANIMATIONS, melee_phases)
 
-    def build_player(self, feet: tuple[int, int], melee_targets: SpatialGrid) -> Hazel:
+    def build_player(
+        self, feet: tuple[int, int], melee_targets: SpatialGrid, color: tuple[int, int, int] = PLAYER_COLOR
+    ) -> Hazel:
         weapon = Weapon(self.projectile_flyweight, self.projectile_manager, Ammo(PLAYER_MAX_AMMO))
         melee = MeleeWeapon(self.melee_stats, melee_targets)
-        return Hazel(standing_at(feet, PLAYER_SIZE), weapon, melee)
+        animator = Animator(self.player_clips, ANIMATION_IDLE)
+        return Hazel(standing_at(feet, PLAYER_SIZE), weapon, melee, animator, color)
 
     def build_npc(self, spawn: NPCSpawn, target: Hazel, melee_targets: SpatialGrid) -> NPC:
         if spawn.kind not in self.npc_flyweights:
