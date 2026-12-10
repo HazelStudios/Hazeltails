@@ -107,7 +107,7 @@ class Hazel(Hittable):
             self.animator.play(anim_name, restart=True)
         self.base_animation = anim_name
 
-    def on_hurt(self):
+    def on_hurt(self, source):
         self.hurt_timer = PLAYER_HURT_POSE_TIME
 
     def on_death(self) -> None:
