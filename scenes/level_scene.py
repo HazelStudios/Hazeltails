@@ -41,6 +41,7 @@ class LevelScene(Scene):
         self.show_vision = False
         self.paused = False
         self.reset()
+        self.renderer.load_sprites(self.player, self.npcs)
 
     def reset(self):
         self.projectile_manager.clear()
@@ -136,6 +137,6 @@ class LevelScene(Scene):
     def draw_ui(self, surface):
         """UI coordinates stay on screen instead of passing through the camera"""
         self.ui_canvas.clear()
-        self.hud.draw(self.ui_canvas.surface, self.player)
+        hud_area = self.hud.draw(self.ui_canvas.surface, self.player)
         self.controls_menu.draw(self.ui_canvas.surface)
-        self.ui_canvas.present(surface)
+        self.ui_canvas.present(surface, None if self.controls_menu.is_open else hud_area)

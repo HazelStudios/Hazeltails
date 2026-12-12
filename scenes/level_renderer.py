@@ -1,6 +1,7 @@
 import pygame
 
 from entities.melee.settings import MELEE_ATTACK_COLOR
+from entities.npc.flyweight import NPCFlyweight
 from entities.npc.npc import NPC
 from entities.npc.settings import (
     NPC_ATTACK_DECISION_COLOR,
@@ -10,6 +11,7 @@ from entities.npc.settings import (
 )
 from entities.player.hazel import Hazel
 from entities.player.settings import PLAYER_ANIMATIONS, PLAYER_SPRITE_ANCHOR, PLAYER_SPRITE_DIR
+from entities.projectile.flyweight import ProjectileFlyweight
 from entities.projectile.settings import PROJECTILE_ANIMATIONS, PROJECTILE_SPRITE_ANCHOR, PROJECTILE_SPRITE_DIR
 from entities.settings import HIT_FLASH_COLOR
 from settings import HEALTH_BAR_BACKGROUND_COLOR, HEALTH_BAR_BORDER_COLOR, HEALTH_BAR_COLOR
@@ -36,6 +38,16 @@ class LevelRenderer:
         self.flash_color = tuple(channel * alpha // 255 for channel in (red, green, blue))
         self.sprite_sets: dict[tuple, SpriteSet] = {}  # by directory and color
 
+    def load_sprites(self, player: Hazel, npcs: list[NPC]):
+        """Load sprites with the level"""
+        self._player_sprites(player)
+        for npc in npcs:
+            if npc.flyweight.sprites is not None:
+                self._npc_sprites(npc.flyweight)
+        for entity in (player, *npcs):
+            if entity.weapon is not None and entity.weapon.flyweight.sprite is not None:
+                self._projectile_sprites(entity.weapon.flyweight)
+
     def draw_world(self, surface: pygame.Surface, objects: list[WorldObject]) -> None:
         surface.fill(BACKGROUND_COLOR)
         for item in objects:
@@ -53,8 +65,7 @@ class LevelRenderer:
             pygame.draw.rect(surface, flyweight.color, self.camera.apply(npc.rect))
             self._draw_hit(surface, npc)
         else:
-            stats = flyweight.sprites
-            self._draw_entity(surface, npc, self._sprites(stats.directory, stats.clips, stats.anchor, flyweight.color))
+            self._draw_entity(surface, npc, self._npc_sprites(flyweight))
         if not npc.is_alive:
             return
         self._draw_npc_health(surface, npc)
@@ -75,12 +86,10 @@ class LevelRenderer:
             pygame.draw.circle(surface, flyweight.color, center, flyweight.radius)
             return
         index = PROJECTILE_ANIMATIONS[flyweight.sprite].frame_at(projectile.age)
-        sprites = self._sprites(PROJECTILE_SPRITE_DIR, PROJECTILE_ANIMATIONS, PROJECTILE_SPRITE_ANCHOR, flyweight.color)
-        sprites.draw(surface, flyweight.sprite, index, center, projectile.direction)
+        self._projectile_sprites(flyweight).draw(surface, flyweight.sprite, index, center, projectile.direction)
 
     def draw_player(self, surface: pygame.Surface, player: Hazel, show_debug: bool) -> None:
-        sprites = self._sprites(PLAYER_SPRITE_DIR, PLAYER_ANIMATIONS, PLAYER_SPRITE_ANCHOR, player.color)
-        self._draw_entity(surface, player, sprites)
+        self._draw_entity(surface, player, self._player_sprites(player))
         if show_debug:
             pygame.draw.rect(surface, NPC_VISION_COLOR, self.camera.apply(player.rect), 1)
             self._draw_melee(surface, player)
@@ -93,8 +102,18 @@ class LevelRenderer:
         feet = self.camera.apply(entity.rect).midbottom
         sprites.draw(surface, entity.animator.name, entity.animator.frame_index, feet, facing, flash_color)
 
+    def _player_sprites(self, player: Hazel) -> SpriteSet:
+        return self._sprites(PLAYER_SPRITE_DIR, PLAYER_ANIMATIONS, PLAYER_SPRITE_ANCHOR, player.color)
+
+    def _npc_sprites(self, flyweight: NPCFlyweight) -> SpriteSet:
+        stats = flyweight.sprites
+        return self._sprites(stats.directory, stats.clips, stats.anchor, flyweight.color)
+
+    def _projectile_sprites(self, flyweight: ProjectileFlyweight) -> SpriteSet:
+        return self._sprites(PROJECTILE_SPRITE_DIR, PROJECTILE_ANIMATIONS, PROJECTILE_SPRITE_ANCHOR, flyweight.color)
+
     def _sprites(self, directory, clips, anchor, color) -> SpriteSet:
-        """Sprites in that color, loaded the first time they are drawn"""
+        """Sprites in that color, loaded only once"""
         if (directory, color) not in self.sprite_sets:
             self.sprite_sets[directory, color] = SpriteSet(directory, clips, anchor, color)
         return self.sprite_sets[directory, color]

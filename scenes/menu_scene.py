@@ -35,7 +35,7 @@ class MenuScene(Scene):
         self.loadout = loadout
         self.picker = WeaponPicker(loadout)
         self.canvas = UICanvas(WINDOW_SIZE, UI_SCALE)
-        self.background = pygame.transform.scale_by(load_image(MENU_BACKGROUND_PATH), UI_SCALE)
+        self.background = pygame.transform.scale_by(load_image(MENU_BACKGROUND_PATH), UI_SCALE).convert()
         heading, size = (TITLE, GAME_TITLE_FONT_SIZE) if show_game_title else (menu.title, SCREEN_TITLE_FONT_SIZE)
         self.heading = shadowed_text(pygame.font.Font(UI_FONT_PATH, size), heading, UI_TITLE_COLOR)
         self.divider = self._build_divider(load_image(HAZELNUT_ICON_PATH))
