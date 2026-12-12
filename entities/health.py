@@ -16,6 +16,3 @@ class Health:
             return False
         self.current = max(0.0, self.current - amount)
         return not self.alive
-
-    def reset(self) -> None:
-        self.current = self.maximum

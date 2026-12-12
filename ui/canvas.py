@@ -12,5 +12,8 @@ class UICanvas:
     def clear(self):
         self.surface.fill((0, 0, 0, 0))
 
-    def present(self, target):
-        target.blit(pygame.transform.scale_by(self.surface, self.scale), (0, 0))
+    def present(self, target, area: pygame.Rect | None = None):
+        """Scale only the area in use when it is known"""
+        area = area or self.surface.get_rect()
+        image = pygame.transform.scale_by(self.surface.subsurface(area), self.scale)
+        target.blit(image, (area.x * self.scale, area.y * self.scale))

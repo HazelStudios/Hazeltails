@@ -1,13 +1,13 @@
 import pygame
 
-from constants import ACTION_ATTACK, ACTION_DIE, ANIMATION_IDLE, TEAM_PLAYER
+from constants import ACTION_ATTACK, ACTION_DIE, TEAM_PLAYER
+from entities.animated import Animated
 from entities.player.constants import (
     ACTION_FALL,
     ACTION_JUMP,
     ACTION_LAND,
     ACTION_MOVE,
     ACTION_STOP,
-    ANIMATION_HURT,
     ANIMATION_SHOOT,
 )
 from entities.health import Health
@@ -32,7 +32,7 @@ from entities.player.hazel_states import IdleState, WalkState, JumpState, Attack
 from world.objects import WorldObject
 
 
-class Hazel(Hittable):
+class Hazel(Hittable, Animated):
     """Player movement and collisions, independent of keyboard and camera"""
     team = TEAM_PLAYER
     idle_state = IdleState()
@@ -93,15 +93,8 @@ class Hazel(Hittable):
         self.attack_timer = 0.0
         self.knockback_timer = 0.0
         self.shoot_timer = 0.0
-        self.hurt_timer = 0.0
         self.animator = animator
-        self.base_animation = ANIMATION_IDLE
         self.fsm = FSM(self.idle_state, transitions=self.transitions, actor=self)
-
-    def set_animation(self, anim_name: str) -> None:
-        """Called by a state when it is entered."""
-        self.base_animation = anim_name
-        self.animator.play(anim_name)
 
     def on_hurt(self, source):
         self.hurt_timer = PLAYER_HURT_POSE_TIME
@@ -190,7 +183,6 @@ class Hazel(Hittable):
         self.melee.update(dt)
         self.update_hit_timers(dt)
         self.shoot_timer = max(0.0, self.shoot_timer - dt)
-        self.hurt_timer = max(0.0, self.hurt_timer - dt)
         if self.knockback_timer > 0:
             self.knockback_timer = max(0.0, self.knockback_timer - dt)
             if self.knockback_timer == 0:
@@ -212,13 +204,5 @@ class Hazel(Hittable):
         self.fsm.update(self, dt)
         self.update_animation(dt)
 
-    def update_animation(self, dt) -> None:
-        """Play over the state's animation, except while attacking or dead"""
-        if self.is_alive and self.fsm.current is not self.attack_state:
-            if self.hurt_timer > 0:
-                self.animator.play(ANIMATION_HURT)
-            elif self.shoot_timer > 0:
-                self.animator.play(ANIMATION_SHOOT)
-            else:
-                self.animator.play(self.base_animation)
-        self.animator.update(dt)
+    def current_pose(self) -> str:
+        return ANIMATION_SHOOT if self.shoot_timer > 0 else self.base_animation

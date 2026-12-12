@@ -7,7 +7,4 @@ ACTION_JUMP: Final = "jump"
 ACTION_FALL: Final = "fall"
 ACTION_LAND: Final = "land"
 
-ANIMATION_JUMP: Final = "jump"
-ANIMATION_FALL: Final = "fall"
 ANIMATION_SHOOT: Final = "shoot"
-ANIMATION_HURT: Final = "hurt"

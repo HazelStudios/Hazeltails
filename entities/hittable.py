@@ -17,7 +17,7 @@ class Hittable:
 
     @property
     def flash_visible(self) -> bool:
-        if self.invulnerable_timer > 0:
+        if self.is_alive and self.invulnerable_timer > 0:
             elapsed = self.invulnerability_time - self.invulnerable_timer
             return int(elapsed / HIT_BLINK_INTERVAL) % 2 == 0
         return self.hit_flash_timer > 0

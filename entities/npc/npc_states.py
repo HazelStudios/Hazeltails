@@ -7,8 +7,7 @@ from entities.npc.constants import (
     ACTION_RETURN,
     ACTION_SEARCH,
     ACTION_WANDER,
-    ANIMATION_RETURN,
-    ANIMATION_SEARCH,
+    ANIMATION_RUN,
 )
 from system.fsm import State
 
@@ -28,11 +27,6 @@ class SearchData:
 @dataclass
 class TimerData:
     timer: float = 0.0  # time left to reach a spot, or to keep looking
-
-
-@dataclass
-class ElapsedData:
-    elapsed: float = 0.0
 
 
 @dataclass
@@ -95,7 +89,7 @@ class NPCReturnState(State):
         actor.velocity.x = 0
         actor.navigator.go_to(actor.spawn_foot)
         data.timer = actor.flyweight.movement.return_timeout
-        actor.set_animation(ANIMATION_RETURN)
+        actor.set_animation(ANIMATION_WALK)
 
     def update(self, actor, dt: float):
         data: TimerData = actor.fsm.data
@@ -117,7 +111,7 @@ class NPCSearchState(State):
         super().enter(actor)
         actor.perception.lost_timer = 0.0
         actor.navigator.clear()
-        actor.set_animation(ANIMATION_SEARCH)
+        actor.set_animation(ANIMATION_RUN)
 
     def update(self, actor, dt: float):
         data: SearchData = actor.fsm.data
@@ -220,7 +214,7 @@ class NPCInvestigateState(State):
         actor.navigator.clear()
         if actor.on_ground:
             actor.velocity.x = 0
-        actor.set_animation(ANIMATION_SEARCH)
+        actor.set_animation(ANIMATION_RUN)
 
     def update(self, actor, dt: float):
         data: TimerData = actor.fsm.data
@@ -265,20 +259,11 @@ class NPCInvestigateState(State):
 
 
 class NPCDeadState(State):
-    def create_data(self) -> ElapsedData:
-        return ElapsedData()
-
     def enter(self, actor):
         super().enter(actor)
         actor.velocity.x = 0
         actor.navigator.clear()
         actor.set_animation(ANIMATION_DEAD)
-
-    def update(self, actor, dt: float):
-        data: ElapsedData = actor.fsm.data
-        data.elapsed += dt
-        if data.elapsed >= actor.flyweight.respawn_delay:
-            actor.respawn()
 
 
 class NPCGuardState(State):
@@ -306,7 +291,9 @@ class NPCShootState(State):
         ranged = actor.flyweight.ranged
         data.elapsed += dt
         if not data.fired and data.elapsed >= ranged.startup:
-            actor.weapon.fire_forward(actor)
+            forward, up = ranged.muzzle
+            origin = (actor.rect.centerx + actor.facing * forward, actor.rect.bottom - up)
+            actor.weapon.fire(actor, origin, actor.facing)
             data.fired = True
         if data.elapsed >= ranged.startup + ranged.recovery:
             actor.fsm.trigger(ACTION_GUARD, actor)

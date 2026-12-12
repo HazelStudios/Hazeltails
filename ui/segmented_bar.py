@@ -34,6 +34,7 @@ class SegmentedBar:
             radius = 2 if index == segments - 1 else 0
             self._draw_segment(surface, segment, index < filled, radius)
             left = segment.right + 1
+        return frame
 
     def _draw_segment(self, surface, rect, is_filled, radius):
         color = self.style.color if is_filled else BAR_EMPTY_COLOR

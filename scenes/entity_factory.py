@@ -78,11 +78,13 @@ class EntityFactory:
         flyweight = self.npc_flyweights[spawn.kind]
         melee = MeleeWeapon(flyweight.melee, melee_targets) if flyweight.melee is not None else None
         weapon = Weapon(flyweight.ranged.projectile, self.projectile_manager) if flyweight.ranged is not None else None
+        clips = flyweight.sprites.clips if flyweight.sprites is not None else {}
         return NPC(
             spawn=standing_at(spawn.position, flyweight.size),
             flyweight=flyweight,
             nav_graph=self.nav_graph,
             target=target,
+            animator=Animator(clips, ANIMATION_IDLE),
             melee=melee,
             weapon=weapon,
             facing=spawn.facing,

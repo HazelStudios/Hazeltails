@@ -2,16 +2,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from entities.player.settings import PLAYER_MAX_AMMO
-from entities.projectile.settings import (
-    PROJECTILE_AMMO_REPLENISH,
-    PROJECTILE_COLOR,
-    PROJECTILE_COOLDOWN,
-    PROJECTILE_DAMAGE,
-    PROJECTILE_LIFETIME,
-    PROJECTILE_RADIUS,
-    PROJECTILE_SPEED,
-    PROJECTILE_SPRITE,
-)
+from entities.projectile.settings import HAZELNUT
 from settings import ASSETS_DIR
 
 
@@ -24,21 +15,11 @@ class WeaponEntry:
     icon: Path | None = None
 
 
-HAZELNUT_PROJECTILE = {
-    "radius": PROJECTILE_RADIUS,
-    "speed": PROJECTILE_SPEED,
-    "lifetime": PROJECTILE_LIFETIME,
-    "cooldown": PROJECTILE_COOLDOWN,
-    "color": PROJECTILE_COLOR,
-    "damage": PROJECTILE_DAMAGE,
-    "ammo_replenish": PROJECTILE_AMMO_REPLENISH,
-    "sprite": PROJECTILE_SPRITE,
-}
 HAZELNUT_ICON = ASSETS_DIR / "ui" / "hazelnut.png"
 
 PLAYER_WEAPONS = [
-    WeaponEntry("Hazelnut shooter", True, HAZELNUT_PROJECTILE, PLAYER_MAX_AMMO, icon=HAZELNUT_ICON),
-    WeaponEntry("Weapon 2", True, HAZELNUT_PROJECTILE, PLAYER_MAX_AMMO, icon=HAZELNUT_ICON),  # placeholder copy
+    WeaponEntry("Hazelnut shooter", True, HAZELNUT, PLAYER_MAX_AMMO, icon=HAZELNUT_ICON),
+    WeaponEntry("Weapon 2", True, HAZELNUT, PLAYER_MAX_AMMO, icon=HAZELNUT_ICON),  # placeholder copy
 ]
 
 

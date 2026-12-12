@@ -2,6 +2,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 import pygame
+from constants import TEAM_PLAYER
 from entities.player.settings import PLAYER_FALL_DAMAGE, PLAYER_GAME_OVER_DELAY, PLAYER_SIZE
 from entities.player.weapons import WeaponEntry
 from entities.projectile.manager import ProjectileManager
@@ -41,6 +42,7 @@ class LevelScene(Scene):
         self.show_vision = False
         self.paused = False
         self.reset()
+        self.renderer.load_sprites(self.player, self.npcs)
 
     def reset(self):
         self.projectile_manager.clear()
@@ -98,8 +100,7 @@ class LevelScene(Scene):
             self.npc_targets.insert(self.player, self.player.rect)
         for npc in self.npcs:
             npc.update(dt, self.level.colliders)
-            if npc.is_alive and npc.rect.top > self.level.bounds.bottom:
-                npc.respawn()
+        self.npcs = [npc for npc in self.npcs if npc.rect.top <= self.level.bounds.bottom]
         self.check_contacts()
         self.projectile_manager.update(dt, self.level.bounds, self.hittables())
         if not self.player.is_alive:
@@ -129,7 +130,8 @@ class LevelScene(Scene):
         self.renderer.draw_world(surface, self.level.objects)
         for npc in self.npcs:
             self.renderer.draw_npc(surface, npc, self.show_vision)
-        for projectile in self.projectile_manager.active():
+        # The player's projectiles go over the enemies'
+        for projectile in sorted(self.projectile_manager.active(), key=lambda p: p.owner.team == TEAM_PLAYER):
             self.renderer.draw_projectile(surface, projectile)
         self.renderer.draw_player(surface, self.player, self.show_vision)
         self.draw_ui(surface)
@@ -137,7 +139,8 @@ class LevelScene(Scene):
     def draw_ui(self, surface):
         """UI coordinates stay on screen instead of passing through the camera"""
         self.ui_canvas.clear()
-        self.hud.draw(self.ui_canvas.surface, self.player)
+        hud_area = self.hud.draw(self.ui_canvas.surface, self.player)
         self.controls_menu.draw(self.ui_canvas.surface)
         self.game_over.draw(self.ui_canvas.surface)
-        self.ui_canvas.present(surface)
+        full_screen = self.controls_menu.is_open or self.game_over.is_open
+        self.ui_canvas.present(surface, None if full_screen else hud_area)
