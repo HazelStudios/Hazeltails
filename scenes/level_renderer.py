@@ -59,6 +59,7 @@ class LevelRenderer:
             return
         self._draw_npc_health(surface, npc)
         if show_vision:
+            pygame.draw.rect(surface, NPC_VISION_COLOR, self.camera.apply(npc.rect), 1)
             self._draw_melee(surface, npc)
             pygame.draw.rect(surface, NPC_VISION_COLOR, self.camera.apply(vision), 1)
             if npc.melee is not None:
