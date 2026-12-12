@@ -1,6 +1,6 @@
 import pygame
 
-from constants import ACTION_ATTACK, ACTION_DIE, ANIMATION_ATTACK, ANIMATION_IDLE, TEAM_PLAYER
+from constants import ACTION_ATTACK, ACTION_DIE, ANIMATION_IDLE, TEAM_PLAYER
 from entities.player.constants import (
     ACTION_FALL,
     ACTION_JUMP,
@@ -100,12 +100,8 @@ class Hazel(Hittable):
 
     def set_animation(self, anim_name: str) -> None:
         """Called by a state when it is entered."""
-        if anim_name == ANIMATION_ATTACK:
-            # The variant is picked once, so the frames stay in step with the attack phases
-            self.animator.play(f"{self.base_animation}_attack", anim_name, restart=True)
-        else:
-            self.animator.play(anim_name, restart=True)
         self.base_animation = anim_name
+        self.animator.play(anim_name)
 
     def on_hurt(self, source):
         self.hurt_timer = PLAYER_HURT_POSE_TIME
@@ -188,7 +184,7 @@ class Hazel(Hittable):
         if self.weapon.fire_forward(self):
             self.shoot_timer = PLAYER_SHOOT_POSE_TIME
 
-    def update(self, dt: float, objects: list[WorldObject]) -> None:
+    def update(self, dt, objects: list[WorldObject]) -> None:
         """Advance physics simulation, resolve collisions per axis, and synchronize state machine."""
         self.weapon.update(dt)
         self.melee.update(dt)
@@ -216,13 +212,13 @@ class Hazel(Hittable):
         self.fsm.update(self, dt)
         self.update_animation(dt)
 
-    def update_animation(self, dt: float) -> None:
-        """Short poses play over the state's animation, except while attacking or dead"""
+    def update_animation(self, dt) -> None:
+        """Play over the state's animation, except while attacking or dead"""
         if self.is_alive and self.fsm.current is not self.attack_state:
             if self.hurt_timer > 0:
                 self.animator.play(ANIMATION_HURT)
             elif self.shoot_timer > 0:
-                self.animator.play(f"{self.base_animation}_shoot", ANIMATION_SHOOT)
+                self.animator.play(ANIMATION_SHOOT)
             else:
                 self.animator.play(self.base_animation)
         self.animator.update(dt)
