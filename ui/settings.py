@@ -17,7 +17,7 @@ MENU_BACKGROUND_PATH = ASSETS_DIR / "ui" / "menu_background.png"
 UI_OUTLINE_COLOR = (24, 20, 37)
 UI_TEXT_COLOR = (234, 212, 170)
 UI_TITLE_COLOR = (254, 174, 52)
-UI_DISABLED_COLOR = (110, 98, 90)
+UI_DISABLED_COLOR = (90, 105, 136)
 UI_SHADOW_OFFSET = 1  # art pixels
 
 # HUD
@@ -49,7 +49,7 @@ MENU_MARKER_LEFT = ">"
 MENU_MARKER_RIGHT = "<"
 MENU_MARKER_GAP = 6  # between the markers of the selected item and its label
 MENU_SECTION_GAP = 10  # between the heading, the dividers and the entries
-MENU_DIVIDER_COLOR = (117, 106, 85)
+MENU_DIVIDER_COLOR = (184, 111, 80)
 MENU_DIVIDER_THICKNESS = 1  # art pixels
 MENU_DIVIDER_PADDING = 16  # how far each divider extends past the widest entry
 MENU_DIVIDER_ICON_GAP = 4  # empty space on each side of the divider icon
