@@ -31,5 +31,6 @@ KEY_BINDINGS = {
     "menu_down": [pygame.K_s, pygame.K_DOWN],
     "menu_select": [pygame.K_RETURN, pygame.K_SPACE],
     "menu_back": [pygame.K_ESCAPE],
+    "change_weapon": [pygame.K_z],
     "exit_to_menu": [pygame.K_RETURN],  # inside a level, only while the controls panel is open
 }

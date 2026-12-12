@@ -24,11 +24,10 @@ from world.level import Level
 class LevelScene(Scene):
     def __init__(self, level_path: Path, weapon: WeaponEntry, on_exit: Callable[[], None]):
         self.level = Level(level_path)
-        self.weapon = weapon
         self.on_exit = on_exit
         self.projectile_manager = ProjectileManager(PROJECTILE_POOL_SIZE, COLLISION_CELL_SIZE)
         self.projectile_manager.set_obstacles(self.level.ground)
-        self.entity_factory = EntityFactory(self.level.colliders, self.projectile_manager)
+        self.entity_factory = EntityFactory(self.level.colliders, self.projectile_manager, weapon)
         self.melee_targets = SpatialGrid(COLLISION_CELL_SIZE)
         self.npc_targets = SpatialGrid(COLLISION_CELL_SIZE)  # only the player, no friendly fire
         self.camera = Camera(WINDOW_SIZE, self.level.bounds)
@@ -45,7 +44,7 @@ class LevelScene(Scene):
 
     def reset(self):
         self.projectile_manager.clear()
-        self.player = self.entity_factory.build_player(self.level.spawn, self.melee_targets, self.weapon)
+        self.player = self.entity_factory.build_player(self.level.spawn, self.melee_targets)
         self.npcs = [
             self.entity_factory.build_npc(spawn, self.player, self.npc_targets)
             for spawn in self.level.npc_spawns

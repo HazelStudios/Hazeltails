@@ -1,4 +1,5 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from pathlib import Path
 
 from entities.player.settings import PLAYER_MAX_AMMO
 from entities.projectile.settings import (
@@ -10,6 +11,7 @@ from entities.projectile.settings import (
     PROJECTILE_RADIUS,
     PROJECTILE_SPEED,
 )
+from settings import ASSETS_DIR
 
 
 @dataclass(frozen=True)
@@ -18,6 +20,7 @@ class WeaponEntry:
     available: bool  # unavailable weapons are listed but cannot be picked
     projectile: dict | None = None  # shared state of the ProjectileFlyweight
     max_ammo: int = 0
+    icon: Path | None = None
 
 
 PLAYER_WEAPONS = [
@@ -34,6 +37,28 @@ PLAYER_WEAPONS = [
             "ammo_replenish": PROJECTILE_AMMO_REPLENISH,
         },
         PLAYER_MAX_AMMO,
+        icon=ASSETS_DIR / "ui" / "hazelnut.png",
     ),
     WeaponEntry("Weapon 2 (todo)", False),
 ]
+
+
+def _first_available() -> int:
+    return next(index for index, entry in enumerate(PLAYER_WEAPONS) if entry.available)
+
+
+@dataclass
+class Loadout:
+    """The weapon chosen on the menus"""
+    index: int = field(default_factory=_first_available)
+
+    @property
+    def weapon(self) -> WeaponEntry:
+        return PLAYER_WEAPONS[self.index]
+
+    def cycle(self) -> None:
+        for step in range(1, len(PLAYER_WEAPONS) + 1):
+            index = (self.index + step) % len(PLAYER_WEAPONS)
+            if PLAYER_WEAPONS[index].available:
+                self.index = index
+                return

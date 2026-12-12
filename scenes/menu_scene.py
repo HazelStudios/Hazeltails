@@ -2,6 +2,7 @@ from collections.abc import Callable
 
 import pygame
 
+from entities.player.weapons import Loadout
 from scenes.base import Scene
 from settings import KEY_BINDINGS, TITLE, WINDOW_SIZE
 from ui.assets import load_image
@@ -22,14 +23,17 @@ from ui.settings import (
     UI_TITLE_COLOR,
 )
 from ui.text import shadowed_text
+from ui.weapon_picker import WeaponPicker
 
 
 class MenuScene(Scene):
     """One menu screen: the heading, the entries between two dividers, over the menu background"""
 
-    def __init__(self, menu: Menu, on_back: Callable[[], None], show_game_title: bool = False):
+    def __init__(self, menu: Menu, on_back: Callable[[], None], loadout: Loadout, show_game_title: bool = False):
         self.menu = menu
         self.on_back = on_back
+        self.loadout = loadout
+        self.picker = WeaponPicker(loadout)
         self.canvas = UICanvas(WINDOW_SIZE, UI_SCALE)
         self.background = pygame.transform.scale_by(load_image(MENU_BACKGROUND_PATH), UI_SCALE)
         heading, size = (TITLE, GAME_TITLE_FONT_SIZE) if show_game_title else (menu.title, SCREEN_TITLE_FONT_SIZE)
@@ -47,6 +51,8 @@ class MenuScene(Scene):
             self.menu.activate()
         elif event.key in KEY_BINDINGS["menu_back"]:
             self.on_back()
+        elif event.key in KEY_BINDINGS["change_weapon"]:
+            self.loadout.cycle()
 
     def update(self, dt):
         pass
@@ -69,6 +75,7 @@ class MenuScene(Scene):
         self.menu.draw(canvas, center_x, y)
         y += self.menu.height + MENU_SECTION_GAP
         canvas.blit(self.divider, self.divider.get_rect(midtop=(center_x, y)))
+        self.picker.draw(canvas)
         self.canvas.present(surface)
 
     def _build_divider(self, icon: pygame.Surface) -> pygame.Surface:

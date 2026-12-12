@@ -37,8 +37,9 @@ def standing_at(feet: tuple[int, int], size: tuple[int, int]) -> tuple[int, int]
 class EntityFactory:
     """Builds the player and the NPCs of a level, with their weapons and shared data"""
 
-    def __init__(self, objects: list[WorldObject], projectile_manager: ProjectileManager):
+    def __init__(self, objects: list[WorldObject], projectile_manager: ProjectileManager, weapon: WeaponEntry):
         self.projectile_manager = projectile_manager
+        self.weapon = weapon
         self.projectile_factory = ProjectileFlyweightFactory()
         npc_factory = NPCFlyweightFactory(list(NPC_TYPES.values()))
         self.npc_flyweights = {kind: npc_factory.get_flyweight(state) for kind, state in NPC_TYPES.items()}
@@ -60,9 +61,9 @@ class EntityFactory:
             damage=MELEE_ATTACK_DAMAGE,
         )
 
-    def build_player(self, feet: tuple[int, int], melee_targets: SpatialGrid, weapon_entry: WeaponEntry) -> Hazel:
-        projectile = self.projectile_factory.get_flyweight(weapon_entry.projectile)
-        weapon = Weapon(projectile, self.projectile_manager, Ammo(weapon_entry.max_ammo))
+    def build_player(self, feet: tuple[int, int], melee_targets: SpatialGrid) -> Hazel:
+        projectile = self.projectile_factory.get_flyweight(self.weapon.projectile)
+        weapon = Weapon(projectile, self.projectile_manager, Ammo(self.weapon.max_ammo))
         melee = MeleeWeapon(self.melee_stats, melee_targets)
         return Hazel(standing_at(feet, PLAYER_SIZE), weapon, melee)
 
