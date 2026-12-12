@@ -96,8 +96,7 @@ class LevelScene(Scene):
             self.npc_targets.insert(self.player, self.player.rect)
         for npc in self.npcs:
             npc.update(dt, self.level.colliders)
-            if npc.is_alive and npc.rect.top > self.level.bounds.bottom:
-                npc.respawn()
+        self.npcs = [npc for npc in self.npcs if npc.rect.top <= self.level.bounds.bottom]
         self.check_contacts()
         self.projectile_manager.update(dt, self.level.bounds, self.hittables())
         if not self.player.is_alive:

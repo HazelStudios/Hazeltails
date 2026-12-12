@@ -18,7 +18,6 @@ NPC_JUMP_SPEED = 720.0
 NPC_SEARCH_RANGE = 3000.0
 NPC_REPATH_INTERVAL = 0.25
 NPC_MAX_HEALTH = 15
-NPC_RESPAWN_DELAY = 3.0  # seconds between dying and coming back at the spawn
 NPC_VISION_SIZE = (350, 150)  # box in front of the NPC where it notices the player
 NPC_VISION_COLOR = (255, 220, 120)
 NPC_MEMORY_TIME = 2.0  # seconds it keeps chasing after losing sight
@@ -109,7 +108,6 @@ NPC_STALKER = {
     "contact_damage": NPC_CONTACT_DAMAGE,
     "knockback": NPC_KNOCKBACK,
     "max_health": NPC_MAX_HEALTH,
-    "respawn_delay": NPC_RESPAWN_DELAY,
     "vision_size": NPC_VISION_SIZE,
 }
 
@@ -147,7 +145,6 @@ NPC_SHOOTER = {
     "contact_damage": NPC_CONTACT_DAMAGE,
     "knockback": NPC_KNOCKBACK,
     "max_health": NPC_SHOOTER_MAX_HEALTH,
-    "respawn_delay": NPC_RESPAWN_DELAY,
     "vision_size": NPC_SHOOTER_VISION_SIZE,
 }
 

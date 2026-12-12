@@ -30,11 +30,6 @@ class TimerData:
 
 
 @dataclass
-class ElapsedData:
-    elapsed: float = 0.0
-
-
-@dataclass
 class ShotData:
     elapsed: float = 0.0
     fired: bool = False
@@ -264,20 +259,11 @@ class NPCInvestigateState(State):
 
 
 class NPCDeadState(State):
-    def create_data(self) -> ElapsedData:
-        return ElapsedData()
-
     def enter(self, actor):
         super().enter(actor)
         actor.velocity.x = 0
         actor.navigator.clear()
         actor.set_animation(ANIMATION_DEAD)
-
-    def update(self, actor, dt: float):
-        data: ElapsedData = actor.fsm.data
-        data.elapsed += dt
-        if data.elapsed >= actor.flyweight.respawn_delay:
-            actor.respawn()
 
 
 class NPCGuardState(State):

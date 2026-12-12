@@ -41,13 +41,12 @@ class NPC(Hittable, Animated):
         self.rect = pygame.Rect(spawn, self.flyweight.size)
         self.on_ground = False
         self.animator = animator
-        self.spawn_facing = facing
         self.facing = facing  # 1 for right, -1 for left
         self.gaze: int = 0  # side a state wants it to look at, 0 to look where it walks
         self.attack_timer: float = 0.0  # time since the current swing started
 
         self.perception = Perception(self, target, flyweight.vision_size, nav_graph.ground)
-        # Also used by the dead state and respawn, so an NPC that never moves still needs one
+        # Also used by the dead state, so an NPC that never moves still needs one
         movement = flyweight.movement
         speed, jump_speed = (movement.speed, movement.jump_speed) if movement is not None else (0.0, 0.0)
         self.navigator = PathFollower(self, nav_graph, speed, jump_speed)
@@ -75,27 +74,6 @@ class NPC(Hittable, Animated):
         self.perception.notice_hit(-source.direction)
         self.facing = self.perception.hit_side
         self.fsm.trigger(ACTION_INVESTIGATE, self)
-
-    def respawn(self):
-        self.health.reset()
-        self.hit_flash_timer = 0.0
-        self.hurt_timer = 0.0
-        self.invulnerable_timer = 0.0
-        if self.melee is not None:
-            self.melee.cooldown_timer = 0.0
-        if self.weapon is not None:
-            self.weapon.cooldown_timer = 0.0
-        self.position.update(self.spawn)
-        self.rect.topleft = self.spawn
-        self.velocity.update(0, 0)
-        self.facing = self.spawn_facing
-        self.perception.reset()
-        self.navigator.clear()
-        initial = self.flyweight.behavior.initial
-        if self.fsm.current is initial:
-            self.fsm.start(self)  # already there: start it again from the spawn
-        else:
-            self.fsm.change_state(initial, self)
 
     @property
     def spawn_foot(self) -> tuple[float, float]:

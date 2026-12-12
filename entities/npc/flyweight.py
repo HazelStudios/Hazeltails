@@ -16,7 +16,6 @@ class NPCFlyweight:
     size: tuple[int, int]
     color: tuple[int, int, int]
     max_health: float
-    respawn_delay: float
     vision_size: tuple[int, int]
     fixed_facing: bool = False  # never turns, not even when hit from behind
     contact_damage: float = 0  # 0: touching it does not hurt

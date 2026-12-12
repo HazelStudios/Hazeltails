@@ -23,12 +23,6 @@ class Perception:
         self.hit_side: int = 0  # side the last hit came from, 1 for right and -1 for left
         self.hit_pending = False  # a hit that still has to be investigated
 
-    def reset(self):
-        self.heading_to_last_seen = False
-        self.lost_timer = 0.0
-        self.hit_side = 0
-        self.hit_pending = False
-
     @property
     def has_target(self) -> bool:
         return self.target is not None and self.target.is_alive
