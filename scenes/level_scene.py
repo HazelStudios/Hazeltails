@@ -1,5 +1,9 @@
+from collections.abc import Callable
+from pathlib import Path
+
 import pygame
 from entities.player.settings import PLAYER_FALL_DAMAGE, PLAYER_RESPAWN_DELAY, PLAYER_SIZE
+from entities.player.weapons import WeaponEntry
 from entities.projectile.manager import ProjectileManager
 from entities.projectile.settings import PROJECTILE_POOL_SIZE
 from scenes.base import Scene
@@ -15,15 +19,15 @@ from ui.controls_menu import ControlsMenu
 from ui.hud import PlayerHUD
 from ui.settings import MENU_PAUSES_GAME, UI_SCALE
 from world.level import Level
-from world.settings import FIRST_LEVEL
 
 
 class LevelScene(Scene):
-    def __init__(self):
-        self.level = Level(FIRST_LEVEL)
+    def __init__(self, level_path: Path, weapon: WeaponEntry, on_exit: Callable[[], None]):
+        self.level = Level(level_path)
+        self.on_exit = on_exit
         self.projectile_manager = ProjectileManager(PROJECTILE_POOL_SIZE, COLLISION_CELL_SIZE)
         self.projectile_manager.set_obstacles(self.level.ground)
-        self.entity_factory = EntityFactory(self.level.colliders, self.projectile_manager)
+        self.entity_factory = EntityFactory(self.level.colliders, self.projectile_manager, weapon)
         self.melee_targets = SpatialGrid(COLLISION_CELL_SIZE)
         self.npc_targets = SpatialGrid(COLLISION_CELL_SIZE)  # only the player, no friendly fire
         self.camera = Camera(WINDOW_SIZE, self.level.bounds)
@@ -58,8 +62,10 @@ class LevelScene(Scene):
         if event.type == pygame.WINDOWFOCUSLOST:
             self.set_menu_open(True)
         elif event.type == pygame.KEYDOWN:
-            if event.key in KEY_BINDINGS["pause"]:
+            if event.key in KEY_BINDINGS["pause"] or event.key in KEY_BINDINGS["menu_back"]:
                 self.set_menu_open(not self.controls_menu.is_open)
+            elif self.controls_menu.is_open and event.key in KEY_BINDINGS["exit_to_menu"]:
+                self.on_exit()
             elif event.key in KEY_BINDINGS["restart"]:
                 self.set_menu_open(False)
                 self.reset()

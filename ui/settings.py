@@ -12,10 +12,13 @@ UI_FONT_SIZE = 8  # native size of the font, use only multiples of it
 HEART_ICON_PATH = ASSETS_DIR / "ui" / "heart.png"  # neutral grays take the health color
 HAZELNUT_ICON_PATH = ASSETS_DIR / "ui" / "hazelnut.png"
 PANEL_PATH = ASSETS_DIR / "ui" / "panel.png"
+MENU_BACKGROUND_PATH = ASSETS_DIR / "ui" / "menu_background.png"
 
 UI_OUTLINE_COLOR = (24, 20, 37)
 UI_TEXT_COLOR = (234, 212, 170)
 UI_TITLE_COLOR = (254, 174, 52)
+UI_DISABLED_COLOR = (110, 98, 90)
+UI_SHADOW_OFFSET = 1  # art pixels
 
 # HUD
 HUD_POSITION = (8, 8)
@@ -40,12 +43,38 @@ MENU_ROW_HEIGHT = 13
 MENU_TITLE_GAP = 8
 MENU_COLUMN_GAP = 16
 
+# Menu screens
+MENU_ITEM_HEIGHT = 16
+MENU_MARKER_LEFT = ">"
+MENU_MARKER_RIGHT = "<"
+MENU_MARKER_GAP = 6  # between the markers of the selected item and its label
+MENU_SECTION_GAP = 10  # between the heading, the dividers and the entries
+MENU_DIVIDER_COLOR = (117, 106, 85)
+MENU_DIVIDER_THICKNESS = 1  # art pixels
+MENU_DIVIDER_PADDING = 16  # how far each divider extends past the widest entry
+MENU_DIVIDER_ICON_GAP = 4  # empty space on each side of the divider icon
+GAME_TITLE_FONT_SIZE = 3 * UI_FONT_SIZE
+SCREEN_TITLE_FONT_SIZE = 2 * UI_FONT_SIZE
+
+# Weapon picker
+PICKER_SLOT_SIZE = 18
+PICKER_SLOT_GAP = 2
+PICKER_MARGIN = 4  # from the bottom right corner
+PICKER_TEXT_GAP = 3  # between the key hint and the slots
+PICKER_SLOT_COLOR = (24, 20, 37)
+PICKER_BORDER_COLOR = (117, 106, 85)
+PICKER_BORDER = 1
+PICKER_UNAVAILABLE_ALPHA = 150  # the background shows through the slots that cannot be picked
+PICKER_UNAVAILABLE_MARK = "?"
+PICKER_HINT_COLOR = (170, 156, 126)
+
 
 @dataclass(frozen=True)
 class ControlEntry:
     action: str  # key of KEY_BINDINGS
     label: str
     extra_inputs: tuple[str, ...] = ()  # inputs that are not in KEY_BINDINGS
+    extra_actions: tuple[str, ...] = ()  # other keys of KEY_BINDINGS that do the same
 
 
 MENU_CONTROLS = [
@@ -55,7 +84,7 @@ MENU_CONTROLS = [
     ControlEntry("shoot", "Shoot", ("mouse1",)),
     ControlEntry("melee_attack", "Melee", ("mouse2",)),
     ControlEntry("toggle_vision", "NPC vision"),
-    ControlEntry("pause", "Menu"),
+    ControlEntry("pause", "Menu", extra_actions=("menu_back",)),
     ControlEntry("restart", "Restart"),
-    ControlEntry("quit", "Quit"),
+    ControlEntry("exit_to_menu", "Main menu"),
 ]

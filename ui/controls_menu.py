@@ -54,5 +54,5 @@ class ControlsMenu:
         return image
 
     def _inputs(self, entry: ControlEntry) -> str:
-        keys = [pygame.key.name(key) for key in KEY_BINDINGS[entry.action]]
+        keys = [pygame.key.name(key) for action in (entry.action, *entry.extra_actions) for key in KEY_BINDINGS[action]]
         return "/".join([*keys, *entry.extra_inputs]) or "-"

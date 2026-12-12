@@ -28,5 +28,10 @@ KEY_BINDINGS = {
     "melee_attack": [pygame.K_l],
     "pause": [pygame.K_p],
     "restart": [pygame.K_r],
-    "quit": [pygame.K_ESCAPE],
+    "menu_up": [pygame.K_w, pygame.K_UP],
+    "menu_down": [pygame.K_s, pygame.K_DOWN],
+    "menu_select": [pygame.K_RETURN, pygame.K_SPACE],
+    "menu_back": [pygame.K_ESCAPE],
+    "change_weapon": [pygame.K_z],
+    "exit_to_menu": [pygame.K_RETURN],  # inside a level, only while the controls panel is open
 }
