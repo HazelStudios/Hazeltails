@@ -25,6 +25,7 @@ class RangedStats:
     projectile: ProjectileFlyweight
     startup: float # seconds between seeing the target and firing
     recovery: float # seconds after the shot until it can act again
+    muzzle: tuple[int, int] # where the shot leaves, forward and up from the middle of the feet
 
 @dataclass(frozen=True)
 class SpriteStats:

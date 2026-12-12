@@ -291,7 +291,9 @@ class NPCShootState(State):
         ranged = actor.flyweight.ranged
         data.elapsed += dt
         if not data.fired and data.elapsed >= ranged.startup:
-            actor.weapon.fire_forward(actor)
+            forward, up = ranged.muzzle
+            origin = (actor.rect.centerx + actor.facing * forward, actor.rect.bottom - up)
+            actor.weapon.fire(actor, origin, actor.facing)
             data.fired = True
         if data.elapsed >= ranged.startup + ranged.recovery:
             actor.fsm.trigger(ACTION_GUARD, actor)

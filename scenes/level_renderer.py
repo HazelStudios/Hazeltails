@@ -68,8 +68,8 @@ class LevelRenderer:
             self._draw_entity(surface, npc, self._npc_sprites(flyweight))
         if not npc.is_alive:
             return
-        self._draw_npc_health(surface, npc)
         if show_vision:
+            self._draw_npc_health(surface, npc)
             pygame.draw.rect(surface, NPC_VISION_COLOR, self.camera.apply(npc.rect), 1)
             self._draw_melee(surface, npc)
             pygame.draw.rect(surface, NPC_VISION_COLOR, self.camera.apply(vision), 1)

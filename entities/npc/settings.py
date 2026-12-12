@@ -121,6 +121,7 @@ NPC_SHOOTER_SHOT_STARTUP = 0.6
 NPC_SHOOTER_SHOT_RECOVERY = 0.7
 NPC_SHOOTER_SHOT_COOLDOWN = 0.7
 NPC_SHOOTER_SHOT_DAMAGE = 1
+NPC_SHOOTER_MUZZLE = (-2, 31)
 
 SHOOTER_SPRITE_DIR = ASSETS_DIR / "sprites" / "shooter"
 SHOOTER_SPRITE_ANCHOR = (56, 80)  # point of the frame on the middle of the feet
@@ -142,6 +143,7 @@ NPC_SHOOTER = {
         },
         "startup": NPC_SHOOTER_SHOT_STARTUP,
         "recovery": NPC_SHOOTER_SHOT_RECOVERY,
+        "muzzle": NPC_SHOOTER_MUZZLE,
     },
     "fixed_facing": True,
     "sprites": {
