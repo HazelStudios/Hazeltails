@@ -68,7 +68,7 @@ STALKER_ANIMATIONS = {
     # Frames of each attack phase, in step with the melee hitbox
     ANIMATION_ATTACK: PhasedClip(((3, NPC_ATTACK_STARTUP), (2, NPC_ATTACK_ACTIVE), (2, NPC_ATTACK_RECOVERY))),
     ANIMATION_HURT: AnimationClip(frames=2, frame_time=NPC_HURT_POSE_TIME / 2, loop=False),
-    ANIMATION_DEAD: AnimationClip(frames=8, frame_time=0.11, loop=False),
+    ANIMATION_DEAD: AnimationClip(frames=8, frame_time=0.20, loop=False),
 }
 
 NPC_STALKER = {
