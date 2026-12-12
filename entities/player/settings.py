@@ -1,6 +1,14 @@
-from constants import ANIMATION_ATTACK, ANIMATION_DEAD, ANIMATION_IDLE, ANIMATION_WALK
+from constants import (
+    ANIMATION_ATTACK,
+    ANIMATION_DEAD,
+    ANIMATION_FALL,
+    ANIMATION_HURT,
+    ANIMATION_IDLE,
+    ANIMATION_JUMP,
+    ANIMATION_WALK,
+)
 from entities.melee.settings import MELEE_ATTACK_ACTIVE, MELEE_ATTACK_RECOVERY, MELEE_ATTACK_STARTUP
-from entities.player.constants import ANIMATION_FALL, ANIMATION_HURT, ANIMATION_JUMP, ANIMATION_SHOOT
+from entities.player.constants import ANIMATION_SHOOT
 from settings import ASSETS_DIR
 from system.animation import AnimationClip, PhasedClip
 

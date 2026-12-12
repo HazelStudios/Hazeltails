@@ -1,19 +1,22 @@
 import pygame
-from constants import ACTION_DIE, ANIMATION_IDLE, TEAM_ENEMY
+from constants import ACTION_DIE, ANIMATION_FALL, ANIMATION_IDLE, ANIMATION_JUMP, TEAM_ENEMY
+from entities.animated import Animated
 from entities.npc.constants import ACTION_INVESTIGATE
 from entities.health import Health
 from entities.hittable import Hittable
 from entities.melee.melee_weapon import MeleeWeapon
 from entities.npc.components import PathFollower, Perception
 from entities.npc.flyweight import NPCFlyweight
+from entities.npc.settings import NPC_HURT_POSE_TIME
 from entities.projectile.weapon import Weapon
+from system.animation import Animator
 from system.fsm import FSM
 from system.physics import move_and_collide
 from system.pathfinding import PlatformNavGraph
 from world.objects import WorldObject
 
 
-class NPC(Hittable):
+class NPC(Hittable, Animated):
     team = TEAM_ENEMY
 
     def __init__(
@@ -22,6 +25,7 @@ class NPC(Hittable):
         flyweight: NPCFlyweight,
         nav_graph: PlatformNavGraph,
         target,
+        animator: Animator,
         melee: MeleeWeapon | None = None,
         weapon: Weapon | None = None,
         facing: int = 1,
@@ -36,7 +40,7 @@ class NPC(Hittable):
         self.velocity = pygame.Vector2()
         self.rect = pygame.Rect(spawn, self.flyweight.size)
         self.on_ground = False
-        self.current_animation = ANIMATION_IDLE
+        self.animator = animator
         self.spawn_facing = facing
         self.facing = facing  # 1 for right, -1 for left
         self.gaze: int = 0  # side a state wants it to look at, 0 to look where it walks
@@ -65,6 +69,7 @@ class NPC(Hittable):
         self.fsm.trigger(ACTION_DIE, self)
 
     def on_hurt(self, source):
+        self.hurt_timer = NPC_HURT_POSE_TIME
         if self.flyweight.fixed_facing:
             return
         self.perception.notice_hit(-source.direction)
@@ -74,6 +79,7 @@ class NPC(Hittable):
     def respawn(self):
         self.health.reset()
         self.hit_flash_timer = 0.0
+        self.hurt_timer = 0.0
         self.invulnerable_timer = 0.0
         if self.melee is not None:
             self.melee.cooldown_timer = 0.0
@@ -100,9 +106,11 @@ class NPC(Hittable):
     def attack_state(self):
         return self.flyweight.behavior.attack_state
 
-    def set_animation(self, anim_name):
-        """Update current animation identifier for renderer integration."""
-        self.current_animation = anim_name
+    def current_pose(self) -> str:
+        """The same state can run, wait or jump, so the movement decides"""
+        if not self.on_ground:
+            return ANIMATION_JUMP if self.velocity.y < 0 else ANIMATION_FALL
+        return self.base_animation if self.velocity.x else ANIMATION_IDLE
 
     def decision_rect(self, side: int) -> pygame.Rect:
         reach, height = self.flyweight.movement.attack_decision_size
@@ -127,6 +135,7 @@ class NPC(Hittable):
         # Update the FSM after physics to ensure the state reflects the current situation
         self.gaze = 0
         self.fsm.update(self, dt)
+        self.update_animation(dt)
 
         if self.flyweight.fixed_facing:
             return

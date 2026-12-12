@@ -3,7 +3,7 @@ from dataclasses import dataclass
 
 from entities.melee.melee_stats import MeleeStats
 from entities.npc.behaviors import NPC_BEHAVIORS, NPCBehavior
-from entities.npc.stats import MovementStats, RangedStats
+from entities.npc.stats import MovementStats, RangedStats, SpriteStats
 from entities.projectile.flyweight import ProjectileFlyweightFactory
 
 logger = logging.getLogger(__name__)
@@ -24,6 +24,7 @@ class NPCFlyweight:
     melee: MeleeStats | None = None
     movement: MovementStats | None = None
     ranged: RangedStats | None = None
+    sprites: SpriteStats | None = None  # None: drawn as a rectangle
 
     @classmethod
     def from_dict(cls, data: dict) -> "NPCFlyweight":
@@ -47,6 +48,8 @@ class NPCFlyweight:
             ranged = dict(fields["ranged"])
             ranged["projectile"] = ProjectileFlyweightFactory().get_flyweight(ranged["projectile"])
             fields["ranged"] = RangedStats(**ranged)
+        if "sprites" in fields:
+            fields["sprites"] = SpriteStats(**fields["sprites"])
         return cls(**fields)
 
 

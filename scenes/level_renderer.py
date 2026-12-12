@@ -43,16 +43,23 @@ class LevelRenderer:
                 pygame.draw.rect(surface, SURFACE_COLORS[item.surface], self.camera.apply(item.rect))
 
     def draw_npc(self, surface: pygame.Surface, npc: NPC, show_vision: bool) -> None:
-        if not npc.is_alive:
+        flyweight = npc.flyweight
+        if not npc.is_alive and flyweight.sprites is None:
             return
         vision = npc.perception.vision_rect()
         if not self.camera.sees(npc.rect) and not (show_vision and self.camera.sees(vision)):
             return
-        pygame.draw.rect(surface, npc.flyweight.color, self.camera.apply(npc.rect))
-        self._draw_hit(surface, npc)
+        if flyweight.sprites is None:
+            pygame.draw.rect(surface, flyweight.color, self.camera.apply(npc.rect))
+            self._draw_hit(surface, npc)
+        else:
+            stats = flyweight.sprites
+            self._draw_entity(surface, npc, self._sprites(stats.directory, stats.clips, stats.anchor, flyweight.color))
+        if not npc.is_alive:
+            return
         self._draw_npc_health(surface, npc)
-        self._draw_melee(surface, npc)
         if show_vision:
+            self._draw_melee(surface, npc)
             pygame.draw.rect(surface, NPC_VISION_COLOR, self.camera.apply(vision), 1)
             if npc.melee is not None:
                 decision = self.camera.apply(npc.decision_rect(npc.facing))
@@ -71,16 +78,19 @@ class LevelRenderer:
         sprites.draw(surface, flyweight.sprite, index, center, projectile.direction)
 
     def draw_player(self, surface: pygame.Surface, player: Hazel, show_debug: bool) -> None:
-        # The swing keeps the side it started on, even if Hazel turns during it
-        attacking = player.fsm.current is player.attack_state
-        facing = player.melee.facing if attacking else player.facing
-        flash_color = self.flash_color if player.is_alive and player.flash_visible else None
-        rect = self.camera.apply(player.rect)
         sprites = self._sprites(PLAYER_SPRITE_DIR, PLAYER_ANIMATIONS, PLAYER_SPRITE_ANCHOR, player.color)
-        sprites.draw(surface, player.animator.name, player.animator.frame_index, rect.midbottom, facing, flash_color)
+        self._draw_entity(surface, player, sprites)
         if show_debug:
-            pygame.draw.rect(surface, NPC_VISION_COLOR, rect, 1)
+            pygame.draw.rect(surface, NPC_VISION_COLOR, self.camera.apply(player.rect), 1)
             self._draw_melee(surface, player)
+
+    def _draw_entity(self, surface: pygame.Surface, entity, sprites: SpriteSet) -> None:
+        # The swing keeps the side it started on, even if the entity turns during it
+        swinging = entity.melee is not None and entity.fsm.current is entity.attack_state
+        facing = entity.melee.facing if swinging else entity.facing
+        flash_color = self.flash_color if entity.is_alive and entity.flash_visible else None
+        feet = self.camera.apply(entity.rect).midbottom
+        sprites.draw(surface, entity.animator.name, entity.animator.frame_index, feet, facing, flash_color)
 
     def _sprites(self, directory, clips, anchor, color) -> SpriteSet:
         """Sprites in that color, loaded the first time they are drawn"""

@@ -1,3 +1,16 @@
+from constants import (
+    ANIMATION_ATTACK,
+    ANIMATION_DEAD,
+    ANIMATION_FALL,
+    ANIMATION_HURT,
+    ANIMATION_IDLE,
+    ANIMATION_JUMP,
+    ANIMATION_WALK,
+)
+from entities.npc.constants import ANIMATION_RUN
+from settings import ASSETS_DIR
+from system.animation import AnimationClip, PhasedClip
+
 # NPC Flyweight & Pathfinding settings
 NPC_SIZE = (32, 48)
 NPC_SPEED = 210.0
@@ -42,6 +55,22 @@ NPC_WAYPOINT_TOLERANCE_X = 12
 NPC_WAYPOINT_TOLERANCE_Y = 18
 NPC_LAUNCH_TOLERANCE_X = 16
 
+# Animations: one horizontal strip per animation in the sprite directory, art facing right
+NPC_HURT_POSE_TIME = 0.2
+STALKER_SPRITE_DIR = ASSETS_DIR / "sprites" / "stalker"
+STALKER_SPRITE_ANCHOR = (40, 64)  # point of the frame on the middle of the feet
+STALKER_ANIMATIONS = {
+    ANIMATION_IDLE: AnimationClip(frames=6, frame_time=0.15),
+    ANIMATION_WALK: AnimationClip(frames=8, frame_time=0.10),
+    ANIMATION_RUN: AnimationClip(frames=8, frame_time=0.06),
+    ANIMATION_JUMP: AnimationClip(frames=3, frame_time=0.10, loop=False),
+    ANIMATION_FALL: AnimationClip(frames=4, frame_time=0.08),
+    # Frames of each attack phase, in step with the melee hitbox
+    ANIMATION_ATTACK: PhasedClip(((3, NPC_ATTACK_STARTUP), (2, NPC_ATTACK_ACTIVE), (2, NPC_ATTACK_RECOVERY))),
+    ANIMATION_HURT: AnimationClip(frames=2, frame_time=NPC_HURT_POSE_TIME / 2, loop=False),
+    ANIMATION_DEAD: AnimationClip(frames=8, frame_time=0.11, loop=False),
+}
+
 NPC_STALKER = {
     "behavior": "stalker",  # key in entities.npc.behaviors.NPC_BEHAVIORS
     "melee": {
@@ -69,6 +98,11 @@ NPC_STALKER = {
         "look_time": NPC_LOOK_TIME,
         "attack_min_gap": NPC_ATTACK_MIN_GAP,
         "attack_decision_size": NPC_ATTACK_DECISION_SIZE,
+    },
+    "sprites": {
+        "directory": STALKER_SPRITE_DIR,
+        "clips": STALKER_ANIMATIONS,
+        "anchor": STALKER_SPRITE_ANCHOR,
     },
     "size": NPC_SIZE,
     "color": NPC_COLOR,

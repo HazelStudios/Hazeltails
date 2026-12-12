@@ -1,5 +1,7 @@
 from dataclasses import dataclass
+from pathlib import Path
 from entities.projectile.flyweight import ProjectileFlyweight
+from system.animation import AnimationClip, PhasedClip
 
 @dataclass(frozen=True)
 class MovementStats:
@@ -23,3 +25,9 @@ class RangedStats:
     projectile: ProjectileFlyweight
     startup: float # seconds between seeing the target and firing
     recovery: float # seconds after the shot until it can act again
+
+@dataclass(frozen=True)
+class SpriteStats:
+    directory: Path # one strip per clip, art facing right
+    clips: dict[str, AnimationClip | PhasedClip]
+    anchor: tuple[int, int] # point of the frame on the middle of the feet

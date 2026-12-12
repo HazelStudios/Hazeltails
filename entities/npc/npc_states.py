@@ -7,8 +7,7 @@ from entities.npc.constants import (
     ACTION_RETURN,
     ACTION_SEARCH,
     ACTION_WANDER,
-    ANIMATION_RETURN,
-    ANIMATION_SEARCH,
+    ANIMATION_RUN,
 )
 from system.fsm import State
 
@@ -95,7 +94,7 @@ class NPCReturnState(State):
         actor.velocity.x = 0
         actor.navigator.go_to(actor.spawn_foot)
         data.timer = actor.flyweight.movement.return_timeout
-        actor.set_animation(ANIMATION_RETURN)
+        actor.set_animation(ANIMATION_WALK)
 
     def update(self, actor, dt: float):
         data: TimerData = actor.fsm.data
@@ -117,7 +116,7 @@ class NPCSearchState(State):
         super().enter(actor)
         actor.perception.lost_timer = 0.0
         actor.navigator.clear()
-        actor.set_animation(ANIMATION_SEARCH)
+        actor.set_animation(ANIMATION_RUN)
 
     def update(self, actor, dt: float):
         data: SearchData = actor.fsm.data
@@ -220,7 +219,7 @@ class NPCInvestigateState(State):
         actor.navigator.clear()
         if actor.on_ground:
             actor.velocity.x = 0
-        actor.set_animation(ANIMATION_SEARCH)
+        actor.set_animation(ANIMATION_RUN)
 
     def update(self, actor, dt: float):
         data: TimerData = actor.fsm.data

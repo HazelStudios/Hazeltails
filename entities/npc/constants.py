@@ -7,5 +7,4 @@ ACTION_RETURN: Final = "return"
 ACTION_INVESTIGATE: Final = "investigate"
 ACTION_GUARD: Final = "guard"
 
-ANIMATION_SEARCH: Final = "search"
-ANIMATION_RETURN: Final = "return"
+ANIMATION_RUN: Final = "run"

@@ -9,8 +9,11 @@ TEAM_PLAYER: Final = "player"
 TEAM_ENEMY: Final = "enemy"
 TEAM_NEUTRAL: Final = "neutral"
 
-# Animation identifiers used until the animation system is implemented.
+# Animations shared by Hazel and the NPCs, also the names of their sprite files.
 ANIMATION_IDLE: Final = "idle"
 ANIMATION_WALK: Final = "walk"
 ANIMATION_DEAD: Final = "die"
 ANIMATION_ATTACK: Final = "attack"
+ANIMATION_JUMP: Final = "jump"
+ANIMATION_FALL: Final = "fall"
+ANIMATION_HURT: Final = "hurt"
