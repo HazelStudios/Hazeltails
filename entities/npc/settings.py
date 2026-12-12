@@ -8,6 +8,7 @@ from constants import (
     ANIMATION_WALK,
 )
 from entities.npc.constants import ANIMATION_RUN
+from entities.projectile.settings import PINECONE
 from settings import ASSETS_DIR
 from system.animation import AnimationClip, PhasedClip
 
@@ -118,28 +119,36 @@ NPC_SHOOTER_MAX_HEALTH = 10
 NPC_SHOOTER_VISION_SIZE = (450, 40)
 NPC_SHOOTER_SHOT_STARTUP = 0.6
 NPC_SHOOTER_SHOT_RECOVERY = 0.7
-NPC_SHOOTER_PROJECTILE_RADIUS = 12
-NPC_SHOOTER_PROJECTILE_SPEED = 450.0  # slower than the player's
-NPC_SHOOTER_PROJECTILE_LIFETIME = 2.5
-NPC_SHOOTER_PROJECTILE_COOLDOWN = 0.7
-NPC_SHOOTER_PROJECTILE_COLOR = (120, 220, 255)
-NPC_SHOOTER_PROJECTILE_DAMAGE = 1
+NPC_SHOOTER_SHOT_COOLDOWN = 0.7
+NPC_SHOOTER_SHOT_DAMAGE = 1
+
+SHOOTER_SPRITE_DIR = ASSETS_DIR / "sprites" / "shooter"
+SHOOTER_SPRITE_ANCHOR = (40, 80)  # point of the frame on the middle of the feet
+SHOOTER_ANIMATIONS = {
+    ANIMATION_IDLE: AnimationClip(frames=4, frame_time=0.20),
+    # Frames before and after the shot, which leaves exactly between the two phases
+    ANIMATION_ATTACK: PhasedClip(((3, NPC_SHOOTER_SHOT_STARTUP), (4, NPC_SHOOTER_SHOT_RECOVERY))),
+    ANIMATION_HURT: AnimationClip(frames=2, frame_time=NPC_HURT_POSE_TIME / 2, loop=False),
+    ANIMATION_DEAD: AnimationClip(frames=8, frame_time=0.20, loop=False),
+}
 
 NPC_SHOOTER = {
     "behavior": "shooter",
     "ranged": {
         "projectile": {
-            "radius": NPC_SHOOTER_PROJECTILE_RADIUS,
-            "speed": NPC_SHOOTER_PROJECTILE_SPEED,
-            "lifetime": NPC_SHOOTER_PROJECTILE_LIFETIME,
-            "cooldown": NPC_SHOOTER_PROJECTILE_COOLDOWN,
-            "color": NPC_SHOOTER_PROJECTILE_COLOR,
-            "damage": NPC_SHOOTER_PROJECTILE_DAMAGE,
+            **PINECONE,
+            "cooldown": NPC_SHOOTER_SHOT_COOLDOWN,
+            "damage": NPC_SHOOTER_SHOT_DAMAGE,
         },
         "startup": NPC_SHOOTER_SHOT_STARTUP,
         "recovery": NPC_SHOOTER_SHOT_RECOVERY,
     },
     "fixed_facing": True,
+    "sprites": {
+        "directory": SHOOTER_SPRITE_DIR,
+        "clips": SHOOTER_ANIMATIONS,
+        "anchor": SHOOTER_SPRITE_ANCHOR,
+    },
     "size": NPC_SHOOTER_SIZE,
     "color": NPC_SHOOTER_COLOR,
     "contact_damage": NPC_CONTACT_DAMAGE,

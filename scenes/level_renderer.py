@@ -12,7 +12,7 @@ from entities.npc.settings import (
 from entities.player.hazel import Hazel
 from entities.player.settings import PLAYER_ANIMATIONS, PLAYER_SPRITE_ANCHOR, PLAYER_SPRITE_DIR
 from entities.projectile.flyweight import ProjectileFlyweight
-from entities.projectile.settings import PROJECTILE_ANIMATIONS, PROJECTILE_SPRITE_ANCHOR, PROJECTILE_SPRITE_DIR
+from entities.projectile.settings import PROJECTILE_ANIMATIONS, PROJECTILE_SPRITE_DIR
 from entities.settings import HIT_FLASH_COLOR
 from settings import HEALTH_BAR_BACKGROUND_COLOR, HEALTH_BAR_BORDER_COLOR, HEALTH_BAR_COLOR
 from system.camera import Camera
@@ -110,7 +110,7 @@ class LevelRenderer:
         return self._sprites(stats.directory, stats.clips, stats.anchor, flyweight.color)
 
     def _projectile_sprites(self, flyweight: ProjectileFlyweight) -> SpriteSet:
-        return self._sprites(PROJECTILE_SPRITE_DIR, PROJECTILE_ANIMATIONS, PROJECTILE_SPRITE_ANCHOR, flyweight.color)
+        return self._sprites(PROJECTILE_SPRITE_DIR, PROJECTILE_ANIMATIONS, None, flyweight.color)
 
     def _sprites(self, directory, clips, anchor, color) -> SpriteSet:
         """Sprites in that color, loaded only once"""

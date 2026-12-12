@@ -13,7 +13,7 @@ class SpriteSet:
         self,
         directory: Path,
         clips: dict[str, AnimationClip | PhasedClip],
-        anchor: tuple[int, int],
+        anchor: tuple[int, int] | None,
         color: tuple[int, int, int],
     ):
         self.anchor = anchor  # point of the frame that sits on the position it is drawn at
@@ -32,7 +32,7 @@ class SpriteSet:
 
     def draw(self, surface, name, index, position, facing, flash_color=None) -> None:
         frame = self.frames[name][index]
-        anchor_x, anchor_y = self.anchor
+        anchor_x, anchor_y = self.anchor or frame.get_rect().center
         if facing < 0:
             frame = pygame.transform.flip(frame, True, False)
             anchor_x = frame.get_width() - anchor_x

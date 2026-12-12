@@ -86,6 +86,8 @@ class NPC(Hittable, Animated):
 
     def current_pose(self) -> str:
         """The same state can run, wait or jump, so the movement decides"""
+        if self.flyweight.movement is None:
+            return self.base_animation
         if not self.on_ground:
             return ANIMATION_JUMP if self.velocity.y < 0 else ANIMATION_FALL
         return self.base_animation if self.velocity.x else ANIMATION_IDLE
