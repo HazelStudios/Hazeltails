@@ -123,9 +123,9 @@ NPC_SHOOTER_SHOT_COOLDOWN = 0.7
 NPC_SHOOTER_SHOT_DAMAGE = 1
 
 SHOOTER_SPRITE_DIR = ASSETS_DIR / "sprites" / "shooter"
-SHOOTER_SPRITE_ANCHOR = (40, 80)  # point of the frame on the middle of the feet
+SHOOTER_SPRITE_ANCHOR = (56, 80)  # point of the frame on the middle of the feet
 SHOOTER_ANIMATIONS = {
-    ANIMATION_IDLE: AnimationClip(frames=4, frame_time=0.20),
+    ANIMATION_IDLE: AnimationClip(frames=4, frame_time=0.30),
     # Frames before and after the shot, which leaves exactly between the two phases
     ANIMATION_ATTACK: PhasedClip(((3, NPC_SHOOTER_SHOT_STARTUP), (4, NPC_SHOOTER_SHOT_RECOVERY))),
     ANIMATION_HURT: AnimationClip(frames=2, frame_time=NPC_HURT_POSE_TIME / 2, loop=False),
