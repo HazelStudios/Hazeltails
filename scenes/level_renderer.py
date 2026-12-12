@@ -98,7 +98,7 @@ class LevelRenderer:
         # The swing keeps the side it started on, even if the entity turns during it
         swinging = entity.melee is not None and entity.fsm.current is entity.attack_state
         facing = entity.melee.facing if swinging else entity.facing
-        flash_color = self.flash_color if entity.is_alive and entity.flash_visible else None
+        flash_color = self.flash_color if entity.flash_visible else None
         feet = self.camera.apply(entity.rect).midbottom
         sprites.draw(surface, entity.animator.name, entity.animator.frame_index, feet, facing, flash_color)
 
