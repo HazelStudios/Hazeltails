@@ -2,10 +2,10 @@ from dataclasses import dataclass
 
 from entities.player.constants import ACTION_JUMP
 from entities.player.settings import PLAYER_COLOR
-from settings import ASSETS_DIR, PIXEL_SCALE
+from settings import ASSETS_DIR
 
 # Distances in art pixels, each one covers UI_SCALE x UI_SCALE screen pixels
-UI_SCALE = PIXEL_SCALE
+UI_SCALE = 2
 
 UI_FONT_PATH = ASSETS_DIR / "fonts" / "PressStart2P-Regular.ttf"
 UI_FONT_SIZE = 8  # native size of the font, use only multiples of it
