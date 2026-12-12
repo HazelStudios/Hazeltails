@@ -13,11 +13,10 @@ FIXED_DT = 1.0 / 120.0
 MAX_FRAME_TIME = 0.1
 PIXEL_SCALE = 1
 
-# Health bar and text settings
+# Health bar settings
 HEALTH_BAR_COLOR = (88, 204, 110)
 HEALTH_BAR_BACKGROUND_COLOR = (110, 35, 40)
 HEALTH_BAR_BORDER_COLOR = (235, 235, 235)
-TEXT_COLOR = (235, 235, 235)
 
 KEY_BINDINGS = {
     "move_left": [pygame.K_a, pygame.K_LEFT],

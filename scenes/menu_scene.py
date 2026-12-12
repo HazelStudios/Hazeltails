@@ -9,12 +9,12 @@ from ui.assets import load_image
 from ui.canvas import UICanvas
 from ui.divider import build_divider
 from ui.menu import Menu
+from ui.menu_block import draw_menu_block
 from ui.settings import (
     GAME_TITLE_FONT_SIZE,
     HAZELNUT_ICON_PATH,
     MENU_BACKGROUND_PATH,
     MENU_DIVIDER_PADDING,
-    MENU_SECTION_GAP,
     SCREEN_TITLE_FONT_SIZE,
     UI_FONT_PATH,
     UI_SCALE,
@@ -59,19 +59,6 @@ class MenuScene(Scene):
         surface.blit(self.background, (0, 0))
         self.canvas.clear()
         canvas = self.canvas.surface
-        center_x = canvas.get_width() // 2
-        divider_height = self.divider.get_height()
-        block_height = (
-            self.heading.get_height() + 2 * divider_height + self.menu.height + 3 * MENU_SECTION_GAP
-        )
-        y = (canvas.get_height() - block_height) // 2
-
-        canvas.blit(self.heading, self.heading.get_rect(midtop=(center_x, y)))
-        y += self.heading.get_height() + MENU_SECTION_GAP
-        canvas.blit(self.divider, self.divider.get_rect(midtop=(center_x, y)))
-        y += divider_height + MENU_SECTION_GAP
-        self.menu.draw(canvas, center_x, y)
-        y += self.menu.height + MENU_SECTION_GAP
-        canvas.blit(self.divider, self.divider.get_rect(midtop=(center_x, y)))
+        draw_menu_block(canvas, self.heading, self.divider, self.menu)
         self.picker.draw(canvas)
         self.canvas.present(surface)

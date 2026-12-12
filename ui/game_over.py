@@ -6,7 +6,9 @@ from settings import KEY_BINDINGS, WINDOW_SIZE
 from ui.assets import load_image
 from ui.divider import build_divider
 from ui.menu import Menu, MenuItem
+from ui.menu_block import draw_menu_block
 from ui.settings import (
+    GAME_OVER_INPUT_DELAY,
     GAME_OVER_MAIN_MENU_LABEL,
     GAME_OVER_OVERLAY_ALPHA,
     GAME_OVER_RETRY_LABEL,
@@ -15,7 +17,6 @@ from ui.settings import (
     GAME_OVER_TITLE_FONT_SIZE,
     HAZELNUT_ICON_PATH,
     MENU_DIVIDER_PADDING,
-    MENU_SECTION_GAP,
     UI_FONT_PATH,
     UI_OUTLINE_COLOR,
     UI_SCALE,
@@ -39,16 +40,20 @@ class GameOverScreen:
         self.overlay = pygame.Surface((WINDOW_SIZE[0] // UI_SCALE, WINDOW_SIZE[1] // UI_SCALE), pygame.SRCALPHA)
         self.overlay.fill((*UI_OUTLINE_COLOR, GAME_OVER_OVERLAY_ALPHA))
         self.is_open = False
+        self.opened_at = 0
 
     def open(self) -> None:
         self.menu.index = 0
         self.is_open = True
+        self.opened_at = pygame.time.get_ticks()
 
     def close(self) -> None:
         self.is_open = False
 
     def handle_event(self, event: pygame.event.Event) -> None:
         if event.type != pygame.KEYDOWN:
+            return
+        if pygame.time.get_ticks() - self.opened_at < GAME_OVER_INPUT_DELAY * 1000:
             return
         if event.key in KEY_BINDINGS["menu_up"]:
             self.menu.move(-1)
@@ -65,17 +70,4 @@ class GameOverScreen:
         if not self.is_open:
             return
         surface.blit(self.overlay, (0, 0))
-        center_x = surface.get_width() // 2
-        divider_height = self.divider.get_height()
-        block_height = (
-            self.title.get_height() + 2 * divider_height + self.menu.height + 3 * MENU_SECTION_GAP
-        )
-        y = (surface.get_height() - block_height) // 2
-
-        surface.blit(self.title, self.title.get_rect(midtop=(center_x, y)))
-        y += self.title.get_height() + MENU_SECTION_GAP
-        surface.blit(self.divider, self.divider.get_rect(midtop=(center_x, y)))
-        y += divider_height + MENU_SECTION_GAP
-        self.menu.draw(surface, center_x, y)
-        y += self.menu.height + MENU_SECTION_GAP
-        surface.blit(self.divider, self.divider.get_rect(midtop=(center_x, y)))
+        draw_menu_block(surface, self.title, self.divider, self.menu)

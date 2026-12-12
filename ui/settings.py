@@ -61,6 +61,7 @@ GAME_OVER_TITLE = "Game Over"
 GAME_OVER_TITLE_FONT_SIZE = 3 * UI_FONT_SIZE
 GAME_OVER_TITLE_COLOR = HUD_HEALTH_COLOR
 GAME_OVER_OVERLAY_ALPHA = 200  # 0 shows the level untouched, 255 hides it
+GAME_OVER_INPUT_DELAY = 0.4  # seconds keys are ignored after the screen opens
 GAME_OVER_RETRY_LABEL = "Retry"
 GAME_OVER_MAIN_MENU_LABEL = "Main menu"
 
