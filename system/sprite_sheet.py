@@ -22,7 +22,7 @@ class SpriteSet:
             for name, clip in clips.items()
         }
 
-    def _load_strip(self, path: Path, count: int, color) -> list[pygame.Surface]:
+    def _load_strip(self, path, count, color) -> list[pygame.Surface]:
         """Cut a horizontal strip with the frames side by side"""
         strip = tint_grays(pygame.image.load(path).convert_alpha(), color)
         width, height = strip.get_width() // count, strip.get_height()
@@ -30,7 +30,7 @@ class SpriteSet:
             raise ValueError(f"{path.name} is {strip.get_width()} pixels wide, it does not fit {count} equal frames")
         return [strip.subsurface((index * width, 0, width, height)) for index in range(count)]
 
-    def draw(self, surface: pygame.Surface, name: str, index: int, position, facing: int, flash_color=None) -> None:
+    def draw(self, surface, name, index, position, facing, flash_color=None) -> None:
         frame = self.frames[name][index]
         anchor_x, anchor_y = self.anchor
         if facing < 0:

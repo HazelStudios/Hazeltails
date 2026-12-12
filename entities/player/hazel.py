@@ -184,7 +184,7 @@ class Hazel(Hittable):
         if self.weapon.fire_forward(self):
             self.shoot_timer = PLAYER_SHOOT_POSE_TIME
 
-    def update(self, dt: float, objects: list[WorldObject]) -> None:
+    def update(self, dt, objects: list[WorldObject]) -> None:
         """Advance physics simulation, resolve collisions per axis, and synchronize state machine."""
         self.weapon.update(dt)
         self.melee.update(dt)
@@ -212,8 +212,8 @@ class Hazel(Hittable):
         self.fsm.update(self, dt)
         self.update_animation(dt)
 
-    def update_animation(self, dt: float) -> None:
-        """Short poses play over the state's animation, except while attacking or dead"""
+    def update_animation(self, dt) -> None:
+        """Play over the state's animation, except while attacking or dead"""
         if self.is_alive and self.fsm.current is not self.attack_state:
             if self.hurt_timer > 0:
                 self.animator.play(ANIMATION_HURT)

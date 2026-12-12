@@ -67,9 +67,7 @@ class LevelRenderer:
             pygame.draw.circle(surface, flyweight.color, center, flyweight.radius)
             return
         index = PROJECTILE_ANIMATIONS[flyweight.sprite].frame_at(projectile.age)
-        sprites = self._sprites(
-            PROJECTILE_SPRITE_DIR, PROJECTILE_ANIMATIONS, PROJECTILE_SPRITE_ANCHOR, flyweight.color
-        )
+        sprites = self._sprites(PROJECTILE_SPRITE_DIR, PROJECTILE_ANIMATIONS, PROJECTILE_SPRITE_ANCHOR, flyweight.color)
         sprites.draw(surface, flyweight.sprite, index, center, projectile.direction)
 
     def draw_player(self, surface: pygame.Surface, player: Hazel, show_debug: bool) -> None:
