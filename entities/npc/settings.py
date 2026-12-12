@@ -80,6 +80,7 @@ NPC_STALKER = {
 }
 
 # Shooter
+NPC_SHOOTER_SIZE = (48, 72)
 NPC_SHOOTER_COLOR = (92, 128, 214)
 NPC_SHOOTER_MAX_HEALTH = 10
 NPC_SHOOTER_VISION_SIZE = (450, 40)
@@ -107,7 +108,7 @@ NPC_SHOOTER = {
         "recovery": NPC_SHOOTER_SHOT_RECOVERY,
     },
     "fixed_facing": True,
-    "size": NPC_SIZE,
+    "size": NPC_SHOOTER_SIZE,
     "color": NPC_SHOOTER_COLOR,
     "contact_damage": NPC_CONTACT_DAMAGE,
     "knockback": NPC_KNOCKBACK,
