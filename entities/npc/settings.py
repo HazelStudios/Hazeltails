@@ -21,8 +21,8 @@ NPC_CONTACT_DAMAGE = 1
 NPC_KNOCKBACK = (300.0, 300.0)  # push and hop speed
 
 # NPC melee attack settings
-NPC_ATTACK_RANGE = 60.0
-NPC_ATTACK_SIZE = 75.0
+NPC_ATTACK_RANGE = 55.0
+NPC_ATTACK_SIZE = 60.0
 NPC_ATTACK_OFFSET = (5, -5)
 NPC_ATTACK_COOLDOWN = 1.0
 NPC_ATTACK_STARTUP = 0.60  # slower than the player's, time to dodge or hit first
