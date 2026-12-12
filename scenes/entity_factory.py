@@ -29,6 +29,7 @@ from entities.projectile.settings import (
     PROJECTILE_LIFETIME,
     PROJECTILE_RADIUS,
     PROJECTILE_SPEED,
+    PROJECTILE_SPRITE,
 )
 from entities.projectile.weapon import Weapon
 from system.animation import Animator, build_clips
@@ -66,6 +67,7 @@ class EntityFactory:
             "color": PROJECTILE_COLOR,
             "damage": PROJECTILE_DAMAGE,
             "ammo_replenish": PROJECTILE_AMMO_REPLENISH,
+            "sprite": PROJECTILE_SPRITE,
         })
         self.melee_stats = MeleeStats(
             range=MELEE_ATTACK_RANGE,
