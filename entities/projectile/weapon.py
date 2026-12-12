@@ -18,17 +18,18 @@ class Weapon:
     def can_fire(self) -> bool:
         return self.cooldown_timer <= 0
 
-    def fire_forward(self, owner) -> None:
+    def fire_forward(self, owner) -> bool:
         x = owner.rect.right if owner.facing > 0 else owner.rect.left
-        self.fire(owner, (x, owner.rect.centery), owner.facing)
+        return self.fire(owner, (x, owner.rect.centery), owner.facing)
 
-    def fire(self, owner, origin, direction) -> None:
+    def fire(self, owner, origin, direction) -> bool:
         if self.cooldown_timer > 0:
-            return
+            return False
         if self.ammo is not None and not self.ammo.consume():
-            return
+            return False
         self.cooldown_timer = self.flyweight.cooldown
         self.manager.spawn(self.flyweight, owner, origin, direction)
+        return True
 
     def replenish(self, hits):
         """Refill ammo for the melee hits the owner just landed"""

@@ -10,6 +10,7 @@ from entities.projectile.settings import (
     PROJECTILE_LIFETIME,
     PROJECTILE_RADIUS,
     PROJECTILE_SPEED,
+    PROJECTILE_SPRITE,
 )
 from settings import ASSETS_DIR
 
@@ -31,6 +32,7 @@ HAZELNUT_PROJECTILE = {
     "color": PROJECTILE_COLOR,
     "damage": PROJECTILE_DAMAGE,
     "ammo_replenish": PROJECTILE_AMMO_REPLENISH,
+    "sprite": PROJECTILE_SPRITE,
 }
 HAZELNUT_ICON = ASSETS_DIR / "ui" / "hazelnut.png"
 

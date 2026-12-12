@@ -127,7 +127,7 @@ class LevelScene(Scene):
             self.renderer.draw_npc(surface, npc, self.show_vision)
         for projectile in self.projectile_manager.active():
             self.renderer.draw_projectile(surface, projectile)
-        self.renderer.draw_player(surface, self.player)
+        self.renderer.draw_player(surface, self.player, self.show_vision)
         if not self.player.is_alive:
             center = surface.get_rect().center
             surface.blit(self.death_text, self.death_text.get_rect(center=center))

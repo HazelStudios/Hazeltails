@@ -1,3 +1,9 @@
+from constants import ANIMATION_ATTACK, ANIMATION_DEAD, ANIMATION_IDLE, ANIMATION_WALK
+from entities.melee.settings import MELEE_ATTACK_ACTIVE, MELEE_ATTACK_RECOVERY, MELEE_ATTACK_STARTUP
+from entities.player.constants import ANIMATION_FALL, ANIMATION_HURT, ANIMATION_JUMP, ANIMATION_SHOOT
+from settings import ASSETS_DIR
+from system.animation import AnimationClip, PhasedClip
+
 # Distances in pixels; speeds in pixels/second
 PLAYER_SIZE = (32, 48)
 PLAYER_SPEED = 250.0
@@ -9,5 +15,23 @@ PLAYER_INVULNERABILITY_TIME = 1.0  # seconds without damage after being hit
 PLAYER_RESPAWN_DELAY = 1.5  # seconds between dying and the level restarting
 PLAYER_FALL_DAMAGE = 1  # taken when falling off the level
 PLAYER_KNOCKBACK_TIME = 0.2  # seconds movement input is ignored after a knockback
-PLAYER_COLOR = (225, 157, 88)
 PLAYER_MAX_AMMO = 8
+PLAYER_COLOR = (228, 59, 68)  # bandana and health, each player can have its own
+
+# Animations: one horizontal strip per animation in PLAYER_SPRITE_DIR, art facing right.
+# Neutral grays take the player's color, keep them for the bandana.
+PLAYER_SPRITE_DIR = ASSETS_DIR / "sprites" / "hazel"
+PLAYER_SPRITE_ANCHOR = (40, 64)  # point of the frame on the middle of the feet
+PLAYER_SHOOT_POSE_TIME = 0.25
+PLAYER_HURT_POSE_TIME = 0.2
+PLAYER_ANIMATIONS = {
+    ANIMATION_IDLE: AnimationClip(frames=8, frame_time=0.12),
+    ANIMATION_WALK: AnimationClip(frames=8, frame_time=0.06),
+    ANIMATION_JUMP: AnimationClip(frames=3, frame_time=0.10, loop=False),
+    ANIMATION_FALL: AnimationClip(frames=4, frame_time=0.08),
+    # Frames of each attack phase, in step with the melee hitbox
+    ANIMATION_ATTACK: PhasedClip(((2, MELEE_ATTACK_STARTUP), (4, MELEE_ATTACK_ACTIVE), (2, MELEE_ATTACK_RECOVERY))),
+    ANIMATION_SHOOT: AnimationClip(frames=2, frame_time=0.08, loop=False),
+    ANIMATION_HURT: AnimationClip(frames=2, frame_time=PLAYER_HURT_POSE_TIME / 2, loop=False),
+    ANIMATION_DEAD: AnimationClip(frames=8, frame_time=0.11, loop=False),
+}
