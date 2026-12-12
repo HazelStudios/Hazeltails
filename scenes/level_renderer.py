@@ -9,10 +9,18 @@ from entities.npc.settings import (
     NPC_VISION_COLOR,
 )
 from entities.player.hazel import Hazel
-from entities.player.settings import PLAYER_COLOR
+from entities.player.settings import (
+    PLAYER_ANIMATIONS,
+    PLAYER_FRAME_SIZE,
+    PLAYER_SPRITE_ANCHOR,
+    PLAYER_SPRITE_DIR,
+)
+from entities.projectile.flyweight import ProjectileFlyweight
+from entities.projectile.settings import PROJECTILE_SPRITE_DIR, PROJECTILE_SPRITES
 from entities.settings import HIT_FLASH_COLOR
-from settings import HEALTH_BAR_BACKGROUND_COLOR, HEALTH_BAR_BORDER_COLOR, HEALTH_BAR_COLOR
+from settings import HEALTH_BAR_BACKGROUND_COLOR, HEALTH_BAR_BORDER_COLOR, HEALTH_BAR_COLOR, PIXEL_SCALE
 from system.camera import Camera
+from system.sprite_sheet import SpriteSet
 from world.objects import WorldObject
 from world.settings import BACKGROUND_COLOR, SURFACE_COLORS
 
@@ -30,6 +38,10 @@ class LevelRenderer:
 
     def __init__(self, camera: Camera):
         self.camera = camera
+        red, green, blue, alpha = HIT_FLASH_COLOR
+        self.flash_color = tuple(channel * alpha // 255 for channel in (red, green, blue))
+        self.player_sprites: dict[tuple[int, int, int], SpriteSet] = {}  # one set per player color
+        self.projectile_sprites: dict[ProjectileFlyweight, SpriteSet] = {}
 
     def draw_world(self, surface: pygame.Surface, objects: list[WorldObject]) -> None:
         surface.fill(BACKGROUND_COLOR)
@@ -57,14 +69,59 @@ class LevelRenderer:
         if not self.camera.sees(projectile.rect):
             return
         flyweight = projectile.flyweight
-        pygame.draw.circle(surface, flyweight.color, self.camera.apply(projectile.rect).center, flyweight.radius)
-
-    def draw_player(self, surface: pygame.Surface, player: Hazel) -> None:
-        if not player.is_alive:
+        center_x, center_y = self.camera.apply(projectile.rect).center
+        if flyweight.sprite is None:
+            pygame.draw.circle(surface, flyweight.color, (center_x, center_y), flyweight.radius)
             return
-        pygame.draw.rect(surface, PLAYER_COLOR, self.camera.apply(player.rect))
-        self._draw_hit(surface, player)
-        self._draw_melee(surface, player)
+        spec = PROJECTILE_SPRITES[flyweight.sprite]
+        index = int(projectile.age / spec["frame_time"]) % spec["frames"]
+        sprites = self._projectile_sprites(flyweight)
+        frame = sprites.frame(flyweight.sprite, index, projectile.direction)
+        anchor_x, anchor_y = sprites.anchor(flyweight.sprite, projectile.direction)
+        surface.blit(frame, (center_x - anchor_x, center_y - anchor_y))
+
+    def _projectile_sprites(self, flyweight: ProjectileFlyweight) -> SpriteSet:
+        if flyweight not in self.projectile_sprites:
+            spec = PROJECTILE_SPRITES[flyweight.sprite]
+            width, height = spec["frame_size"]
+            self.projectile_sprites[flyweight] = SpriteSet(
+                PROJECTILE_SPRITE_DIR,
+                {flyweight.sprite: spec},
+                (width, height),
+                (width // 2, height // 2),
+                PIXEL_SCALE,
+                self.flash_color,
+                flyweight.color,
+            )
+        return self.projectile_sprites[flyweight]
+
+    def draw_player(self, surface: pygame.Surface, player: Hazel, show_debug: bool) -> None:
+        animator = player.animator
+        # The swing keeps the side it started on, even if Hazel turns during it
+        attacking = player.fsm.current is player.attack_state
+        facing = player.melee.facing if attacking else player.facing
+        flash = player.is_alive and player.flash_visible
+        sprites = self._player_sprites(player.color)
+        frame = sprites.frame(animator.name, animator.frame_index, facing, flash)
+        anchor_x, anchor_y = sprites.anchor(animator.name, facing)
+        feet_x, feet_y = self.camera.apply(player.rect).midbottom
+        surface.blit(frame, (feet_x - anchor_x, feet_y - anchor_y))
+        if show_debug:
+            pygame.draw.rect(surface, NPC_VISION_COLOR, self.camera.apply(player.rect), 1)
+            self._draw_melee(surface, player)
+
+    def _player_sprites(self, color) -> SpriteSet:
+        if color not in self.player_sprites:
+            self.player_sprites[color] = SpriteSet(
+                PLAYER_SPRITE_DIR,
+                PLAYER_ANIMATIONS,
+                PLAYER_FRAME_SIZE,
+                PLAYER_SPRITE_ANCHOR,
+                PIXEL_SCALE,
+                self.flash_color,
+                color,
+            )
+        return self.player_sprites[color]
 
     def _draw_melee(self, surface: pygame.Surface, entity) -> None:
         """Debug outline of the hitbox while the attack is running"""
@@ -72,7 +129,6 @@ class LevelRenderer:
             return
         if not entity.melee.is_active(entity.attack_timer):
             return
-        # Replace with the attack animation later
         pygame.draw.rect(surface, MELEE_ATTACK_COLOR, self.camera.apply(entity.melee.hitbox(entity)), 1)
 
     def _draw_npc_health(self, surface: pygame.Surface, npc: NPC) -> None:

@@ -1,12 +1,14 @@
 import pygame
 
-from constants import ACTION_ATTACK, ACTION_DIE, ANIMATION_IDLE, TEAM_PLAYER
+from constants import ACTION_ATTACK, ACTION_DIE, ANIMATION_ATTACK, ANIMATION_IDLE, TEAM_PLAYER
 from entities.player.constants import (
     ACTION_FALL,
     ACTION_JUMP,
     ACTION_LAND,
     ACTION_MOVE,
     ACTION_STOP,
+    ANIMATION_HURT,
+    ANIMATION_SHOOT,
 )
 from entities.health import Health
 from entities.hittable import Hittable
@@ -20,7 +22,10 @@ from entities.player.settings import (
     PLAYER_MAX_HEALTH,
     PLAYER_INVULNERABILITY_TIME,
     PLAYER_KNOCKBACK_TIME,
+    PLAYER_HURT_POSE_TIME,
+    PLAYER_SHOOT_POSE_TIME,
 )
+from system.animation import Animator
 from system.fsm import FSM
 from system.physics import move_and_collide
 from entities.player.hazel_states import IdleState, WalkState, JumpState, AttackState, FallState, DeadState
@@ -65,7 +70,14 @@ class Hazel(Hittable):
         (attack_state, ACTION_DIE): dead_state,
     }
 
-    def __init__(self, spawn: tuple[int, int], weapon: Weapon, melee: MeleeWeapon):
+    def __init__(
+        self,
+        spawn: tuple[int, int],
+        weapon: Weapon,
+        melee: MeleeWeapon,
+        animator: Animator,
+        color: tuple[int, int, int],
+    ):
         self.position = pygame.Vector2(spawn)
         self.velocity = pygame.Vector2()
         self.rect = pygame.Rect(spawn, PLAYER_SIZE)
@@ -73,18 +85,30 @@ class Hazel(Hittable):
         self.coyote_timer = 0.0
         self.jump_buffer_timer = 0.0
         self.facing = 1
+        self.color = color  # bandana and health of this player
         self.weapon = weapon
         self.melee = melee
         self.health = Health(PLAYER_MAX_HEALTH)
         self.invulnerability_time = PLAYER_INVULNERABILITY_TIME
         self.attack_timer = 0.0
         self.knockback_timer = 0.0
-        self.current_animation = ANIMATION_IDLE
+        self.shoot_timer = 0.0
+        self.hurt_timer = 0.0
+        self.animator = animator
+        self.base_animation = ANIMATION_IDLE
         self.fsm = FSM(self.idle_state, transitions=self.transitions, actor=self)
 
     def set_animation(self, anim_name: str) -> None:
-        """Update current animation identifier for renderer integration."""
-        self.current_animation = anim_name
+        """Called by a state when it is entered."""
+        if anim_name == ANIMATION_ATTACK:
+            # The variant is picked once, so the frames stay in step with the attack phases
+            self.animator.play(f"{self.base_animation}_attack", anim_name, restart=True)
+        else:
+            self.animator.play(anim_name, restart=True)
+        self.base_animation = anim_name
+
+    def on_hurt(self, source):
+        self.hurt_timer = PLAYER_HURT_POSE_TIME
 
     def on_death(self) -> None:
         self.fsm.trigger(ACTION_DIE, self)
@@ -161,13 +185,16 @@ class Hazel(Hittable):
         """Fire horizontally towards the facing side."""
         if not self.is_alive:
             return
-        self.weapon.fire_forward(self)
+        if self.weapon.fire_forward(self):
+            self.shoot_timer = PLAYER_SHOOT_POSE_TIME
 
     def update(self, dt: float, objects: list[WorldObject]) -> None:
         """Advance physics simulation, resolve collisions per axis, and synchronize state machine."""
         self.weapon.update(dt)
         self.melee.update(dt)
         self.update_hit_timers(dt)
+        self.shoot_timer = max(0.0, self.shoot_timer - dt)
+        self.hurt_timer = max(0.0, self.hurt_timer - dt)
         if self.knockback_timer > 0:
             self.knockback_timer = max(0.0, self.knockback_timer - dt)
             if self.knockback_timer == 0:
@@ -187,3 +214,15 @@ class Hazel(Hittable):
 
         # Update the FSM after physics to ensure the state reflects the current situation
         self.fsm.update(self, dt)
+        self.update_animation(dt)
+
+    def update_animation(self, dt: float) -> None:
+        """Short poses play over the state's animation, except while attacking or dead"""
+        if self.is_alive and self.fsm.current is not self.attack_state:
+            if self.hurt_timer > 0:
+                self.animator.play(ANIMATION_HURT)
+            elif self.shoot_timer > 0:
+                self.animator.play(f"{self.base_animation}_shoot", ANIMATION_SHOOT)
+            else:
+                self.animator.play(self.base_animation)
+        self.animator.update(dt)

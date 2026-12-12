@@ -9,6 +9,7 @@ class ProjectileFlyweight:
         self.color: tuple[int, int, int] = shared_state["color"]
         self.damage: float = shared_state["damage"]
         self.ammo_replenish: int = shared_state.get("ammo_replenish", 0)
+        self.sprite: str | None = shared_state.get("sprite")
 
 
 class ProjectileFlyweightFactory:
