@@ -2,7 +2,7 @@ from typing import Protocol
 
 import pygame
 
-from system.settings import GRAVITY, MAX_FALL_SPEED
+from system.settings import COLLISION_QUERY_MARGIN, GRAVITY, MAX_FALL_SPEED
 from world.objects import WorldObject
 
 
@@ -11,6 +11,15 @@ class KinematicBody(Protocol):
     velocity: pygame.Vector2
     rect: pygame.Rect
     on_ground: bool
+
+
+def swept_rect(body: KinematicBody, dt: float) -> pygame.Rect:
+    """Area the body can touch during its next move_and_collide"""
+    velocity_y = min(body.velocity.y + GRAVITY * dt, MAX_FALL_SPEED)
+    moved = body.rect.copy()
+    moved.x = round(body.position.x + body.velocity.x * dt)
+    moved.y = round(body.position.y + velocity_y * dt)
+    return body.rect.union(moved).inflate(2 * COLLISION_QUERY_MARGIN, 2 * COLLISION_QUERY_MARGIN)
 
 
 def move_and_collide(body: KinematicBody, dt: float, objects: list[WorldObject]) -> None:
