@@ -60,9 +60,9 @@ NPC_HURT_POSE_TIME = 0.2
 STALKER_SPRITE_DIR = ASSETS_DIR / "sprites" / "stalker"
 STALKER_SPRITE_ANCHOR = (40, 64)  # point of the frame on the middle of the feet
 STALKER_ANIMATIONS = {
-    ANIMATION_IDLE: AnimationClip(frames=6, frame_time=0.15),
-    ANIMATION_WALK: AnimationClip(frames=8, frame_time=0.10),
-    ANIMATION_RUN: AnimationClip(frames=8, frame_time=0.06),
+    ANIMATION_IDLE: AnimationClip(frames=4, frame_time=0.20),
+    ANIMATION_WALK: AnimationClip(frames=8, frame_time=0.12),
+    ANIMATION_RUN: AnimationClip(frames=8, frame_time=0.075),
     ANIMATION_JUMP: AnimationClip(frames=3, frame_time=0.10, loop=False),
     ANIMATION_FALL: AnimationClip(frames=4, frame_time=0.08),
     # Frames of each attack phase, in step with the melee hitbox
