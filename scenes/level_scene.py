@@ -2,20 +2,21 @@ from collections.abc import Callable
 from pathlib import Path
 
 import pygame
-from entities.player.settings import PLAYER_FALL_DAMAGE, PLAYER_RESPAWN_DELAY, PLAYER_SIZE
+from entities.player.settings import PLAYER_FALL_DAMAGE, PLAYER_GAME_OVER_DELAY, PLAYER_SIZE
 from entities.player.weapons import WeaponEntry
 from entities.projectile.manager import ProjectileManager
 from entities.projectile.settings import PROJECTILE_POOL_SIZE
 from scenes.base import Scene
 from scenes.entity_factory import EntityFactory, standing_at
 from scenes.level_renderer import LevelRenderer
-from settings import KEY_BINDINGS, TEXT_COLOR, WINDOW_SIZE
+from settings import KEY_BINDINGS, WINDOW_SIZE
 from system.camera import Camera
 from system.input_handler import InputHandler
 from system.settings import COLLISION_CELL_SIZE
 from system.spatial_grid import SpatialGrid
 from ui.canvas import UICanvas
 from ui.controls_menu import ControlsMenu
+from ui.game_over import GameOverScreen
 from ui.hud import PlayerHUD
 from ui.settings import MENU_PAUSES_GAME, UI_SCALE
 from world.level import Level
@@ -33,11 +34,10 @@ class LevelScene(Scene):
         self.camera = Camera(WINDOW_SIZE, self.level.bounds)
         self.renderer = LevelRenderer(self.camera)
         self.input_handler = InputHandler()
-        self.font = pygame.font.Font(None, 26)
-        self.death_text = self.font.render("You died", True, TEXT_COLOR)
         self.ui_canvas = UICanvas(WINDOW_SIZE, UI_SCALE)
         self.hud = PlayerHUD()
         self.controls_menu = ControlsMenu()
+        self.game_over = GameOverScreen(self.reset, on_exit)
         self.show_vision = False
         self.paused = False
         self.reset()
@@ -51,6 +51,7 @@ class LevelScene(Scene):
         ]
         self.input_handler.clear()
         self.death_timer = 0.0
+        self.game_over.close()
         self.camera.follow(self.player.rect)
 
     def set_menu_open(self, is_open):
@@ -59,7 +60,9 @@ class LevelScene(Scene):
         self.input_handler.clear()
 
     def handle_event(self, event):
-        if event.type == pygame.WINDOWFOCUSLOST:
+        if self.game_over.is_open:
+            self.game_over.handle_event(event)
+        elif event.type == pygame.WINDOWFOCUSLOST:
             self.set_menu_open(True)
         elif event.type == pygame.KEYDOWN:
             if event.key in KEY_BINDINGS["pause"] or event.key in KEY_BINDINGS["menu_back"]:
@@ -81,7 +84,7 @@ class LevelScene(Scene):
         return [entity for entity in [self.player, *self.npcs] if entity.is_alive]
 
     def update(self, dt):
-        if self.paused:
+        if self.paused or self.game_over.is_open:
             return
         # Melee swings happen inside player.update, so the grid must be ready before it
         self.melee_targets.clear()
@@ -101,8 +104,9 @@ class LevelScene(Scene):
         self.projectile_manager.update(dt, self.level.bounds, self.hittables())
         if not self.player.is_alive:
             self.death_timer += dt
-            if self.death_timer >= PLAYER_RESPAWN_DELAY:
-                self.reset()
+            if self.death_timer >= PLAYER_GAME_OVER_DELAY:
+                self.set_menu_open(False)
+                self.game_over.open()
         elif self.player.rect.top > self.level.bounds.bottom:
             self.respawn_player()
         self.camera.follow(self.player.rect)
@@ -128,9 +132,6 @@ class LevelScene(Scene):
         for projectile in self.projectile_manager.active():
             self.renderer.draw_projectile(surface, projectile)
         self.renderer.draw_player(surface, self.player, self.show_vision)
-        if not self.player.is_alive:
-            center = surface.get_rect().center
-            surface.blit(self.death_text, self.death_text.get_rect(center=center))
         self.draw_ui(surface)
 
     def draw_ui(self, surface):
@@ -138,4 +139,5 @@ class LevelScene(Scene):
         self.ui_canvas.clear()
         self.hud.draw(self.ui_canvas.surface, self.player)
         self.controls_menu.draw(self.ui_canvas.surface)
+        self.game_over.draw(self.ui_canvas.surface)
         self.ui_canvas.present(surface)

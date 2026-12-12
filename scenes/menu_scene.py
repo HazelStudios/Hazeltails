@@ -7,15 +7,13 @@ from scenes.base import Scene
 from settings import KEY_BINDINGS, TITLE, WINDOW_SIZE
 from ui.assets import load_image
 from ui.canvas import UICanvas
+from ui.divider import build_divider
 from ui.menu import Menu
 from ui.settings import (
     GAME_TITLE_FONT_SIZE,
     HAZELNUT_ICON_PATH,
     MENU_BACKGROUND_PATH,
-    MENU_DIVIDER_COLOR,
-    MENU_DIVIDER_ICON_GAP,
     MENU_DIVIDER_PADDING,
-    MENU_DIVIDER_THICKNESS,
     MENU_SECTION_GAP,
     SCREEN_TITLE_FONT_SIZE,
     UI_FONT_PATH,
@@ -38,7 +36,7 @@ class MenuScene(Scene):
         self.background = pygame.transform.scale_by(load_image(MENU_BACKGROUND_PATH), UI_SCALE)
         heading, size = (TITLE, GAME_TITLE_FONT_SIZE) if show_game_title else (menu.title, SCREEN_TITLE_FONT_SIZE)
         self.heading = shadowed_text(pygame.font.Font(UI_FONT_PATH, size), heading, UI_TITLE_COLOR)
-        self.divider = self._build_divider(load_image(HAZELNUT_ICON_PATH))
+        self.divider = build_divider(menu.width + 2 * MENU_DIVIDER_PADDING, load_image(HAZELNUT_ICON_PATH))
 
     def handle_event(self, event):
         if event.type != pygame.KEYDOWN:
@@ -77,13 +75,3 @@ class MenuScene(Scene):
         canvas.blit(self.divider, self.divider.get_rect(midtop=(center_x, y)))
         self.picker.draw(canvas)
         self.canvas.present(surface)
-
-    def _build_divider(self, icon: pygame.Surface) -> pygame.Surface:
-        width = self.menu.width + 2 * MENU_DIVIDER_PADDING
-        divider = pygame.Surface((width, icon.get_height()), pygame.SRCALPHA)
-        middle = divider.get_rect().centery
-        gap = icon.get_width() // 2 + MENU_DIVIDER_ICON_GAP
-        for start, end in ((0, width // 2 - gap), (width // 2 + gap, width)):
-            divider.fill(MENU_DIVIDER_COLOR, (start, middle, end - start, MENU_DIVIDER_THICKNESS))
-        divider.blit(icon, icon.get_rect(center=divider.get_rect().center))
-        return divider
