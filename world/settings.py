@@ -3,7 +3,6 @@ from settings import DATA_DIR
 BACKGROUND_COLOR = (26, 32, 44)
 
 LEVELS_DIR = DATA_DIR / "levels"
-FIRST_LEVEL = LEVELS_DIR / "level_1.png"
 TILE_SIZE = 32  # world pixels for each pixel of a level bitmap
 
 # How each surface looks, replace the colors with sprites later

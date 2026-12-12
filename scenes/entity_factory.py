@@ -16,19 +16,11 @@ from entities.npc.flyweight import NPCFlyweightFactory
 from entities.npc.npc import NPC
 from entities.npc.settings import NPC_TYPES
 from entities.player.hazel import Hazel
-from entities.player.settings import PLAYER_MAX_AMMO, PLAYER_SIZE
+from entities.player.settings import PLAYER_SIZE
+from entities.player.weapons import WeaponEntry
 from entities.projectile.ammo import Ammo
 from entities.projectile.flyweight import ProjectileFlyweightFactory
 from entities.projectile.manager import ProjectileManager
-from entities.projectile.settings import (
-    PROJECTILE_AMMO_REPLENISH,
-    PROJECTILE_COLOR,
-    PROJECTILE_COOLDOWN,
-    PROJECTILE_DAMAGE,
-    PROJECTILE_LIFETIME,
-    PROJECTILE_RADIUS,
-    PROJECTILE_SPEED,
-)
 from entities.projectile.weapon import Weapon
 from system.pathfinding import PlatformNavGraph
 from system.spatial_grid import SpatialGrid
@@ -45,8 +37,10 @@ def standing_at(feet: tuple[int, int], size: tuple[int, int]) -> tuple[int, int]
 class EntityFactory:
     """Builds the player and the NPCs of a level, with their weapons and shared data"""
 
-    def __init__(self, objects: list[WorldObject], projectile_manager: ProjectileManager):
+    def __init__(self, objects: list[WorldObject], projectile_manager: ProjectileManager, weapon: WeaponEntry):
         self.projectile_manager = projectile_manager
+        self.weapon = weapon
+        self.projectile_factory = ProjectileFlyweightFactory()
         npc_factory = NPCFlyweightFactory(list(NPC_TYPES.values()))
         self.npc_flyweights = {kind: npc_factory.get_flyweight(state) for kind, state in NPC_TYPES.items()}
         stalker = self.npc_flyweights["stalker"]
@@ -56,15 +50,6 @@ class EntityFactory:
             stalker.movement.speed,
             stalker.movement.jump_speed,
         )
-        self.projectile_flyweight = ProjectileFlyweightFactory().get_flyweight({
-            "radius": PROJECTILE_RADIUS,
-            "speed": PROJECTILE_SPEED,
-            "lifetime": PROJECTILE_LIFETIME,
-            "cooldown": PROJECTILE_COOLDOWN,
-            "color": PROJECTILE_COLOR,
-            "damage": PROJECTILE_DAMAGE,
-            "ammo_replenish": PROJECTILE_AMMO_REPLENISH,
-        })
         self.melee_stats = MeleeStats(
             range=MELEE_ATTACK_RANGE,
             size=MELEE_ATTACK_SIZE,
@@ -77,7 +62,8 @@ class EntityFactory:
         )
 
     def build_player(self, feet: tuple[int, int], melee_targets: SpatialGrid) -> Hazel:
-        weapon = Weapon(self.projectile_flyweight, self.projectile_manager, Ammo(PLAYER_MAX_AMMO))
+        projectile = self.projectile_factory.get_flyweight(self.weapon.projectile)
+        weapon = Weapon(projectile, self.projectile_manager, Ammo(self.weapon.max_ammo))
         melee = MeleeWeapon(self.melee_stats, melee_targets)
         return Hazel(standing_at(feet, PLAYER_SIZE), weapon, melee)
 
