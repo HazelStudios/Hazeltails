@@ -2,6 +2,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 import pygame
+from constants import TEAM_PLAYER
 from entities.player.settings import PLAYER_FALL_DAMAGE, PLAYER_RESPAWN_DELAY, PLAYER_SIZE
 from entities.player.weapons import WeaponEntry
 from entities.projectile.manager import ProjectileManager
@@ -125,7 +126,8 @@ class LevelScene(Scene):
         self.renderer.draw_world(surface, self.level.objects)
         for npc in self.npcs:
             self.renderer.draw_npc(surface, npc, self.show_vision)
-        for projectile in self.projectile_manager.active():
+        # The player's projectiles go over the enemies'
+        for projectile in sorted(self.projectile_manager.active(), key=lambda p: p.owner.team == TEAM_PLAYER):
             self.renderer.draw_projectile(surface, projectile)
         self.renderer.draw_player(surface, self.player, self.show_vision)
         if not self.player.is_alive:
