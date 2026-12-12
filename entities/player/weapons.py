@@ -23,23 +23,20 @@ class WeaponEntry:
     icon: Path | None = None
 
 
+HAZELNUT_PROJECTILE = {
+    "radius": PROJECTILE_RADIUS,
+    "speed": PROJECTILE_SPEED,
+    "lifetime": PROJECTILE_LIFETIME,
+    "cooldown": PROJECTILE_COOLDOWN,
+    "color": PROJECTILE_COLOR,
+    "damage": PROJECTILE_DAMAGE,
+    "ammo_replenish": PROJECTILE_AMMO_REPLENISH,
+}
+HAZELNUT_ICON = ASSETS_DIR / "ui" / "hazelnut.png"
+
 PLAYER_WEAPONS = [
-    WeaponEntry(
-        "Hazelnut shooter",
-        True,
-        {
-            "radius": PROJECTILE_RADIUS,
-            "speed": PROJECTILE_SPEED,
-            "lifetime": PROJECTILE_LIFETIME,
-            "cooldown": PROJECTILE_COOLDOWN,
-            "color": PROJECTILE_COLOR,
-            "damage": PROJECTILE_DAMAGE,
-            "ammo_replenish": PROJECTILE_AMMO_REPLENISH,
-        },
-        PLAYER_MAX_AMMO,
-        icon=ASSETS_DIR / "ui" / "hazelnut.png",
-    ),
-    WeaponEntry("Weapon 2 (todo)", False),
+    WeaponEntry("Hazelnut shooter", True, HAZELNUT_PROJECTILE, PLAYER_MAX_AMMO, icon=HAZELNUT_ICON),
+    WeaponEntry("Weapon 2", True, HAZELNUT_PROJECTILE, PLAYER_MAX_AMMO, icon=HAZELNUT_ICON),  # placeholder copy
 ]
 
 

@@ -56,19 +56,15 @@ GAME_TITLE_FONT_SIZE = 3 * UI_FONT_SIZE
 SCREEN_TITLE_FONT_SIZE = 2 * UI_FONT_SIZE
 
 # Weapon picker
-PICKER_SLOT_SIZE = 24
-PICKER_SLOT_GAP = 4
+PICKER_SLOT_SIZE = 18
+PICKER_SLOT_GAP = 2
 PICKER_MARGIN = 4  # from the bottom right corner
-PICKER_TEXT_GAP = 3  # between the slots, the weapon name and the hint
-PICKER_PADDING = 4  # inside the plate that separates the picker from the background
-PICKER_PLATE_COLOR = (24, 20, 37, 215)
+PICKER_TEXT_GAP = 3  # between the key hint and the slots
 PICKER_SLOT_COLOR = (24, 20, 37)
 PICKER_BORDER_COLOR = (117, 106, 85)
 PICKER_BORDER = 1
-PICKER_SELECTED_BORDER = 2
 PICKER_UNAVAILABLE_ALPHA = 150  # the background shows through the slots that cannot be picked
 PICKER_UNAVAILABLE_MARK = "?"
-PICKER_HINT = "change weapon"
 PICKER_HINT_COLOR = (170, 156, 126)
 
 
