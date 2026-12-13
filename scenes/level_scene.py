@@ -33,7 +33,7 @@ class LevelScene(Scene):
         self.melee_targets = SpatialGrid(COLLISION_CELL_SIZE)
         self.npc_targets = SpatialGrid(COLLISION_CELL_SIZE)  # only the player, no friendly fire
         self.camera = Camera(WINDOW_SIZE, self.level.bounds)
-        self.renderer = LevelRenderer(self.camera, entry.sky_color)
+        self.renderer = LevelRenderer(self.camera)
         self.input_handler = InputHandler()
         self.ui_canvas = UICanvas(WINDOW_SIZE, UI_SCALE)
         self.hud = PlayerHUD()
@@ -42,7 +42,7 @@ class LevelScene(Scene):
         self.show_vision = False
         self.paused = False
         self.reset()
-        self.renderer.load_terrain(self.level)
+        self.renderer.load_world(self.level, entry)
         self.renderer.load_sprites(self.player, self.npcs)
 
     def reset(self):
