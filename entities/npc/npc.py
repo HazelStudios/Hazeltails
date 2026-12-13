@@ -12,7 +12,7 @@ from entities.projectile.weapon import Weapon
 from system.animation import Animator
 from system.collider_grid import ColliderGrid
 from system.fsm import FSM
-from system.physics import move_and_collide, swept_rect
+from system.physics import move_in
 from system.pathfinding import PlatformNavGraph
 
 
@@ -110,7 +110,7 @@ class NPC(Hittable, Animated):
             self.melee.update(dt)
         if self.weapon is not None:
             self.weapon.update(dt)
-        move_and_collide(self, dt, colliders.near(swept_rect(self, dt)))
+        move_in(self, dt, colliders)
 
         # Update the FSM after physics to ensure the state reflects the current situation
         self.gaze = 0

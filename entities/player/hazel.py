@@ -28,7 +28,7 @@ from entities.player.settings import (
 from system.animation import Animator
 from system.collider_grid import ColliderGrid
 from system.fsm import FSM
-from system.physics import move_and_collide, swept_rect
+from system.physics import move_in
 from entities.player.hazel_states import IdleState, WalkState, JumpState, AttackState, FallState, DeadState
 
 
@@ -187,7 +187,7 @@ class Hazel(Hittable, Animated):
             self.knockback_timer = max(0.0, self.knockback_timer - dt)
             if self.knockback_timer == 0:
                 self.velocity.x = 0
-        move_and_collide(self, dt, colliders.near(swept_rect(self, dt)))
+        move_in(self, dt, colliders)
 
         # If on ground resets grace timer
         if self.on_ground:
