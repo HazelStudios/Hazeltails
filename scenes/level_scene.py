@@ -36,7 +36,7 @@ class LevelScene(Scene):
         self.renderer = LevelRenderer(self.camera)
         self.input_handler = InputHandler()
         self.ui_canvas = UICanvas(WINDOW_SIZE, UI_SCALE)
-        self.hud = PlayerHUD()
+        self.hud = PlayerHUD(ammo_icon_path=weapon.icon)
         self.controls_menu = ControlsMenu()
         self.game_over = GameOverScreen(self.reset, on_exit)
         self.show_vision = False

@@ -1,8 +1,8 @@
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from entities.player.settings import PLAYER_MAX_AMMO
-from entities.projectile.settings import HAZELNUT
+from entities.player.settings import PINECONE_MAX_AMMO, PLAYER_MAX_AMMO
+from entities.projectile.settings import HAZELNUT, PLAYER_PINECONE
 from settings import ASSETS_DIR
 
 
@@ -16,10 +16,11 @@ class WeaponEntry:
 
 
 HAZELNUT_ICON = ASSETS_DIR / "ui" / "hazelnut.png"
+PINECONE_ICON = ASSETS_DIR / "ui" / "pinecone.png"
 
 PLAYER_WEAPONS = [
     WeaponEntry("Hazelnut shooter", True, HAZELNUT, PLAYER_MAX_AMMO, icon=HAZELNUT_ICON),
-    WeaponEntry("Weapon 2", True, HAZELNUT, PLAYER_MAX_AMMO, icon=HAZELNUT_ICON),  # placeholder copy
+    WeaponEntry("Pinecone", True, PLAYER_PINECONE, PINECONE_MAX_AMMO, icon=PINECONE_ICON),
 ]
 
 
