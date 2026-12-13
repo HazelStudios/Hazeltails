@@ -23,8 +23,6 @@ PLAYER_INVULNERABILITY_TIME = 1.0  # seconds without damage after being hit
 PLAYER_GAME_OVER_DELAY = 1.5  # seconds between dying and the game over screen
 PLAYER_FALL_DAMAGE = 1  # taken when falling off the level
 PLAYER_KNOCKBACK_TIME = 0.2  # seconds movement input is ignored after a knockback
-PLAYER_MAX_AMMO = 8
-PINECONE_MAX_AMMO = 4
 PLAYER_COLOR = (228, 59, 68)  # bandana and health, each player can have its own
 
 # Animations: one horizontal strip per animation in PLAYER_SPRITE_DIR, art facing right.
