@@ -2,7 +2,8 @@ from typing import Protocol
 
 import pygame
 
-from system.settings import GRAVITY, MAX_FALL_SPEED
+from system.collider_grid import ColliderGrid
+from system.settings import COLLISION_QUERY_MARGIN, GRAVITY, MAX_FALL_SPEED
 from world.objects import WorldObject
 
 
@@ -13,9 +14,28 @@ class KinematicBody(Protocol):
     on_ground: bool
 
 
+def next_velocity_y(velocity_y: float, dt: float) -> float:
+    """Vertical speed after this step's gravity"""
+    return min(velocity_y + GRAVITY * dt, MAX_FALL_SPEED)
+
+
+def swept_rect(body: KinematicBody, dt: float) -> pygame.Rect:
+    """Area the body can touch during its next move_and_collide"""
+    velocity_y = next_velocity_y(body.velocity.y, dt)
+    moved = body.rect.copy()
+    moved.x = round(body.position.x + body.velocity.x * dt)
+    moved.y = round(body.position.y + velocity_y * dt)
+    return body.rect.union(moved).inflate(2 * COLLISION_QUERY_MARGIN, 2 * COLLISION_QUERY_MARGIN)
+
+
+def move_in(body: KinematicBody, dt: float, colliders: ColliderGrid) -> None:
+    """move_and_collide against only the level objects near the body"""
+    move_and_collide(body, dt, colliders.near(swept_rect(body, dt)))
+
+
 def move_and_collide(body: KinematicBody, dt: float, objects: list[WorldObject]) -> None:
     """Apply gravity, move the body and resolve collisions per axis"""
-    body.velocity.y = min(body.velocity.y + GRAVITY * dt, MAX_FALL_SPEED)
+    body.velocity.y = next_velocity_y(body.velocity.y, dt)
 
     # Resolve each axis separately so touching a wall does not stop a fall
     body.position.x += body.velocity.x * dt

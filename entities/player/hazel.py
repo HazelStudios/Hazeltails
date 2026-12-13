@@ -26,10 +26,10 @@ from entities.player.settings import (
     PLAYER_SHOOT_POSE_TIME,
 )
 from system.animation import Animator
+from system.collider_grid import ColliderGrid
 from system.fsm import FSM
-from system.physics import move_and_collide
+from system.physics import move_in
 from entities.player.hazel_states import IdleState, WalkState, JumpState, AttackState, FallState, DeadState
-from world.objects import WorldObject
 
 
 class Hazel(Hittable, Animated):
@@ -177,7 +177,7 @@ class Hazel(Hittable, Animated):
         if self.weapon.fire_forward(self):
             self.shoot_timer = PLAYER_SHOOT_POSE_TIME
 
-    def update(self, dt, objects: list[WorldObject]) -> None:
+    def update(self, dt, colliders: ColliderGrid) -> None:
         """Advance physics simulation, resolve collisions per axis, and synchronize state machine."""
         self.weapon.update(dt)
         self.melee.update(dt)
@@ -187,7 +187,7 @@ class Hazel(Hittable, Animated):
             self.knockback_timer = max(0.0, self.knockback_timer - dt)
             if self.knockback_timer == 0:
                 self.velocity.x = 0
-        move_and_collide(self, dt, objects)
+        move_in(self, dt, colliders)
 
         # If on ground resets grace timer
         if self.on_ground:

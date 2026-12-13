@@ -7,6 +7,7 @@ CAMERA_CULL_MARGIN = 64  # world pixels around the screen that are still drawn
 
 # Collision settings
 COLLISION_CELL_SIZE = 128
+COLLISION_QUERY_MARGIN = 2  # around a body's path: rounding and the ground check
 
 # Navigation graph tuning
 NAV_WAYPOINT_STEP = 64

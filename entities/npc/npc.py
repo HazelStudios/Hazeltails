@@ -10,10 +10,10 @@ from entities.npc.flyweight import NPCFlyweight
 from entities.npc.settings import NPC_HURT_POSE_TIME
 from entities.projectile.weapon import Weapon
 from system.animation import Animator
+from system.collider_grid import ColliderGrid
 from system.fsm import FSM
-from system.physics import move_and_collide
+from system.physics import move_in
 from system.pathfinding import PlatformNavGraph
-from world.objects import WorldObject
 
 
 class NPC(Hittable, Animated):
@@ -103,14 +103,14 @@ class NPC(Hittable, Animated):
             rect.right = self.rect.centerx
         return rect
 
-    def update(self, dt, objects: list[WorldObject]):
+    def update(self, dt, colliders: ColliderGrid):
         """Advance physics simulation, resolve collisions per axis, and synchronize state machine."""
         self.update_hit_timers(dt)
         if self.melee is not None:
             self.melee.update(dt)
         if self.weapon is not None:
             self.weapon.update(dt)
-        move_and_collide(self, dt, objects)
+        move_in(self, dt, colliders)
 
         # Update the FSM after physics to ensure the state reflects the current situation
         self.gaze = 0
