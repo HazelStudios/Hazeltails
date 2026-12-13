@@ -17,8 +17,8 @@ from entities.settings import HIT_FLASH_COLOR
 from settings import HEALTH_BAR_BACKGROUND_COLOR, HEALTH_BAR_BORDER_COLOR, HEALTH_BAR_COLOR
 from system.camera import Camera
 from system.sprite_sheet import SpriteSet
-from world.objects import WorldObject
-from world.settings import BACKGROUND_COLOR, SURFACE_COLORS
+from world.level import Level
+from world.terrain import build_terrain
 
 
 def draw_health_bar(surface: pygame.Surface, rect: pygame.Rect, health) -> None:
@@ -32,11 +32,16 @@ def draw_health_bar(surface: pygame.Surface, rect: pygame.Rect, health) -> None:
 class LevelRenderer:
     """Draws everything that lives in the world, as seen by the camera"""
 
-    def __init__(self, camera: Camera):
+    def __init__(self, camera: Camera, sky_color: tuple[int, int, int]):
         self.camera = camera
+        self.sky_color = sky_color
         red, green, blue, alpha = HIT_FLASH_COLOR
         self.flash_color = tuple(channel * alpha // 255 for channel in (red, green, blue))
         self.sprite_sets: dict[tuple, SpriteSet] = {}  # by directory and color
+        self.terrain: pygame.Surface | None = None
+
+    def load_terrain(self, level: Level):
+        self.terrain = build_terrain(level.bounds, level.objects)
 
     def load_sprites(self, player: Hazel, npcs: list[NPC]):
         """Load sprites with the level"""
@@ -48,11 +53,10 @@ class LevelRenderer:
             if entity.weapon is not None and entity.weapon.flyweight.sprite is not None:
                 self._projectile_sprites(entity.weapon.flyweight)
 
-    def draw_world(self, surface: pygame.Surface, objects: list[WorldObject]) -> None:
-        surface.fill(BACKGROUND_COLOR)
-        for item in objects:
-            if self.camera.sees(item.rect):
-                pygame.draw.rect(surface, SURFACE_COLORS[item.surface], self.camera.apply(item.rect))
+    def draw_world(self, surface: pygame.Surface) -> None:
+        """Only the part of the terrain on screen is copied"""
+        surface.fill(self.sky_color)
+        surface.blit(self.terrain, (0, 0), self.camera.view())
 
     def draw_npc(self, surface: pygame.Surface, npc: NPC, show_vision: bool) -> None:
         flyweight = npc.flyweight
