@@ -36,7 +36,7 @@ class LevelScene(Scene):
         self.renderer = LevelRenderer(self.camera)
         self.input_handler = InputHandler()
         self.ui_canvas = UICanvas(WINDOW_SIZE, UI_SCALE)
-        self.hud = PlayerHUD()
+        self.hud = PlayerHUD(ammo_icon_path=weapon.icon)
         self.controls_menu = ControlsMenu()
         self.game_over = GameOverScreen(self.reset, on_exit)
         self.show_vision = False
@@ -95,12 +95,12 @@ class LevelScene(Scene):
             self.melee_targets.insert(target, target.rect)
         for command in self.input_handler.get_commands():
             command.execute(self.player)
-        self.player.update(dt, self.level.colliders)
+        self.player.update(dt, self.level.collider_grid)
         self.npc_targets.clear()
         if self.player.is_alive:
             self.npc_targets.insert(self.player, self.player.rect)
         for npc in self.npcs:
-            npc.update(dt, self.level.colliders)
+            npc.update(dt, self.level.collider_grid)
         self.npcs = [npc for npc in self.npcs if npc.rect.top <= self.level.bounds.bottom]
         self.check_contacts()
         self.projectile_manager.update(dt, self.level.bounds, self.hittables())

@@ -1,26 +1,19 @@
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from entities.player.settings import PLAYER_MAX_AMMO
-from entities.projectile.settings import HAZELNUT
-from settings import ASSETS_DIR
+from entities.projectile.settings import HAZELNUT_WEAPON, PINECONE_WEAPON
 
 
 @dataclass(frozen=True)
 class WeaponEntry:
     name: str
-    available: bool  # unavailable weapons are listed but cannot be picked
+    available: bool = True  # unavailable weapons are listed but cannot be picked
     projectile: dict | None = None  # shared state of the ProjectileFlyweight
     max_ammo: int = 0
     icon: Path | None = None
 
 
-HAZELNUT_ICON = ASSETS_DIR / "ui" / "hazelnut.png"
-
-PLAYER_WEAPONS = [
-    WeaponEntry("Hazelnut shooter", True, HAZELNUT, PLAYER_MAX_AMMO, icon=HAZELNUT_ICON),
-    WeaponEntry("Weapon 2", True, HAZELNUT, PLAYER_MAX_AMMO, icon=HAZELNUT_ICON),  # placeholder copy
-]
+PLAYER_WEAPONS = [WeaponEntry(**HAZELNUT_WEAPON), WeaponEntry(**PINECONE_WEAPON)]
 
 
 def _first_available() -> int:
