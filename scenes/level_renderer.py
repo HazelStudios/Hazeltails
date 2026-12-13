@@ -17,8 +17,9 @@ from entities.settings import HIT_FLASH_COLOR
 from settings import HEALTH_BAR_BACKGROUND_COLOR, HEALTH_BAR_BORDER_COLOR, HEALTH_BAR_COLOR
 from system.camera import Camera
 from system.sprite_sheet import SpriteSet
-from world.objects import WorldObject
-from world.settings import BACKGROUND_COLOR, SURFACE_COLORS
+from world.level import Level
+from world.levels import LevelEntry
+from world.terrain import build_terrain
 
 
 def draw_health_bar(surface: pygame.Surface, rect: pygame.Rect, health) -> None:
@@ -37,6 +38,18 @@ class LevelRenderer:
         red, green, blue, alpha = HIT_FLASH_COLOR
         self.flash_color = tuple(channel * alpha // 255 for channel in (red, green, blue))
         self.sprite_sets: dict[tuple, SpriteSet] = {}  # by directory and color
+        self.world: pygame.Surface | None = None
+
+    def load_world(self, level: Level, entry: LevelEntry):
+        """Load sky, background and terrain"""
+        self.world = pygame.Surface(level.bounds.size).convert()
+        self.world.fill(entry.sky_color)  # remove with the None check when every level has a background
+        if entry.background is not None:
+            background = pygame.image.load(entry.background)
+            if background.get_size() != level.bounds.size:
+                raise ValueError(f"{entry.background} is {background.get_size()}, expected {level.bounds.size}")
+            self.world.blit(background, (0, 0))
+        self.world.blit(build_terrain(level.bounds, level.objects), (0, 0))
 
     def load_sprites(self, player: Hazel, npcs: list[NPC]):
         """Load sprites with the level"""
@@ -48,11 +61,9 @@ class LevelRenderer:
             if entity.weapon is not None and entity.weapon.flyweight.sprite is not None:
                 self._projectile_sprites(entity.weapon.flyweight)
 
-    def draw_world(self, surface: pygame.Surface, objects: list[WorldObject]) -> None:
-        surface.fill(BACKGROUND_COLOR)
-        for item in objects:
-            if self.camera.sees(item.rect):
-                pygame.draw.rect(surface, SURFACE_COLORS[item.surface], self.camera.apply(item.rect))
+    def draw_world(self, surface: pygame.Surface) -> None:
+        """Only the part of the world on screen is copied"""
+        surface.blit(self.world, (0, 0), self.camera.view())
 
     def draw_npc(self, surface: pygame.Surface, npc: NPC, show_vision: bool) -> None:
         flyweight = npc.flyweight

@@ -16,6 +16,9 @@ class Camera:
         self.offset.x = max(self.bounds.left, min(target.centerx - width / 2, max_x))
         self.offset.y = max(self.bounds.top, min(target.centery - height / 2, max_y))
 
+    def view(self):
+        return pygame.Rect((round(self.offset.x), round(self.offset.y)), self.window_size)
+
     def apply(self, rect):
         return rect.move(-round(self.offset.x), -round(self.offset.y))
 

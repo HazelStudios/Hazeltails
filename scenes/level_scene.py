@@ -1,5 +1,4 @@
 from collections.abc import Callable
-from pathlib import Path
 
 import pygame
 from constants import TEAM_PLAYER
@@ -21,11 +20,12 @@ from ui.game_over import GameOverScreen
 from ui.hud import PlayerHUD
 from ui.settings import MENU_PAUSES_GAME, UI_SCALE
 from world.level import Level
+from world.levels import LevelEntry
 
 
 class LevelScene(Scene):
-    def __init__(self, level_path: Path, weapon: WeaponEntry, on_exit: Callable[[], None]):
-        self.level = Level(level_path)
+    def __init__(self, entry: LevelEntry, weapon: WeaponEntry, on_exit: Callable[[], None]):
+        self.level = Level(entry.path)
         self.on_exit = on_exit
         self.projectile_manager = ProjectileManager(PROJECTILE_POOL_SIZE, COLLISION_CELL_SIZE)
         self.projectile_manager.set_obstacles(self.level.ground)
@@ -42,6 +42,7 @@ class LevelScene(Scene):
         self.show_vision = False
         self.paused = False
         self.reset()
+        self.renderer.load_world(self.level, entry)
         self.renderer.load_sprites(self.player, self.npcs)
 
     def reset(self):
@@ -127,7 +128,7 @@ class LevelScene(Scene):
                 self.player.move_clear_of(npc.rect, self.level.ground)
 
     def render(self, surface: pygame.Surface) -> None:
-        self.renderer.draw_world(surface, self.level.objects)
+        self.renderer.draw_world(surface)
         for npc in self.npcs:
             self.renderer.draw_npc(surface, npc, self.show_vision)
         # The player's projectiles go over the enemies'

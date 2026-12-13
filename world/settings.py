@@ -1,16 +1,16 @@
-from settings import DATA_DIR
+from settings import ASSETS_DIR, DATA_DIR
 
-BACKGROUND_COLOR = (26, 32, 44)
+# remove the sky colors when every level has a background
+DAY_SKY_COLOR = (139, 190, 214)
+NIGHT_SKY_COLOR = (26, 32, 44)
 
 LEVELS_DIR = DATA_DIR / "levels"
+BACKGROUNDS_DIR = ASSETS_DIR / "backgrounds"
 TILE_SIZE = 32  # world pixels for each pixel of a level bitmap
 
-# How each surface looks, replace the colors with sprites later
-SURFACE_COLORS = {
-    "grass": (62, 137, 72),
-    "stone": (90, 105, 136),
-    "leaves": (38, 92, 66),
-}
+TERRAIN_SPRITE_DIR = ASSETS_DIR / "sprites" / "world"
+TERRAIN_PATTERN_TILES = 4  # the pattern repeats after this many tiles
+TERRAIN_CUT_COLOR = (255, 0, 255)  # pixels of this color are see-through
 
 # Level bitmap legend: the color of a pixel decides what goes in its tile.
 # Transparent pixels are empty too.

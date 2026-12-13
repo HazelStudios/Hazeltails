@@ -30,7 +30,7 @@ def main_menu(change_scene: ChangeScene, quit_game: Callable[[], None]) -> MenuS
 
 def level_select(change_scene: ChangeScene, home: Callable[[], None], loadout: Loadout) -> MenuScene:
     def choose(level: LevelEntry):
-        change_scene(LevelScene(level.path, loadout.weapon, home))
+        change_scene(LevelScene(level, loadout.weapon, home))
 
     menu = Menu("Select level", [MenuItem(level.name, partial(choose, level)) for level in LEVELS])
     return MenuScene(menu, home, loadout)
