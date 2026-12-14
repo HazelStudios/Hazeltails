@@ -7,7 +7,7 @@ class Scene(ABC):
     """Small contract shared by gameplay, future menus and other screens"""
 
     @abstractmethod
-    def handle_event(self, event: pygame.event.Event) -> None:
+    def handle_event(self, event: str) -> None:
         pass
 
     @abstractmethod

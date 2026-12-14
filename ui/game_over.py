@@ -1,3 +1,4 @@
+import time
 from collections.abc import Callable
 
 import pygame
@@ -40,30 +41,28 @@ class GameOverScreen:
         self.overlay = pygame.Surface((WINDOW_SIZE[0] // UI_SCALE, WINDOW_SIZE[1] // UI_SCALE), pygame.SRCALPHA)
         self.overlay.fill((*UI_OUTLINE_COLOR, GAME_OVER_OVERLAY_ALPHA))
         self.is_open = False
-        self.opened_at = 0
+        self.opened_at = 0.0
 
     def open(self) -> None:
         self.menu.index = 0
         self.is_open = True
-        self.opened_at = pygame.time.get_ticks()
+        self.opened_at = time.monotonic()
 
     def close(self) -> None:
         self.is_open = False
 
-    def handle_event(self, event: pygame.event.Event) -> None:
-        if event.type != pygame.KEYDOWN:
+    def handle_event(self, event: str) -> None:
+        if time.monotonic() - self.opened_at < GAME_OVER_INPUT_DELAY:
             return
-        if pygame.time.get_ticks() - self.opened_at < GAME_OVER_INPUT_DELAY * 1000:
-            return
-        if event.key in KEY_BINDINGS["menu_up"]:
+        if event in KEY_BINDINGS["menu_up"]:
             self.menu.move(-1)
-        elif event.key in KEY_BINDINGS["menu_down"]:
+        elif event in KEY_BINDINGS["menu_down"]:
             self.menu.move(1)
-        elif event.key in KEY_BINDINGS["menu_select"]:
+        elif event in KEY_BINDINGS["menu_select"]:
             self.menu.activate()
-        elif event.key in KEY_BINDINGS["menu_back"]:
+        elif event in KEY_BINDINGS["menu_back"]:
             self.on_main_menu()
-        elif event.key in KEY_BINDINGS["restart"]:
+        elif event in KEY_BINDINGS["restart"]:
             self.on_retry()
 
     def draw(self, surface: pygame.Surface) -> None:

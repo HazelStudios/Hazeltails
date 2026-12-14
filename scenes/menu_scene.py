@@ -39,17 +39,15 @@ class MenuScene(Scene):
         self.divider = build_divider(menu.width + 2 * MENU_DIVIDER_PADDING, load_image(HAZELNUT_ICON_PATH))
 
     def handle_event(self, event):
-        if event.type != pygame.KEYDOWN:
-            return
-        if event.key in KEY_BINDINGS["menu_up"]:
+        if event in KEY_BINDINGS["menu_up"]:
             self.menu.move(-1)
-        elif event.key in KEY_BINDINGS["menu_down"]:
+        elif event in KEY_BINDINGS["menu_down"]:
             self.menu.move(1)
-        elif event.key in KEY_BINDINGS["menu_select"]:
+        elif event in KEY_BINDINGS["menu_select"]:
             self.menu.activate()
-        elif event.key in KEY_BINDINGS["menu_back"]:
+        elif event in KEY_BINDINGS["menu_back"]:
             self.on_back()
-        elif event.key in KEY_BINDINGS["change_weapon"]:
+        elif event in KEY_BINDINGS["change_weapon"]:
             self.loadout.cycle()
 
     def update(self, dt):

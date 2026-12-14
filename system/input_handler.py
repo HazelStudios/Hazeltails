@@ -1,7 +1,6 @@
-import pygame
-
 from commands.player import Command, JumpCommand, LeftCommand, RightCommand, ShootCommand, StopCommand, AttackCommand
 from settings import KEY_BINDINGS
+from system.input_device import is_held
 
 
 class InputHandler:
@@ -19,23 +18,19 @@ class InputHandler:
         }
 
     def handle_event(self, event):
-        if event.type == pygame.KEYDOWN and event.key in KEY_BINDINGS["jump"]:
+        if event in KEY_BINDINGS["jump"]:
             self._pending_commands.append(self._jump_command)
-            # Right click mouse button is also melee attack
-        elif (event.type == pygame.KEYDOWN and event.key in KEY_BINDINGS["melee_attack"]) or (
-            event.type == pygame.MOUSEBUTTONDOWN and event.button == 3
-        ):
+        elif event in KEY_BINDINGS["melee_attack"]:
             self._pending_commands.append(self._attack_command)
 
     def get_commands(self) -> list[Command]:
         """Sample movement each step and consume queued actions exactly once"""
-        keys = pygame.key.get_pressed()
-        right = any(keys[key] for key in KEY_BINDINGS["move_right"])
-        left = any(keys[key] for key in KEY_BINDINGS["move_left"])
+        right = any(is_held(key) for key in KEY_BINDINGS["move_right"])
+        left = any(is_held(key) for key in KEY_BINDINGS["move_left"])
         direction = int(right) - int(left)
         commands = [self._movement_commands[direction], *self._pending_commands]
-        # Holding the button keeps the command (with the cooldown), also fires on mouse 1
-        if any(keys[key] for key in KEY_BINDINGS["shoot"]) or pygame.mouse.get_pressed()[0]:
+        # Holding the button keeps the command (with the cooldown)
+        if any(is_held(key) for key in KEY_BINDINGS["shoot"]):
             commands.append(self._shoot_command)
         self.clear()
         return commands

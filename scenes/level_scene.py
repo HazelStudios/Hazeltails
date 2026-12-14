@@ -1,6 +1,5 @@
 from collections.abc import Callable
 
-import pygame
 from constants import TEAM_PLAYER
 from entities.player.settings import PLAYER_FALL_DAMAGE, PLAYER_GAME_OVER_DELAY, PLAYER_SIZE
 from entities.player.weapons import WeaponEntry
@@ -9,7 +8,7 @@ from entities.projectile.settings import PROJECTILE_POOL_SIZE
 from scenes.base import Scene
 from scenes.entity_factory import EntityFactory, standing_at
 from scenes.level_renderer import LevelRenderer
-from settings import KEY_BINDINGS, WINDOW_SIZE
+from settings import FOCUS_LOST, KEY_BINDINGS, WINDOW_SIZE
 from system.camera import Camera
 from system.input_handler import InputHandler
 from system.settings import COLLISION_CELL_SIZE
@@ -65,21 +64,18 @@ class LevelScene(Scene):
     def handle_event(self, event):
         if self.game_over.is_open:
             self.game_over.handle_event(event)
-        elif event.type == pygame.WINDOWFOCUSLOST:
+        elif event == FOCUS_LOST:
             self.set_menu_open(True)
-        elif event.type == pygame.KEYDOWN:
-            if event.key in KEY_BINDINGS["pause"] or event.key in KEY_BINDINGS["menu_back"]:
-                self.set_menu_open(not self.controls_menu.is_open)
-            elif self.controls_menu.is_open and event.key in KEY_BINDINGS["exit_to_menu"]:
-                self.on_exit()
-            elif event.key in KEY_BINDINGS["restart"]:
-                self.set_menu_open(False)
-                self.reset()
-            elif event.key in KEY_BINDINGS["toggle_vision"]:
-                self.show_vision = not self.show_vision
-            elif not self.paused:
-                self.input_handler.handle_event(event)
-        elif event.type == pygame.MOUSEBUTTONDOWN and not self.paused:
+        elif event in KEY_BINDINGS["pause"] or event in KEY_BINDINGS["menu_back"]:
+            self.set_menu_open(not self.controls_menu.is_open)
+        elif self.controls_menu.is_open and event in KEY_BINDINGS["exit_to_menu"]:
+            self.on_exit()
+        elif event in KEY_BINDINGS["restart"]:
+            self.set_menu_open(False)
+            self.reset()
+        elif event in KEY_BINDINGS["toggle_vision"]:
+            self.show_vision = not self.show_vision
+        elif not self.paused:
             self.input_handler.handle_event(event)
 
     def hittables(self) -> list:
@@ -127,7 +123,7 @@ class LevelScene(Scene):
                     self.player.knock_back(npc)
                 self.player.move_clear_of(npc.rect, self.level.ground)
 
-    def render(self, surface: pygame.Surface) -> None:
+    def render(self, surface) -> None:
         self.renderer.draw_world(surface)
         for npc in self.npcs:
             self.renderer.draw_npc(surface, npc, self.show_vision)

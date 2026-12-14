@@ -1,6 +1,5 @@
 from dataclasses import dataclass
 
-from entities.player.constants import ACTION_JUMP
 from entities.player.settings import PLAYER_COLOR
 from settings import ASSETS_DIR
 
@@ -82,16 +81,15 @@ PICKER_HINT_COLOR = (170, 156, 126)
 class ControlEntry:
     action: str  # key of KEY_BINDINGS
     label: str
-    extra_inputs: tuple[str, ...] = ()  # inputs that are not in KEY_BINDINGS
     extra_actions: tuple[str, ...] = ()  # other keys of KEY_BINDINGS that do the same
 
 
 MENU_CONTROLS = [
     ControlEntry("move_left", "Move left"),
     ControlEntry("move_right", "Move right"),
-    ControlEntry(ACTION_JUMP, "Jump"),
-    ControlEntry("shoot", "Shoot", ("mouse1",)),
-    ControlEntry("melee_attack", "Melee", ("mouse2",)),
+    ControlEntry("jump", "Jump"),
+    ControlEntry("shoot", "Shoot"),
+    ControlEntry("melee_attack", "Melee"),
     ControlEntry("toggle_vision", "NPC vision"),
     ControlEntry("pause", "Menu", extra_actions=("menu_back",)),
     ControlEntry("restart", "Restart"),
