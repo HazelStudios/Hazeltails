@@ -1,6 +1,3 @@
-import pygame
-
-
 class SpatialGrid:
     """Only checks collitions on items on the same cell"""
 

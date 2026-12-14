@@ -1,6 +1,5 @@
-import pygame
-
 from entities.melee.melee_stats import MeleeStats
+from system.geometry import Rect
 from system.spatial_grid import SpatialGrid
 
 
@@ -38,15 +37,15 @@ class MeleeWeapon:
         """True while the hitbox can hit, elapsed is the time since the attack started"""
         return self.stats.startup <= elapsed < self.stats.startup + self.stats.active
 
-    def hitbox(self, owner) -> pygame.Rect:
+    def hitbox(self, owner) -> Rect:
         """World rect of the attack in front of the owner"""
         offset_x, offset_y = self.stats.offset
-        rect = pygame.Rect(0, 0, round(self.stats.range), round(self.stats.size))
-        rect.centery = owner.rect.centery + offset_y
+        rect = Rect(0, 0, round(self.stats.range), round(self.stats.size))
+        rect.set_center(owner.rect.centerx, owner.rect.centery + offset_y)
         if self.facing > 0:
-            rect.left = owner.rect.right + offset_x
+            rect.set_left(owner.rect.right + offset_x)
         else:
-            rect.right = owner.rect.left - offset_x
+            rect.set_right(owner.rect.left - offset_x)
         return rect
 
     def swing(self, owner) -> int:

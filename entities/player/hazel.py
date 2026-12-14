@@ -1,5 +1,3 @@
-import pygame
-
 from constants import ACTION_ATTACK, ACTION_DIE, TEAM_PLAYER
 from entities.animated import Animated
 from entities.player.constants import (
@@ -28,6 +26,7 @@ from entities.player.settings import (
 from system.animation import Animator
 from system.collider_grid import ColliderGrid
 from system.fsm import FSM
+from system.geometry import Rect, Vector2
 from system.physics import move_in
 from entities.player.hazel_states import IdleState, WalkState, JumpState, AttackState, FallState, DeadState
 
@@ -78,9 +77,11 @@ class Hazel(Hittable, Animated):
         animator: Animator,
         color: tuple[int, int, int],
     ):
-        self.position = pygame.Vector2(spawn)
-        self.velocity = pygame.Vector2()
-        self.rect = pygame.Rect(spawn, PLAYER_SIZE)
+        x, y = spawn
+        width, height = PLAYER_SIZE
+        self.position = Vector2(x, y)
+        self.velocity = Vector2()
+        self.rect = Rect(x, y, width, height)
         self.on_ground = False
         self.coyote_timer = 0.0
         self.jump_buffer_timer = 0.0
@@ -112,8 +113,8 @@ class Hazel(Hittable, Animated):
         self.jump_buffer_timer = 0.0
 
     def respawn_at(self, topleft: tuple[int, int]) -> None:
-        self.rect.topleft = topleft
-        self.position.update(topleft)
+        self.rect.x, self.rect.y = topleft
+        self.position.update(self.rect.x, self.rect.y)
         self.velocity.update(0, 0)
         self.on_ground = False
         self.knockback_timer = 0.0
@@ -122,18 +123,18 @@ class Hazel(Hittable, Animated):
         self.attack_timer = 0.0
         self.fsm.change_state(self.idle_state, self)  # it falls from there if the spawn has no ground
 
-    def move_clear_of(self, other: pygame.Rect, ground: list[pygame.Rect]) -> None:
+    def move_clear_of(self, other: Rect, ground: list[Rect]) -> None:
         """Step out of an overlap to whichever side of other has room, preferring the side Hazel is on."""
         if not self.rect.colliderect(other):
             return
         away = 1 if self.rect.centerx > other.centerx else -1
         for side in (away, -away):
-            target = self.rect.copy()
+            target = Rect(self.rect.x, self.rect.y, self.rect.width, self.rect.height)
             if side > 0:
-                target.left = other.right
+                target.set_left(other.right)
             else:
-                target.right = other.left
-            if target.collidelist(ground) == -1:
+                target.set_right(other.left)
+            if not target.collideany(ground):
                 self.rect.x = target.x
                 self.position.x = target.x
                 self.velocity.x = side * abs(self.velocity.x)

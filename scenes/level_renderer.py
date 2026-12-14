@@ -63,7 +63,7 @@ class LevelRenderer:
 
     def draw_world(self, surface: pygame.Surface) -> None:
         """Only the part of the world on screen is copied"""
-        surface.blit(self.world, (0, 0), self.camera.view())
+        surface.blit(self.world, (0, 0), self.camera.view)
 
     def draw_npc(self, surface: pygame.Surface, npc: NPC, show_vision: bool) -> None:
         flyweight = npc.flyweight

@@ -1,13 +1,13 @@
 from dataclasses import dataclass
 from typing import ClassVar
 
-import pygame
+from system.geometry import Rect
 
 
 @dataclass(frozen=True, eq=False)
 class WorldObject:
     """Static piece of the level"""
-    rect: pygame.Rect
+    rect: Rect
     surface: str
     solid: ClassVar[bool] = True
 

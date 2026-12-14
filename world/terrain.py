@@ -1,5 +1,6 @@
 import pygame
 
+from system.geometry import Rect
 from world.objects import WorldObject
 from world.settings import TERRAIN_CUT_COLOR, TERRAIN_PATTERN_TILES, TERRAIN_SPRITE_DIR, TILE_SIZE
 
@@ -40,7 +41,7 @@ class Tileset:
         target.blit(self.image, position, area)
 
 
-def build_terrain(bounds: pygame.Rect, objects: list[WorldObject]) -> pygame.Surface:
+def build_terrain(bounds: Rect, objects: list[WorldObject]) -> pygame.Surface:
     """Draw the whole level on one image"""
     terrain = pygame.Surface(bounds.size).convert()
     terrain.fill(TERRAIN_CUT_COLOR)
@@ -82,7 +83,7 @@ def split_into_tiles(objects) -> Tiles:
     return tiles
 
 
-def needs_edge(item, column, row, tiles: Tiles, bounds: pygame.Rect):
+def needs_edge(item, column, row, tiles: Tiles, bounds: Rect):
     """True if item ends where its neighbour begins"""
     if not bounds.collidepoint(column * TILE_SIZE, row * TILE_SIZE):
         return False  # the terrain goes on past the limits of the map

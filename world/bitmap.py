@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 from pathlib import Path
 import pygame
+from system.geometry import Rect
 from world.objects import Ground, NPCSpawn, Platform, WorldObject
 from world.settings import (
     EMPTY_TILE,
@@ -76,7 +77,7 @@ def merge_tiles(tiles: dict[tuple[int, int], TileKind]) -> list[WorldObject]:
             for x in range(column, column + width):
                 del pending[x, y]
         object_type, surface = kind
-        rect = pygame.Rect(column * TILE_SIZE, row * TILE_SIZE, width * TILE_SIZE, height * TILE_SIZE)
+        rect = Rect(column * TILE_SIZE, row * TILE_SIZE, width * TILE_SIZE, height * TILE_SIZE)
         objects.append(object_type(rect, surface))
     return objects
 

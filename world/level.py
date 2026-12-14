@@ -1,5 +1,5 @@
-import pygame
 from system.collider_grid import ColliderGrid
+from system.geometry import Rect
 from system.settings import COLLISION_CELL_SIZE
 from world.bitmap import load_bitmap
 from world.objects import Ground
@@ -10,7 +10,8 @@ class Level:
 
     def __init__(self, path):
         data = load_bitmap(path)
-        self.bounds = pygame.Rect((0, 0), data.size)
+        width, height = data.size
+        self.bounds = Rect(0, 0, width, height)
         self.spawn = data.spawn
         self.npc_spawns = data.npc_spawns
         self.objects = data.objects  # what the map shows
@@ -21,4 +22,4 @@ class Level:
     def _side_walls(self):
         """Invisible walls beside the map"""
         width, height = self.bounds.size
-        return [Ground(pygame.Rect(x, -height, TILE_SIZE, height * 2), "stone") for x in (-TILE_SIZE, width)]
+        return [Ground(Rect(x, -height, TILE_SIZE, height * 2), "stone") for x in (-TILE_SIZE, width)]

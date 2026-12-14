@@ -1,5 +1,3 @@
-import pygame
-
 from entities.melee.melee_stats import MeleeStats
 from entities.melee.melee_weapon import MeleeWeapon
 from entities.melee.settings import (
@@ -24,6 +22,7 @@ from entities.projectile.flyweight import ProjectileFlyweightFactory
 from entities.projectile.manager import ProjectileManager
 from entities.projectile.weapon import Weapon
 from system.animation import Animator
+from system.geometry import Rect
 from system.pathfinding import PlatformNavGraph
 from system.spatial_grid import SpatialGrid
 from world.objects import NPCSpawn, WorldObject
@@ -31,9 +30,11 @@ from world.objects import NPCSpawn, WorldObject
 
 def standing_at(feet: tuple[int, int], size: tuple[int, int]) -> tuple[int, int]:
     """Top left corner of an entity of this size with its feet on that point"""
-    rect = pygame.Rect((0, 0), size)
-    rect.midbottom = feet
-    return rect.topleft
+    x, y = feet
+    width, height = size
+    rect = Rect(0, 0, width, height)
+    rect.set_midbottom(x, y)
+    return rect.x, rect.y
 
 
 class EntityFactory:
