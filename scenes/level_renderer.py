@@ -19,7 +19,8 @@ from system.camera import Camera
 from system.sprite_sheet import SpriteSet
 from world.level import Level
 from world.levels import LevelEntry
-from world.settings import ENDING_SPRITE_PATH
+from world.objects import Barrier
+from world.settings import BARRIER_SPRITE_PATH, ENDING_SPRITE_PATH, TILE_SIZE
 from world.terrain import build_terrain
 
 
@@ -40,6 +41,7 @@ class LevelRenderer:
         self.flash_color = tuple(channel * alpha // 255 for channel in (red, green, blue))
         self.sprite_sets: dict[tuple, SpriteSet] = {}  # by directory and color
         self.world: pygame.Surface | None = None
+        self.barrier_tile = pygame.image.load(BARRIER_SPRITE_PATH).convert_alpha()
 
     def load_world(self, level: Level, entry: LevelEntry):
         """Load sky, background, terrain and ending"""
@@ -66,6 +68,15 @@ class LevelRenderer:
     def draw_world(self, surface: pygame.Surface) -> None:
         """Only the part of the world on screen is copied"""
         surface.blit(self.world, (0, 0), self.camera.view)
+
+    def draw_barriers(self, surface: pygame.Surface, barriers: list[Barrier]) -> None:
+        for barrier in barriers:
+            if not self.camera.sees(barrier.rect):
+                continue
+            area = self.camera.apply(barrier.rect)
+            for x in range(area.left, area.right, TILE_SIZE):
+                for y in range(area.top, area.bottom, TILE_SIZE):
+                    surface.blit(self.barrier_tile, (x, y))
 
     def draw_npc(self, surface: pygame.Surface, npc: NPC, show_vision: bool) -> None:
         flyweight = npc.flyweight

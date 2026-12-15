@@ -2,11 +2,13 @@ from dataclasses import dataclass
 from pathlib import Path
 import pygame
 from system.geometry import Rect
-from world.objects import Ground, NPCSpawn, Platform, WorldObject
+from world.objects import Barrier, Ground, NPCSpawn, Platform, WorldObject
 from world.settings import (
+    BARRIER_TILE,
     EMPTY_TILE,
     ENDING_TILE,
     GROUND_TILES,
+    GUARD_SPAWN_TILES,
     NPC_SPAWN_TILES,
     PLATFORM_TILES,
     PLAYER_SPAWN_TILE,
@@ -18,6 +20,7 @@ TileKind = tuple[type[WorldObject], str]  # object type and surface
 OBJECT_TILES: dict[tuple[int, int, int], TileKind] = {
     **{color: (Ground, surface) for color, surface in GROUND_TILES.items()},
     **{color: (Platform, surface) for color, surface in PLATFORM_TILES.items()},
+    BARRIER_TILE: (Barrier, "planks"),
 }
 
 
@@ -55,6 +58,9 @@ def load_bitmap(path: Path) -> LevelData:
             elif color in NPC_SPAWN_TILES:
                 kind, facing = NPC_SPAWN_TILES[color]
                 npc_spawns.append(NPCSpawn(kind, feet, facing))
+            elif color in GUARD_SPAWN_TILES:
+                kind, facing = GUARD_SPAWN_TILES[color]
+                npc_spawns.append(NPCSpawn(kind, feet, facing, guard=True))
             else:
                 raise ValueError(f"{path}: unknown color {color} at pixel ({column}, {row})")
 
@@ -62,6 +68,10 @@ def load_bitmap(path: Path) -> LevelData:
         raise ValueError(f"{path}: expected exactly 1 player spawn, found {len(spawns)}")
     if len(endings) != 1:
         raise ValueError(f"{path}: expected exactly 1 ending, found {len(endings)}")
+    has_barriers = OBJECT_TILES[BARRIER_TILE] in tiles.values()
+    has_guards = any(spawn.guard for spawn in npc_spawns)
+    if has_barriers != has_guards:
+        raise ValueError(f"{path}: barriers and guards need each other, only found {'barriers' if has_barriers else 'guards'}")
     return LevelData((columns * TILE_SIZE, rows * TILE_SIZE), spawns[0], endings[0], npc_spawns, merge_tiles(tiles))
 
 

@@ -43,8 +43,9 @@ class LevelScene(Scene):
         self.level = Level(entry.path)
         self.on_exit = on_exit
         self.projectile_manager = ProjectileManager(PROJECTILE_POOL_SIZE, COLLISION_CELL_SIZE)
-        self.projectile_manager.set_obstacles(self.level.ground)
-        self.entity_factory = EntityFactory(self.level.colliders, self.projectile_manager, weapon)
+        self.entity_factory = EntityFactory(
+            self.level.fixed_colliders, self.level.barriers, self.projectile_manager, weapon
+        )
         self.melee_targets = SpatialGrid(COLLISION_CELL_SIZE)
         self.npc_targets = SpatialGrid(COLLISION_CELL_SIZE)  # only the player, no friendly fire
         self.camera = Camera(WINDOW_SIZE, self.level.bounds)
@@ -64,12 +65,15 @@ class LevelScene(Scene):
         self.renderer.load_sprites(self.player, self.npcs)
 
     def reset(self):
+        self.level.set_barriers(closed=True)
         self.projectile_manager.clear()
+        self.projectile_manager.set_obstacles(self.level.ground)
         self.player = self.entity_factory.build_player(self.level.spawn, self.melee_targets)
         self.npcs = [
             self.entity_factory.build_npc(spawn, self.player, self.npc_targets)
             for spawn in self.level.npc_spawns
         ]
+        self.guards = [npc for npc, spawn in zip(self.npcs, self.level.npc_spawns) if spawn.guard]
         self.input_handler.clear()
         self.death_timer = 0.0
         self.won = False
@@ -126,6 +130,8 @@ class LevelScene(Scene):
         self.npcs = [npc for npc in self.npcs if npc.rect.top <= self.level.bounds.bottom]
         self.check_contacts()
         self.projectile_manager.update(dt, self.level.bounds, self.hittables())
+        if self.level.barriers_closed and not self.has_guards():
+            self.open_barriers()
         if not self.player.is_alive:
             self.death_timer += dt
             if self.death_timer >= PLAYER_GAME_OVER_DELAY:
@@ -144,6 +150,15 @@ class LevelScene(Scene):
         self.win_timer += dt
         if self.win_timer >= PLAYER_WIN_DELAY:
             self.show_end_screen(self.win)
+
+    def has_guards(self):
+        return any(guard.is_alive and guard in self.npcs for guard in self.guards)
+
+    def open_barriers(self):
+        self.level.set_barriers(closed=False)
+        self.projectile_manager.set_obstacles(self.level.ground)
+        for npc in self.npcs:
+            npc.use_nav_graph(self.entity_factory.open_nav_graph)
 
     def at_ending(self) -> bool:
         return self.player.rect.collideany(self.level.ending_grid.query(self.player.rect))
@@ -164,6 +179,8 @@ class LevelScene(Scene):
 
     def render(self, surface) -> None:
         self.renderer.draw_world(surface)
+        if self.level.barriers_closed:
+            self.renderer.draw_barriers(surface, self.level.barriers)
         for npc in self.npcs:
             self.renderer.draw_npc(surface, npc, self.show_vision)
         # The player's projectiles go over the enemies'

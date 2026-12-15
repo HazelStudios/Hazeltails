@@ -66,6 +66,11 @@ class NPC(Hittable, Animated):
     def knockback(self) -> tuple[float, float] | None:
         return self.flyweight.knockback
 
+    def use_nav_graph(self, nav_graph: PlatformNavGraph):
+        """Called when the barriers open: there are new paths and more to see"""
+        self.navigator.nav_graph = nav_graph
+        self.perception.obstacles = nav_graph.ground
+
     def on_death(self):
         self.fsm.trigger(ACTION_DIE, self)
 
