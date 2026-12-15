@@ -5,6 +5,7 @@ from system.geometry import Rect
 from world.objects import Ground, NPCSpawn, Platform, WorldObject
 from world.settings import (
     EMPTY_TILE,
+    ENDING_TILE,
     GROUND_TILES,
     NPC_SPAWN_TILES,
     PLATFORM_TILES,
@@ -24,6 +25,7 @@ OBJECT_TILES: dict[tuple[int, int, int], TileKind] = {
 class LevelData:
     size: tuple[int, int]
     spawn: tuple[int, int]
+    ending: Rect
     npc_spawns: list[NPCSpawn]
     objects: list[WorldObject]
 
@@ -34,6 +36,7 @@ def load_bitmap(path: Path) -> LevelData:
     columns, rows = image.get_size()
     tiles: dict[tuple[int, int], TileKind] = {}
     spawns: list[tuple[int, int]] = []
+    endings: list[Rect] = []
     npc_spawns: list[NPCSpawn] = []
 
     for row in range(rows):
@@ -47,6 +50,8 @@ def load_bitmap(path: Path) -> LevelData:
                 tiles[column, row] = OBJECT_TILES[color]
             elif color == PLAYER_SPAWN_TILE:
                 spawns.append(feet)
+            elif color == ENDING_TILE:
+                endings.append(Rect(column * TILE_SIZE, row * TILE_SIZE, TILE_SIZE, TILE_SIZE))
             elif color in NPC_SPAWN_TILES:
                 kind, facing = NPC_SPAWN_TILES[color]
                 npc_spawns.append(NPCSpawn(kind, feet, facing))
@@ -55,7 +60,9 @@ def load_bitmap(path: Path) -> LevelData:
 
     if len(spawns) != 1:
         raise ValueError(f"{path}: expected exactly 1 player spawn, found {len(spawns)}")
-    return LevelData((columns * TILE_SIZE, rows * TILE_SIZE), spawns[0], npc_spawns, merge_tiles(tiles))
+    if len(endings) != 1:
+        raise ValueError(f"{path}: expected exactly 1 ending, found {len(endings)}")
+    return LevelData((columns * TILE_SIZE, rows * TILE_SIZE), spawns[0], endings[0], npc_spawns, merge_tiles(tiles))
 
 
 def merge_tiles(tiles: dict[tuple[int, int], TileKind]) -> list[WorldObject]:

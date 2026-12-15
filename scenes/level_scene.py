@@ -107,7 +107,12 @@ class LevelScene(Scene):
                 self.game_over.open()
         elif self.player.rect.top > self.level.bounds.bottom:
             self.respawn_player()
+        elif self.at_ending():
+            self.on_exit()
         self.camera.follow(self.player.rect)
+
+    def at_ending(self) -> bool:
+        return self.player.rect.collideany(self.level.ending_grid.query(self.player.rect))
 
     def respawn_player(self):
         self.player.take_damage(PLAYER_FALL_DAMAGE)
