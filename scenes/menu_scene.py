@@ -15,8 +15,11 @@ from ui.settings import (
     HAZELNUT_ICON_PATH,
     MENU_BACKGROUND_PATH,
     MENU_DIVIDER_PADDING,
+    MENU_MESSAGE_BOTTOM,
+    MENU_MESSAGE_COLOR,
     SCREEN_TITLE_FONT_SIZE,
     UI_FONT_PATH,
+    UI_FONT_SIZE,
     UI_SCALE,
     UI_TITLE_COLOR,
 )
@@ -37,10 +40,13 @@ class MenuScene(Scene):
         heading, size = (TITLE, GAME_TITLE_FONT_SIZE) if show_game_title else (menu.title, SCREEN_TITLE_FONT_SIZE)
         self.heading = shadowed_text(pygame.font.Font(UI_FONT_PATH, size), heading, UI_TITLE_COLOR)
         self.divider = build_divider(menu.width + 2 * MENU_DIVIDER_PADDING, load_image(HAZELNUT_ICON_PATH))
+        self.message_font = pygame.font.Font(UI_FONT_PATH, UI_FONT_SIZE)
+        self.message = ""  # short notice under the entries, gone with the next key
 
     def handle_event(self, event):
         if event.type != pygame.KEYDOWN:
             return
+        self.message = ""
         if event.key in KEY_BINDINGS["menu_up"]:
             self.menu.move(-1)
         elif event.key in KEY_BINDINGS["menu_down"]:
@@ -61,4 +67,8 @@ class MenuScene(Scene):
         canvas = self.canvas.surface
         draw_menu_block(canvas, self.heading, self.divider, self.menu)
         self.picker.draw(canvas)
+        if self.message:
+            text = shadowed_text(self.message_font, self.message, MENU_MESSAGE_COLOR)
+            bottom = canvas.get_height() - MENU_MESSAGE_BOTTOM
+            canvas.blit(text, text.get_rect(midbottom=(canvas.get_width() // 2, bottom)))
         self.canvas.present(surface)
