@@ -28,8 +28,12 @@ KEY_BINDINGS = {
     "restart": [pygame.K_r],
     "menu_up": [pygame.K_w, pygame.K_UP],
     "menu_down": [pygame.K_s, pygame.K_DOWN],
+    "menu_left": [pygame.K_a, pygame.K_LEFT],
+    "menu_right": [pygame.K_d, pygame.K_RIGHT],
     "menu_select": [pygame.K_RETURN, pygame.K_SPACE],
     "menu_back": [pygame.K_ESCAPE],
+    "text_submit": [pygame.K_RETURN, pygame.K_KP_ENTER],
+    "text_erase": [pygame.K_BACKSPACE],
     "change_weapon": [pygame.K_z],
     "exit_to_menu": [pygame.K_RETURN],  # inside a level, only while the controls panel is open
 }

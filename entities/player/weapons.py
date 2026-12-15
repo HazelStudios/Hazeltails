@@ -29,9 +29,9 @@ class Loadout:
     def weapon(self) -> WeaponEntry:
         return PLAYER_WEAPONS[self.index]
 
-    def cycle(self) -> None:
+    def cycle(self, direction: int = 1) -> None:
         for step in range(1, len(PLAYER_WEAPONS) + 1):
-            index = (self.index + step) % len(PLAYER_WEAPONS)
+            index = (self.index + direction * step) % len(PLAYER_WEAPONS)
             if PLAYER_WEAPONS[index].available:
                 self.index = index
                 return

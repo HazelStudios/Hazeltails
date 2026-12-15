@@ -17,3 +17,6 @@ class Scene(ABC):
     @abstractmethod
     def render(self, surface: pygame.Surface) -> None:
         pass
+
+    def close(self) -> None:
+        """Release what the screen holds, called when the game quits"""
