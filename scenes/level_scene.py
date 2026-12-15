@@ -1,7 +1,7 @@
 from collections.abc import Callable
 
 from constants import TEAM_PLAYER
-from entities.player.settings import PLAYER_FALL_DAMAGE, PLAYER_GAME_OVER_DELAY, PLAYER_SIZE
+from entities.player.settings import PLAYER_FALL_DAMAGE, PLAYER_GAME_OVER_DELAY, PLAYER_SIZE, PLAYER_WIN_DELAY
 from entities.player.weapons import WeaponEntry
 from entities.projectile.manager import ProjectileManager
 from entities.projectile.settings import PROJECTILE_POOL_SIZE
@@ -72,6 +72,8 @@ class LevelScene(Scene):
         ]
         self.input_handler.clear()
         self.death_timer = 0.0
+        self.won = False
+        self.win_timer = 0.0
         self.end_screen: EndScreen | None = None  # the one that is open
         self.camera.follow(self.player.rect)
 
@@ -106,6 +108,9 @@ class LevelScene(Scene):
     def update(self, dt):
         if self.paused or self.end_screen is not None:
             return
+        if self.won:
+            self.update_win(dt)
+            return
         # Melee swings happen inside player.update, so the grid must be ready before it
         self.melee_targets.clear()
         for target in self.hittables():
@@ -128,8 +133,17 @@ class LevelScene(Scene):
         elif self.player.rect.top > self.level.bounds.bottom:
             self.respawn_player()
         elif self.at_ending():
-            self.show_end_screen(self.win)
+            self.won = True
+            self.player.win()
         self.camera.follow(self.player.rect)
+
+    def update_win(self, dt):
+        """Only the player moves, the rest of the level stays still"""
+        self.player.update(dt, self.level.collider_grid)
+        self.camera.follow(self.player.rect)
+        self.win_timer += dt
+        if self.win_timer >= PLAYER_WIN_DELAY:
+            self.show_end_screen(self.win)
 
     def at_ending(self) -> bool:
         return self.player.rect.collideany(self.level.ending_grid.query(self.player.rect))

@@ -6,6 +6,7 @@ from entities.player.constants import (
     ACTION_LAND,
     ACTION_MOVE,
     ACTION_STOP,
+    ACTION_WIN,
     ANIMATION_SHOOT,
 )
 from entities.health import Health
@@ -28,7 +29,7 @@ from system.collider_grid import ColliderGrid
 from system.fsm import FSM
 from system.geometry import Rect, Vector2
 from system.physics import move_in
-from entities.player.hazel_states import IdleState, WalkState, JumpState, AttackState, FallState, DeadState
+from entities.player.hazel_states import IdleState, WalkState, JumpState, AttackState, FallState, WinState, DeadState
 
 
 class Hazel(Hittable, Animated):
@@ -39,6 +40,7 @@ class Hazel(Hittable, Animated):
     jump_state = JumpState()
     fall_state = FallState()
     attack_state = AttackState()
+    win_state = WinState()
     dead_state = DeadState()
 
     transitions = {
@@ -47,25 +49,30 @@ class Hazel(Hittable, Animated):
         (idle_state, ACTION_JUMP): jump_state,
         (idle_state, ACTION_FALL): fall_state,
         (idle_state, ACTION_ATTACK): attack_state,
+        (idle_state, ACTION_WIN): win_state,
         (idle_state, ACTION_DIE): dead_state,
         # Walk transitions
         (walk_state, ACTION_STOP): idle_state,
         (walk_state, ACTION_JUMP): jump_state,
         (walk_state, ACTION_FALL): fall_state,
         (walk_state, ACTION_ATTACK): attack_state,
+        (walk_state, ACTION_WIN): win_state,
         (walk_state, ACTION_DIE): dead_state,
         # Jump transitions
         (jump_state, ACTION_FALL): fall_state,
         (jump_state, ACTION_LAND): idle_state,
         (jump_state, ACTION_MOVE): walk_state,
         (jump_state, ACTION_ATTACK): attack_state,
+        (jump_state, ACTION_WIN): win_state,
         (jump_state, ACTION_DIE): dead_state,
         # Fall transitions
         (fall_state, ACTION_LAND): idle_state,
         (fall_state, ACTION_MOVE): walk_state,
         (fall_state, ACTION_ATTACK): attack_state,
+        (fall_state, ACTION_WIN): win_state,
         (fall_state, ACTION_DIE): dead_state,
         # Attack transitions
+        (attack_state, ACTION_WIN): win_state,
         (attack_state, ACTION_DIE): dead_state,
     }
 
@@ -102,6 +109,9 @@ class Hazel(Hittable, Animated):
 
     def on_death(self) -> None:
         self.fsm.trigger(ACTION_DIE, self)
+
+    def win(self) -> None:
+        self.fsm.trigger(ACTION_WIN, self)
 
     def knock_back(self, source) -> None:
         direction = 1 if self.rect.centerx > source.rect.centerx else -1

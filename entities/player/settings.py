@@ -8,7 +8,7 @@ from constants import (
     ANIMATION_WALK,
 )
 from entities.melee.settings import MELEE_ATTACK_ACTIVE, MELEE_ATTACK_RECOVERY, MELEE_ATTACK_STARTUP
-from entities.player.constants import ANIMATION_SHOOT
+from entities.player.constants import ANIMATION_SHOOT, ANIMATION_WIN
 from settings import ASSETS_DIR
 from system.animation import AnimationClip, PhasedClip
 
@@ -21,6 +21,7 @@ JUMP_BUFFER_TIME = 0.08  # seconds a jump pressed before landing is remembered
 PLAYER_MAX_HEALTH = 5
 PLAYER_INVULNERABILITY_TIME = 1.0  # seconds without damage after being hit
 PLAYER_GAME_OVER_DELAY = 1.5  # seconds between dying and the game over screen
+PLAYER_WIN_DELAY = 1.2  # seconds between reaching the ending and the win screen
 PLAYER_FALL_DAMAGE = 1  # taken when falling off the level
 PLAYER_KNOCKBACK_TIME = 0.2  # seconds movement input is ignored after a knockback
 PLAYER_COLOR = (228, 59, 68)  # bandana and health, each player can have its own
@@ -41,4 +42,5 @@ PLAYER_ANIMATIONS = {
     ANIMATION_SHOOT: AnimationClip(frames=2, frame_time=0.08, loop=False),
     ANIMATION_HURT: AnimationClip(frames=2, frame_time=PLAYER_HURT_POSE_TIME / 2, loop=False),
     ANIMATION_DEAD: AnimationClip(frames=8, frame_time=0.11, loop=False),
+    ANIMATION_WIN: AnimationClip(frames=2, frame_time=0.35, loop=False),
 }
