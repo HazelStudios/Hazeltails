@@ -55,14 +55,17 @@ MENU_DIVIDER_ICON_GAP = 4  # empty space on each side of the divider icon
 GAME_TITLE_FONT_SIZE = 3 * UI_FONT_SIZE
 SCREEN_TITLE_FONT_SIZE = 2 * UI_FONT_SIZE
 
-# Game over screen
+# End screens
+END_SCREEN_TITLE_FONT_SIZE = 3 * UI_FONT_SIZE
+END_SCREEN_OVERLAY_ALPHA = 200  # 0 shows the level untouched, 255 hides it
+END_SCREEN_INPUT_DELAY = 0.4  # seconds keys are ignored after the screen opens
+END_SCREEN_MAIN_MENU_LABEL = "Main menu"
 GAME_OVER_TITLE = "Game Over"
-GAME_OVER_TITLE_FONT_SIZE = 3 * UI_FONT_SIZE
 GAME_OVER_TITLE_COLOR = HUD_HEALTH_COLOR
-GAME_OVER_OVERLAY_ALPHA = 200  # 0 shows the level untouched, 255 hides it
-GAME_OVER_INPUT_DELAY = 0.4  # seconds keys are ignored after the screen opens
 GAME_OVER_RETRY_LABEL = "Retry"
-GAME_OVER_MAIN_MENU_LABEL = "Main menu"
+WIN_TITLE = "You Win"
+WIN_TITLE_COLOR = (62, 137, 72)
+WIN_NEXT_LABEL = "Next level"
 
 # Weapon picker
 PICKER_SLOT_SIZE = 18
@@ -92,6 +95,5 @@ MENU_CONTROLS = [
     ControlEntry("melee_attack", "Melee"),
     ControlEntry("toggle_vision", "NPC vision"),
     ControlEntry("pause", "Menu", extra_actions=("menu_back",)),
-    ControlEntry("restart", "Restart"),
     ControlEntry("exit_to_menu", "Main menu"),
 ]

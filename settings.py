@@ -30,7 +30,6 @@ KEY_BINDINGS = {
     "shoot": ["k", MOUSE_LEFT],
     "melee_attack": ["l", MOUSE_RIGHT],
     "pause": ["p"],
-    "restart": ["r"],
     "menu_up": ["w", "up"],
     "menu_down": ["s", "down"],
     "menu_select": ["return", "space"],

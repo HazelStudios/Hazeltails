@@ -15,15 +15,31 @@ from system.settings import COLLISION_CELL_SIZE
 from system.spatial_grid import SpatialGrid
 from ui.canvas import UICanvas
 from ui.controls_menu import ControlsMenu
-from ui.game_over import GameOverScreen
+from ui.end_screen import EndScreen
 from ui.hud import PlayerHUD
-from ui.settings import MENU_PAUSES_GAME, UI_SCALE
+from ui.menu import MenuItem
+from ui.settings import (
+    GAME_OVER_RETRY_LABEL,
+    GAME_OVER_TITLE,
+    GAME_OVER_TITLE_COLOR,
+    MENU_PAUSES_GAME,
+    UI_SCALE,
+    WIN_NEXT_LABEL,
+    WIN_TITLE,
+    WIN_TITLE_COLOR,
+)
 from world.level import Level
 from world.levels import LevelEntry
 
 
 class LevelScene(Scene):
-    def __init__(self, entry: LevelEntry, weapon: WeaponEntry, on_exit: Callable[[], None]):
+    def __init__(
+        self,
+        entry: LevelEntry,
+        weapon: WeaponEntry,
+        on_exit: Callable[[], None],
+        on_next: Callable[[], None] | None,  # None: this is the last level
+    ):
         self.level = Level(entry.path)
         self.on_exit = on_exit
         self.projectile_manager = ProjectileManager(PROJECTILE_POOL_SIZE, COLLISION_CELL_SIZE)
@@ -37,7 +53,10 @@ class LevelScene(Scene):
         self.ui_canvas = UICanvas(WINDOW_SIZE, UI_SCALE)
         self.hud = PlayerHUD(ammo_icon_path=weapon.icon)
         self.controls_menu = ControlsMenu()
-        self.game_over = GameOverScreen(self.reset, on_exit)
+        retry = MenuItem(GAME_OVER_RETRY_LABEL, self.reset)
+        next_level = MenuItem(WIN_NEXT_LABEL, on_next, enabled=on_next is not None)
+        self.game_over = EndScreen(GAME_OVER_TITLE, GAME_OVER_TITLE_COLOR, retry, on_exit)
+        self.win = EndScreen(WIN_TITLE, WIN_TITLE_COLOR, next_level, on_exit)
         self.show_vision = False
         self.paused = False
         self.reset()
@@ -53,7 +72,7 @@ class LevelScene(Scene):
         ]
         self.input_handler.clear()
         self.death_timer = 0.0
-        self.game_over.close()
+        self.end_screen: EndScreen | None = None  # the one that is open
         self.camera.follow(self.player.rect)
 
     def set_menu_open(self, is_open):
@@ -61,18 +80,20 @@ class LevelScene(Scene):
         self.paused = is_open and MENU_PAUSES_GAME
         self.input_handler.clear()
 
+    def show_end_screen(self, screen: EndScreen):
+        self.set_menu_open(False)
+        screen.open()
+        self.end_screen = screen
+
     def handle_event(self, event):
-        if self.game_over.is_open:
-            self.game_over.handle_event(event)
+        if self.end_screen is not None:
+            self.end_screen.handle_event(event)
         elif event == FOCUS_LOST:
             self.set_menu_open(True)
         elif event in KEY_BINDINGS["pause"] or event in KEY_BINDINGS["menu_back"]:
             self.set_menu_open(not self.controls_menu.is_open)
         elif self.controls_menu.is_open and event in KEY_BINDINGS["exit_to_menu"]:
             self.on_exit()
-        elif event in KEY_BINDINGS["restart"]:
-            self.set_menu_open(False)
-            self.reset()
         elif event in KEY_BINDINGS["toggle_vision"]:
             self.show_vision = not self.show_vision
         elif not self.paused:
@@ -83,7 +104,7 @@ class LevelScene(Scene):
         return [entity for entity in [self.player, *self.npcs] if entity.is_alive]
 
     def update(self, dt):
-        if self.paused or self.game_over.is_open:
+        if self.paused or self.end_screen is not None:
             return
         # Melee swings happen inside player.update, so the grid must be ready before it
         self.melee_targets.clear()
@@ -103,12 +124,11 @@ class LevelScene(Scene):
         if not self.player.is_alive:
             self.death_timer += dt
             if self.death_timer >= PLAYER_GAME_OVER_DELAY:
-                self.set_menu_open(False)
-                self.game_over.open()
+                self.show_end_screen(self.game_over)
         elif self.player.rect.top > self.level.bounds.bottom:
             self.respawn_player()
         elif self.at_ending():
-            self.on_exit()
+            self.show_end_screen(self.win)
         self.camera.follow(self.player.rect)
 
     def at_ending(self) -> bool:
@@ -143,6 +163,7 @@ class LevelScene(Scene):
         self.ui_canvas.clear()
         hud_area = self.hud.draw(self.ui_canvas.surface, self.player)
         self.controls_menu.draw(self.ui_canvas.surface)
-        self.game_over.draw(self.ui_canvas.surface)
-        full_screen = self.controls_menu.is_open or self.game_over.is_open
+        if self.end_screen is not None:
+            self.end_screen.draw(self.ui_canvas.surface)
+        full_screen = self.controls_menu.is_open or self.end_screen is not None
         self.ui_canvas.present(surface, None if full_screen else hud_area)

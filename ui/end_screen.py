@@ -9,13 +9,10 @@ from ui.divider import build_divider
 from ui.menu import Menu, MenuItem
 from ui.menu_block import draw_menu_block
 from ui.settings import (
-    GAME_OVER_INPUT_DELAY,
-    GAME_OVER_MAIN_MENU_LABEL,
-    GAME_OVER_OVERLAY_ALPHA,
-    GAME_OVER_RETRY_LABEL,
-    GAME_OVER_TITLE,
-    GAME_OVER_TITLE_COLOR,
-    GAME_OVER_TITLE_FONT_SIZE,
+    END_SCREEN_INPUT_DELAY,
+    END_SCREEN_MAIN_MENU_LABEL,
+    END_SCREEN_OVERLAY_ALPHA,
+    END_SCREEN_TITLE_FONT_SIZE,
     HAZELNUT_ICON_PATH,
     MENU_DIVIDER_PADDING,
     UI_FONT_PATH,
@@ -25,34 +22,27 @@ from ui.settings import (
 from ui.text import shadowed_text
 
 
-class GameOverScreen:
-    """Title and entries between two dividers, over the dimmed level"""
+class EndScreen:
+    """Game over or win: title and entries between two dividers, over the dimmed level"""
 
-    def __init__(self, on_retry: Callable[[], None], on_main_menu: Callable[[], None]):
+    def __init__(
+        self, title: str, color: tuple[int, int, int], first_item: MenuItem, on_main_menu: Callable[[], None]
+    ):
         self.on_main_menu = on_main_menu
-        self.on_retry = on_retry
-        self.menu = Menu(GAME_OVER_TITLE, [
-            MenuItem(GAME_OVER_RETRY_LABEL, on_retry),
-            MenuItem(GAME_OVER_MAIN_MENU_LABEL, on_main_menu),
-        ])
-        font = pygame.font.Font(UI_FONT_PATH, GAME_OVER_TITLE_FONT_SIZE)
-        self.title = shadowed_text(font, GAME_OVER_TITLE, GAME_OVER_TITLE_COLOR)
+        self.menu = Menu(title, [first_item, MenuItem(END_SCREEN_MAIN_MENU_LABEL, on_main_menu)])
+        font = pygame.font.Font(UI_FONT_PATH, END_SCREEN_TITLE_FONT_SIZE)
+        self.title = shadowed_text(font, title, color)
         self.divider = build_divider(self.menu.width + 2 * MENU_DIVIDER_PADDING, load_image(HAZELNUT_ICON_PATH))
         self.overlay = pygame.Surface((WINDOW_SIZE[0] // UI_SCALE, WINDOW_SIZE[1] // UI_SCALE), pygame.SRCALPHA)
-        self.overlay.fill((*UI_OUTLINE_COLOR, GAME_OVER_OVERLAY_ALPHA))
-        self.is_open = False
+        self.overlay.fill((*UI_OUTLINE_COLOR, END_SCREEN_OVERLAY_ALPHA))
         self.opened_at = 0.0
 
     def open(self) -> None:
-        self.menu.index = 0
-        self.is_open = True
+        self.menu.select_first()
         self.opened_at = time.monotonic()
 
-    def close(self) -> None:
-        self.is_open = False
-
     def handle_event(self, event: str) -> None:
-        if time.monotonic() - self.opened_at < GAME_OVER_INPUT_DELAY:
+        if time.monotonic() - self.opened_at < END_SCREEN_INPUT_DELAY:
             return
         if event in KEY_BINDINGS["menu_up"]:
             self.menu.move(-1)
@@ -62,11 +52,7 @@ class GameOverScreen:
             self.menu.activate()
         elif event in KEY_BINDINGS["menu_back"]:
             self.on_main_menu()
-        elif event in KEY_BINDINGS["restart"]:
-            self.on_retry()
 
     def draw(self, surface: pygame.Surface) -> None:
-        if not self.is_open:
-            return
         surface.blit(self.overlay, (0, 0))
         draw_menu_block(surface, self.title, self.divider, self.menu)
