@@ -1,13 +1,13 @@
 from dataclasses import dataclass
 from typing import ClassVar
 
-import pygame
+from system.geometry import Rect
 
 
 @dataclass(frozen=True, eq=False)
 class WorldObject:
     """Static piece of the level"""
-    rect: pygame.Rect
+    rect: Rect
     surface: str
     solid: ClassVar[bool] = True
 
@@ -21,11 +21,16 @@ class Platform(WorldObject):
     solid = False
 
 
+class Barrier(WorldObject):
+    """Solid until the guards of the level are defeated"""
+
+
 @dataclass(frozen=True)
 class NPCSpawn:
     kind: str
     position: tuple[int, int]
     facing: int = 1
+    guard: bool = False  # has to be defeated to open the barriers
 
     def __post_init__(self):
         if self.facing not in (1, -1):

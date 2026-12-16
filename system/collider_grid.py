@@ -1,5 +1,4 @@
-import pygame
-
+from system.geometry import Rect
 from system.spatial_grid import SpatialGrid
 from world.objects import WorldObject
 
@@ -12,6 +11,6 @@ class ColliderGrid:
         for index, item in enumerate(objects):
             self.grid.insert(index, item.rect)
 
-    def near(self, rect: pygame.Rect) -> list[WorldObject]:
+    def near(self, rect: Rect) -> list[WorldObject]:
         """Objects in the cells rect overlaps, in list order"""
         return [self.objects[index] for index in sorted(set(self.grid.query(rect)))]

@@ -1,16 +1,15 @@
 from typing import Protocol
 
-import pygame
-
 from system.collider_grid import ColliderGrid
+from system.geometry import Rect, Vector2
 from system.settings import COLLISION_QUERY_MARGIN, GRAVITY, MAX_FALL_SPEED
 from world.objects import WorldObject
 
 
 class KinematicBody(Protocol):
-    position: pygame.Vector2
-    velocity: pygame.Vector2
-    rect: pygame.Rect
+    position: Vector2
+    velocity: Vector2
+    rect: Rect
     on_ground: bool
 
 
@@ -19,13 +18,13 @@ def next_velocity_y(velocity_y: float, dt: float) -> float:
     return min(velocity_y + GRAVITY * dt, MAX_FALL_SPEED)
 
 
-def swept_rect(body: KinematicBody, dt: float) -> pygame.Rect:
+def swept_rect(body: KinematicBody, dt: float) -> Rect:
     """Area the body can touch during its next move_and_collide"""
     velocity_y = next_velocity_y(body.velocity.y, dt)
-    moved = body.rect.copy()
-    moved.x = round(body.position.x + body.velocity.x * dt)
-    moved.y = round(body.position.y + velocity_y * dt)
-    return body.rect.union(moved).inflate(2 * COLLISION_QUERY_MARGIN, 2 * COLLISION_QUERY_MARGIN)
+    x = round(body.position.x + body.velocity.x * dt)
+    y = round(body.position.y + velocity_y * dt)
+    moved = Rect(x, y, body.rect.width, body.rect.height)
+    return body.rect.union(moved).grow(COLLISION_QUERY_MARGIN)
 
 
 def move_in(body: KinematicBody, dt: float, colliders: ColliderGrid) -> None:
@@ -43,9 +42,9 @@ def move_and_collide(body: KinematicBody, dt: float, objects: list[WorldObject])
     for item in objects:
         if item.solid and body.rect.colliderect(item.rect):
             if body.velocity.x > 0:
-                body.rect.right = item.rect.left
+                body.rect.set_right(item.rect.left)
             elif body.velocity.x < 0:
-                body.rect.left = item.rect.right
+                body.rect.set_left(item.rect.right)
             else:
                 continue
             body.position.x = body.rect.x
@@ -61,10 +60,10 @@ def move_and_collide(body: KinematicBody, dt: float, objects: list[WorldObject])
             continue
         if body.rect.colliderect(item.rect):
             if body.velocity.y > 0:
-                body.rect.bottom = item.rect.top
+                body.rect.set_bottom(item.rect.top)
                 body.on_ground = True
             elif body.velocity.y < 0:
-                body.rect.top = item.rect.bottom
+                body.rect.set_top(item.rect.bottom)
             else:
                 continue
             body.position.y = body.rect.y

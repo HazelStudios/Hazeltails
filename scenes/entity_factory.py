@@ -1,5 +1,3 @@
-import pygame
-
 from entities.melee.melee_stats import MeleeStats
 from entities.melee.melee_weapon import MeleeWeapon
 from entities.melee.settings import (
@@ -24,6 +22,7 @@ from entities.projectile.flyweight import ProjectileFlyweightFactory
 from entities.projectile.manager import ProjectileManager
 from entities.projectile.weapon import Weapon
 from system.animation import Animator
+from system.geometry import Rect
 from system.pathfinding import PlatformNavGraph
 from system.spatial_grid import SpatialGrid
 from world.objects import NPCSpawn, WorldObject
@@ -31,27 +30,31 @@ from world.objects import NPCSpawn, WorldObject
 
 def standing_at(feet: tuple[int, int], size: tuple[int, int]) -> tuple[int, int]:
     """Top left corner of an entity of this size with its feet on that point"""
-    rect = pygame.Rect((0, 0), size)
-    rect.midbottom = feet
-    return rect.topleft
+    x, y = feet
+    width, height = size
+    rect = Rect(0, 0, width, height)
+    rect.set_midbottom(x, y)
+    return rect.x, rect.y
 
 
 class EntityFactory:
     """Builds the player and the NPCs of a level, with their weapons and shared data"""
 
-    def __init__(self, objects: list[WorldObject], projectile_manager: ProjectileManager, weapon: WeaponEntry):
+    def __init__(
+        self,
+        objects: list[WorldObject],
+        barriers: list[WorldObject],
+        projectile_manager: ProjectileManager,
+        weapon: WeaponEntry,
+    ):
         self.projectile_manager = projectile_manager
         self.weapon = weapon
         self.projectile_factory = ProjectileFlyweightFactory()
         npc_factory = NPCFlyweightFactory(list(NPC_TYPES.values()))
         self.npc_flyweights = {kind: npc_factory.get_flyweight(state) for kind, state in NPC_TYPES.items()}
-        stalker = self.npc_flyweights["stalker"]
-        self.nav_graph = PlatformNavGraph(
-            objects,
-            stalker.size,
-            stalker.movement.speed,
-            stalker.movement.jump_speed,
-        )
+        # Both are built while loading, it would stop the game if done when the barriers open
+        self.open_nav_graph = self._build_nav_graph(objects)
+        self.nav_graph = self._build_nav_graph(objects + barriers) if barriers else self.open_nav_graph
         self.melee_stats = MeleeStats(
             range=MELEE_ATTACK_RANGE,
             size=MELEE_ATTACK_SIZE,
@@ -62,6 +65,10 @@ class EntityFactory:
             offset=MELEE_ATTACK_OFFSET,
             damage=MELEE_ATTACK_DAMAGE,
         )
+
+    def _build_nav_graph(self, objects: list[WorldObject]) -> PlatformNavGraph:
+        stalker = self.npc_flyweights["stalker"]
+        return PlatformNavGraph(objects, stalker.size, stalker.movement.speed, stalker.movement.jump_speed)
 
     def build_player(
         self, feet: tuple[int, int], melee_targets: SpatialGrid, color: tuple[int, int, int] = PLAYER_COLOR

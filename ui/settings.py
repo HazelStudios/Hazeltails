@@ -1,6 +1,5 @@
 from dataclasses import dataclass
 
-from entities.player.constants import ACTION_JUMP
 from entities.player.settings import PLAYER_COLOR
 from settings import ASSETS_DIR
 
@@ -56,14 +55,17 @@ MENU_DIVIDER_ICON_GAP = 4  # empty space on each side of the divider icon
 GAME_TITLE_FONT_SIZE = 3 * UI_FONT_SIZE
 SCREEN_TITLE_FONT_SIZE = 2 * UI_FONT_SIZE
 
-# Game over screen
+# End screens
+END_SCREEN_TITLE_FONT_SIZE = 3 * UI_FONT_SIZE
+END_SCREEN_OVERLAY_ALPHA = 200  # 0 shows the level untouched, 255 hides it
+END_SCREEN_INPUT_DELAY = 0.4  # seconds keys are ignored after the screen opens
+END_SCREEN_MAIN_MENU_LABEL = "Main menu"
 GAME_OVER_TITLE = "Game Over"
-GAME_OVER_TITLE_FONT_SIZE = 3 * UI_FONT_SIZE
 GAME_OVER_TITLE_COLOR = HUD_HEALTH_COLOR
-GAME_OVER_OVERLAY_ALPHA = 200  # 0 shows the level untouched, 255 hides it
-GAME_OVER_INPUT_DELAY = 0.4  # seconds keys are ignored after the screen opens
 GAME_OVER_RETRY_LABEL = "Retry"
-GAME_OVER_MAIN_MENU_LABEL = "Main menu"
+WIN_TITLE = "You Win"
+WIN_TITLE_COLOR = (62, 137, 72)
+WIN_NEXT_LABEL = "Next level"
 
 # Weapon picker
 PICKER_SLOT_SIZE = 18
@@ -82,18 +84,16 @@ PICKER_HINT_COLOR = (170, 156, 126)
 class ControlEntry:
     action: str  # key of KEY_BINDINGS
     label: str
-    extra_inputs: tuple[str, ...] = ()  # inputs that are not in KEY_BINDINGS
     extra_actions: tuple[str, ...] = ()  # other keys of KEY_BINDINGS that do the same
 
 
 MENU_CONTROLS = [
     ControlEntry("move_left", "Move left"),
     ControlEntry("move_right", "Move right"),
-    ControlEntry(ACTION_JUMP, "Jump"),
-    ControlEntry("shoot", "Shoot", ("mouse1",)),
-    ControlEntry("melee_attack", "Melee", ("mouse2",)),
+    ControlEntry("jump", "Jump"),
+    ControlEntry("shoot", "Shoot"),
+    ControlEntry("melee_attack", "Melee"),
     ControlEntry("toggle_vision", "NPC vision"),
     ControlEntry("pause", "Menu", extra_actions=("menu_back",)),
-    ControlEntry("restart", "Restart"),
     ControlEntry("exit_to_menu", "Main menu"),
 ]

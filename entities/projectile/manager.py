@@ -1,6 +1,5 @@
-import pygame
-
 from entities.projectile.pool import ProjectilePool
+from system.geometry import Rect
 from system.spatial_grid import SpatialGrid
 
 
@@ -13,7 +12,7 @@ class ProjectileManager:
         self.obstacles = SpatialGrid(cell_size) # Static obstacles
         self.targets = SpatialGrid(cell_size) # Dynamic targets, like players and enemies
 
-    def set_obstacles(self, obstacles: list[pygame.Rect]):
+    def set_obstacles(self, obstacles: list[Rect]):
         self.obstacles.clear()
         for rect in obstacles:
             self.obstacles.insert(rect, rect)

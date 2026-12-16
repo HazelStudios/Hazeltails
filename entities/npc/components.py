@@ -1,10 +1,9 @@
-import pygame
-
 from entities.npc.settings import (
     NPC_LAUNCH_TOLERANCE_X,
     NPC_WAYPOINT_TOLERANCE_X,
     NPC_WAYPOINT_TOLERANCE_Y,
 )
+from system.geometry import Rect, Vector2
 from system.settings import NAV_EDGE_WAYPOINT_TOLERANCE_X, NAV_STEER_TOLERANCE_X
 from system.pathfinding import PathAction, PlatformNavGraph, Waypoint
 
@@ -12,12 +11,12 @@ from system.pathfinding import PathAction, PlatformNavGraph, Waypoint
 class Perception:
     """What an NPC knows about its target: sight, last known spot and hits taken"""
 
-    def __init__(self, owner, target, vision_size: tuple[int, int], obstacles: list[pygame.Rect]):
+    def __init__(self, owner, target, vision_size: tuple[int, int], obstacles: list[Rect]):
         self.owner = owner
         self.target = target
         self.vision_size = vision_size
         self.obstacles = obstacles  # geometry that blocks the line of sight
-        self.last_seen = pygame.Vector2()  # where the target last stood in sight
+        self.last_seen = (0, 0)  # where the target last stood in sight
         self.heading_to_last_seen = False
         self.lost_timer: float = 0.0  # time since the target was last seen
         self.hit_side: int = 0  # side the last hit came from, 1 for right and -1 for left
@@ -27,13 +26,15 @@ class Perception:
     def has_target(self) -> bool:
         return self.target is not None and self.target.is_alive
 
-    def vision_rect(self) -> pygame.Rect:
+    def vision_rect(self) -> Rect:
         """World rect in front of the owner where it notices its target"""
-        rect = pygame.Rect((0, 0), self.vision_size)
+        width, height = self.vision_size
+        rect = Rect(0, 0, width, height)
+        rect.set_center(self.owner.rect.centerx, self.owner.rect.centery)
         if self.owner.facing > 0:
-            rect.midleft = self.owner.rect.center
+            rect.set_left(self.owner.rect.centerx)
         else:
-            rect.midright = self.owner.rect.center
+            rect.set_right(self.owner.rect.centerx)
         return rect
 
     def can_see_target(self) -> bool:
@@ -45,7 +46,7 @@ class Perception:
 
     def _clear_line(self, point: tuple[int, int]) -> bool:
         eye = self.owner.rect.center
-        return not any(obstacle.clipline(eye, point) for obstacle in self.obstacles)
+        return not any(obstacle.collideline(eye, point) for obstacle in self.obstacles)
 
     def notice_hit(self, side: int):
         self.hit_side = side
@@ -57,7 +58,7 @@ class Perception:
         if visible:
             self.lost_timer = 0.0
             if self.target.on_ground:
-                self.last_seen.update(self.target.rect.midbottom)
+                self.last_seen = self.target.rect.midbottom
                 self.heading_to_last_seen = True
             return
 
@@ -66,9 +67,9 @@ class Perception:
             self.heading_to_last_seen = False
             self.lost_timer = 0.0
 
-    def _owner_is_at(self, spot: pygame.Vector2) -> bool:
+    def _owner_is_at(self, spot: tuple[int, int]) -> bool:
         x, y = self.owner.rect.midbottom
-        return abs(spot.x - x) <= self.owner.rect.width and abs(spot.y - y) <= NPC_WAYPOINT_TOLERANCE_Y
+        return abs(spot[0] - x) <= self.owner.rect.width and abs(spot[1] - y) <= NPC_WAYPOINT_TOLERANCE_Y
 
 
 class PathFollower:
@@ -97,7 +98,7 @@ class PathFollower:
             return True
 
         waypoint = self.path[0]
-        foot = pygame.Vector2(owner.rect.midbottom)
+        foot = Vector2(owner.rect.centerx, owner.rect.bottom)
 
         dx = waypoint.position.x - foot.x
         dy = waypoint.position.y - foot.y

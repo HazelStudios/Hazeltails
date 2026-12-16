@@ -19,6 +19,8 @@ from system.camera import Camera
 from system.sprite_sheet import SpriteSet
 from world.level import Level
 from world.levels import LevelEntry
+from world.objects import Barrier
+from world.settings import BARRIER_SPRITE_PATH, ENDING_SPRITE_PATH, TILE_SIZE
 from world.terrain import build_terrain
 
 
@@ -39,9 +41,10 @@ class LevelRenderer:
         self.flash_color = tuple(channel * alpha // 255 for channel in (red, green, blue))
         self.sprite_sets: dict[tuple, SpriteSet] = {}  # by directory and color
         self.world: pygame.Surface | None = None
+        self.barrier_tile = pygame.image.load(BARRIER_SPRITE_PATH).convert_alpha()
 
     def load_world(self, level: Level, entry: LevelEntry):
-        """Load sky, background and terrain"""
+        """Load sky, background, terrain and ending"""
         self.world = pygame.Surface(level.bounds.size).convert()
         self.world.fill(entry.sky_color)  # remove with the None check when every level has a background
         if entry.background is not None:
@@ -50,6 +53,7 @@ class LevelRenderer:
                 raise ValueError(f"{entry.background} is {background.get_size()}, expected {level.bounds.size}")
             self.world.blit(background, (0, 0))
         self.world.blit(build_terrain(level.bounds, level.objects), (0, 0))
+        self.world.blit(pygame.image.load(ENDING_SPRITE_PATH), level.ending.rect)
 
     def load_sprites(self, player: Hazel, npcs: list[NPC]):
         """Load sprites with the level"""
@@ -63,7 +67,16 @@ class LevelRenderer:
 
     def draw_world(self, surface: pygame.Surface) -> None:
         """Only the part of the world on screen is copied"""
-        surface.blit(self.world, (0, 0), self.camera.view())
+        surface.blit(self.world, (0, 0), self.camera.view)
+
+    def draw_barriers(self, surface: pygame.Surface, barriers: list[Barrier]) -> None:
+        for barrier in barriers:
+            if not self.camera.sees(barrier.rect):
+                continue
+            area = self.camera.apply(barrier.rect)
+            for x in range(area.left, area.right, TILE_SIZE):
+                for y in range(area.top, area.bottom, TILE_SIZE):
+                    surface.blit(self.barrier_tile, (x, y))
 
     def draw_npc(self, surface: pygame.Surface, npc: NPC, show_vision: bool) -> None:
         flyweight = npc.flyweight
