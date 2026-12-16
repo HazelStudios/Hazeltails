@@ -14,5 +14,5 @@ class LevelEntry:
 LEVELS = [
     LevelEntry("Level 1", LEVELS_DIR / "level_1.png", DAY_SKY_COLOR),
     LevelEntry("Level 2", LEVELS_DIR / "level_2.png", NIGHT_SKY_COLOR, BACKGROUNDS_DIR / "level_2.png"),
-    LevelEntry("Level 3", LEVELS_DIR / "level_3.png", NIGHT_SKY_COLOR),
+    LevelEntry("Level 3", LEVELS_DIR / "level_3.png", NIGHT_SKY_COLOR, BACKGROUNDS_DIR / "level_3.png"),
 ]
