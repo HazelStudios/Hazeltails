@@ -104,10 +104,10 @@ class Rect:
     def colliderect(self, other: "Rect") -> bool:
         """Boxes that only touch do not collide"""
         return (
-            self.left < other.right
-            and other.left < self.right
-            and self.top < other.bottom
-            and other.top < self.bottom
+            self.x < other.x + other.width
+            and other.x < self.x + self.width
+            and self.y < other.y + other.height
+            and other.y < self.y + self.height
         )
 
     def collideany(self, others: list["Rect"]) -> bool:

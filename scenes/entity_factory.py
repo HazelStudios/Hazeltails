@@ -53,8 +53,9 @@ class EntityFactory:
         npc_factory = NPCFlyweightFactory(list(NPC_TYPES.values()))
         self.npc_flyweights = {kind: npc_factory.get_flyweight(state) for kind, state in NPC_TYPES.items()}
         # Both are built while loading, it would stop the game if done when the barriers open
-        self.open_nav_graph = self._build_nav_graph(objects)
-        self.nav_graph = self._build_nav_graph(objects + barriers) if barriers else self.open_nav_graph
+        known_jumps: dict[tuple, bool] = {}
+        self.open_nav_graph = self._build_nav_graph(objects, known_jumps)
+        self.nav_graph = self._build_nav_graph(objects + barriers, known_jumps) if barriers else self.open_nav_graph
         self.melee_stats = MeleeStats(
             range=MELEE_ATTACK_RANGE,
             size=MELEE_ATTACK_SIZE,
@@ -66,9 +67,10 @@ class EntityFactory:
             damage=MELEE_ATTACK_DAMAGE,
         )
 
-    def _build_nav_graph(self, objects: list[WorldObject]) -> PlatformNavGraph:
+    def _build_nav_graph(self, objects: list[WorldObject], known_jumps: dict[tuple, bool]) -> PlatformNavGraph:
         stalker = self.npc_flyweights["stalker"]
-        return PlatformNavGraph(objects, stalker.size, stalker.movement.speed, stalker.movement.jump_speed)
+        movement = stalker.movement
+        return PlatformNavGraph(objects, stalker.size, movement.speed, movement.jump_speed, known_jumps)
 
     def build_player(
         self, feet: tuple[int, int], melee_targets: SpatialGrid, color: tuple[int, int, int] = PLAYER_COLOR

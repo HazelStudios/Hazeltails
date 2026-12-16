@@ -59,13 +59,13 @@ SCREEN_TITLE_FONT_SIZE = 2 * UI_FONT_SIZE
 END_SCREEN_TITLE_FONT_SIZE = 3 * UI_FONT_SIZE
 END_SCREEN_OVERLAY_ALPHA = 200  # 0 shows the level untouched, 255 hides it
 END_SCREEN_INPUT_DELAY = 0.4  # seconds keys are ignored after the screen opens
-END_SCREEN_MAIN_MENU_LABEL = "Main menu"
+END_SCREEN_MAIN_MENU_LABEL = "Main Menu"
 GAME_OVER_TITLE = "Game Over"
 GAME_OVER_TITLE_COLOR = HUD_HEALTH_COLOR
 GAME_OVER_RETRY_LABEL = "Retry"
 WIN_TITLE = "You Win"
 WIN_TITLE_COLOR = (62, 137, 72)
-WIN_NEXT_LABEL = "Next level"
+WIN_NEXT_LABEL = "Next Level"
 
 # Weapon picker
 PICKER_SLOT_SIZE = 18

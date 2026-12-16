@@ -44,14 +44,12 @@ class LevelRenderer:
         self.barrier_tile = pygame.image.load(BARRIER_SPRITE_PATH).convert_alpha()
 
     def load_world(self, level: Level, entry: LevelEntry):
-        """Load sky, background, terrain and ending"""
+        """Load background, terrain and ending"""
         self.world = pygame.Surface(level.bounds.size).convert()
-        self.world.fill(entry.sky_color)  # remove with the None check when every level has a background
-        if entry.background is not None:
-            background = pygame.image.load(entry.background)
-            if background.get_size() != level.bounds.size:
-                raise ValueError(f"{entry.background} is {background.get_size()}, expected {level.bounds.size}")
-            self.world.blit(background, (0, 0))
+        background = pygame.image.load(entry.background)
+        if background.get_size() != level.bounds.size:
+            raise ValueError(f"{entry.background} is {background.get_size()}, expected {level.bounds.size}")
+        self.world.blit(background, (0, 0))
         self.world.blit(build_terrain(level.bounds, level.objects), (0, 0))
         self.world.blit(pygame.image.load(ENDING_SPRITE_PATH), level.ending.rect)
 

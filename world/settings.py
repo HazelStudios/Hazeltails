@@ -1,9 +1,5 @@
 from settings import ASSETS_DIR, DATA_DIR
 
-# remove the sky colors when every level has a background
-DAY_SKY_COLOR = (139, 190, 214)
-NIGHT_SKY_COLOR = (26, 32, 44)
-
 LEVELS_DIR = DATA_DIR / "levels"
 BACKGROUNDS_DIR = ASSETS_DIR / "backgrounds"
 TILE_SIZE = 32  # world pixels for each pixel of a level bitmap

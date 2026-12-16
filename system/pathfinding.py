@@ -4,10 +4,14 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import Optional
 from settings import FIXED_DT
+from system.collider_grid import ColliderGrid
 from system.geometry import Rect, Vector2
 from system.physics import move_and_collide
 from system.settings import (
+    COLLISION_CELL_SIZE,
+    COLLISION_QUERY_MARGIN,
     GRAVITY,
+    MAX_FALL_SPEED,
     NAV_FALL_PAST_TARGET_TOLERANCE,
     NAV_LANDING_TOLERANCE_FACTOR,
     NAV_LEVEL_TOLERANCE_Y,
@@ -54,11 +58,14 @@ class PlatformNavGraph:
         entity_size: tuple[int, int],
         speed: float,
         jump_speed: float,
+        known_jumps: dict[tuple, bool],  # shared by the graphs of a level
     ):
         self.entity_width, self.entity_height = entity_size
         self.speed = speed
         self.jump_speed = jump_speed
+        self.known_jumps = known_jumps
         self.objects = objects
+        self.grid = ColliderGrid(objects, COLLISION_CELL_SIZE)
         self.ground = [item.rect for item in objects if item.solid]  # walls included
         self.walkable = self._find_walkable()
         self.nodes: list[Vector2] = []
@@ -121,7 +128,24 @@ class PlatformNavGraph:
         flight_time = (launch_speed + math.sqrt(launch_speed ** 2 + 2 * GRAVITY * dy)) / GRAVITY
         return self.speed * flight_time + NAV_WAYPOINT_STEP * NAV_LANDING_TOLERANCE_FACTOR
 
-    def _can_reach(
+    def _flight_area(self, start: Vector2, target: Vector2, launch_speed: float) -> Rect:
+        """Everything the body can touch before jump simulation ends"""
+        jump_height = launch_speed ** 2 / (2 * GRAVITY)
+        left = round(min(start.x, target.x)) - self.entity_width
+        right = round(max(start.x, target.x)) + self.entity_width
+        top = round(start.y - jump_height) - self.entity_height
+        bottom = round(max(start.y, target.y) + NAV_FALL_PAST_TARGET_TOLERANCE + MAX_FALL_SPEED * FIXED_DT)
+        return Rect(left, top, right - left, bottom - top).grow(COLLISION_QUERY_MARGIN)
+
+    def _can_reach(self, start: Vector2, target: Vector2, launch_speed: float) -> bool:
+        """The same jump simulated only once"""
+        nearby = self.grid.near(self._flight_area(start, target, launch_speed))
+        jump = (start.x, start.y, target.x, target.y, launch_speed, *nearby)
+        if jump not in self.known_jumps:
+            self.known_jumps[jump] = self._simulate_jump(start, target, launch_speed, nearby)
+        return self.known_jumps[jump]
+
+    def _simulate_jump(
         self,
         start: Vector2,
         target: Vector2,
@@ -166,13 +190,6 @@ class PlatformNavGraph:
         is_right_edge_a = abs(a.x - (plat_a.right - half_w)) <= 4
         is_edge_a = is_left_edge_a or is_right_edge_a
 
-        # Filter only objects within jump reach so simulation stays fast on huge maps
-        reach_margin = NAV_MAX_REACH_X + self.entity_width
-        nearby = [
-            item for item in self.objects
-            if item.rect.right >= a.x - reach_margin and item.rect.left <= a.x + reach_margin
-        ]
-
         node_edges: list[tuple[int, float, PathAction]] = []
 
         for j, b in enumerate(self.nodes):
@@ -198,7 +215,7 @@ class PlatformNavGraph:
                     valid_left_drop = is_left_edge_a and b.x <= (plat_a.left - drop_clearance)
                     valid_right_drop = is_right_edge_a and b.x >= (plat_a.right + drop_clearance)
                     in_range = dx <= self._max_travel(dy, 0.0)
-                    if (valid_left_drop or valid_right_drop) and in_range and self._can_reach(a, b, 0.0, nearby):
+                    if (valid_left_drop or valid_right_drop) and in_range and self._can_reach(a, b, 0.0):
                         node_edges.append((j, a.distance_to(b) + 15.0, PathAction.DROP))
                 continue
 
@@ -212,7 +229,7 @@ class PlatformNavGraph:
 
             slack = NAV_EDGE_WAYPOINT_TOLERANCE_X
             if all(
-                self._can_reach(Vector2(a.x + offset, a.y), b, self.jump_speed, nearby)
+                self._can_reach(Vector2(a.x + offset, a.y), b, self.jump_speed)
                 for offset in (-slack, 0, slack)
             ):
                 cost = math.hypot(dx, dy * 1.3) + 30.0

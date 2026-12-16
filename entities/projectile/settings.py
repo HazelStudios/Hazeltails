@@ -23,7 +23,7 @@ PINECONE = {
 HAZELNUT_WEAPON = {
     "name": "Hazelnut shooter",
     "icon": ASSETS_DIR / "ui" / "hazelnut.png",
-    "max_ammo": 8,
+    "max_ammo": 6,
     "projectile": {**HAZELNUT, "damage": 4, "cooldown": 0.60, "ammo_replenish": 2},
 }
 PINECONE_WEAPON = {
