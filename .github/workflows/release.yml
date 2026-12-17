@@ -1,0 +1,60 @@
+name: Windows installer
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md"]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  VERSION: 0.1.${{ github.run_number }}
+
+jobs:
+  installer:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt pyinstaller==6.22.3
+
+      - name: Build the game
+        run: >
+          pyinstaller --noconfirm --windowed --name Hazeltails
+          --icon installer/hazeltails.ico
+          --add-data "assets;assets"
+          --add-data "data;data"
+          main.py
+
+      - name: Build the installer
+        run: '& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=$env:VERSION" installer\hazeltails.iss'
+
+      - name: Keep the installer for testing
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v7
+        with:
+          name: HazeltailsSetup
+          path: dist/HazeltailsSetup.exe
+
+      - name: Publish the release
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "v$env:VERSION" dist/HazeltailsSetup.exe
+          --target "$env:GITHUB_SHA"
+          --title "Hazeltails $env:VERSION"
+          --latest
+          --generate-notes
