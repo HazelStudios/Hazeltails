@@ -32,8 +32,12 @@ KEY_BINDINGS = {
     "pause": ["p"],
     "menu_up": ["w", "up"],
     "menu_down": ["s", "down"],
+    "menu_left": ["a", "left"],
+    "menu_right": ["d", "right"],
     "menu_select": ["return", "space"],
     "menu_back": ["escape"],
+    "text_submit": ["return", "enter"],
+    "text_erase": ["backspace"],
     "change_weapon": ["z"],
     "exit_to_menu": ["return"],  # inside a level, only while the controls panel is open
 }

@@ -79,6 +79,59 @@ PICKER_UNAVAILABLE_ALPHA = 150  # the background shows through the slots that ca
 PICKER_UNAVAILABLE_MARK = "?"
 PICKER_HINT_COLOR = (170, 156, 126)
 
+# Multiplayer menu
+MENU_MESSAGE_COLOR = HUD_HEALTH_COLOR
+MENU_MESSAGE_BOTTOM = 62  # from the bottom of the screen, under the entries
+
+# Room screen
+ROOM_MARGIN = 8  # from the top and side edges
+ROOM_CODE_FONT_SIZE = 2 * UI_FONT_SIZE
+ROOM_CODE_TOP = 26  # below the back entry
+ROOM_CARD_SIZE = (192, 88)
+ROOM_CARD_GAP = 16
+ROOM_CARD_TOP = 60
+ROOM_CARD_COLOR = (*PICKER_SLOT_COLOR, 215)
+ROOM_CARD_BORDER_COLOR = PICKER_BORDER_COLOR
+ROOM_CARD_LOCAL_COLOR = (99, 199, 77)  # frame of the player at this screen
+ROOM_CARD_BORDER = 2
+ROOM_CARD_TITLE_TOP = 10  # rows inside a card, from its top
+ROOM_CARD_WEAPON_TOP = 32  # the waiting text of an empty slot
+ROOM_CARD_ICON_TOP = 36
+ROOM_CARD_ICON_SCALE = 2  # whole numbers keep the pixel art sharp
+ROOM_LEVEL_TOP = 182
+ROOM_START_TOP = 206
+ROOM_BACK_LABEL = "Back"
+ROOM_START_LABEL = "Start"
+ROOM_LEVEL_LABEL = "Level: {name}"
+ROOM_PLAYER_LABEL = "Player {number}"
+ROOM_WAITING_TEXT = "Waiting for player..."
+ROOM_UNKNOWN_NAME = PICKER_UNAVAILABLE_MARK  # weapon or level this version does not have
+
+# Join screen
+JOIN_TITLE = "Join room"
+JOIN_HINT = "Type the room code"
+JOIN_TITLE_TOP = 56
+JOIN_HINT_TOP = 96
+JOIN_FIELD_TOP = 116
+JOIN_ERROR_TOP = 160
+JOIN_WAITING_TEXT = "Waiting..."
+TEXT_INPUT_FONT_SIZE = 2 * UI_FONT_SIZE
+TEXT_INPUT_PADDING = 8
+TEXT_INPUT_COLOR = ROOM_CARD_COLOR
+TEXT_INPUT_BORDER_COLOR = PICKER_BORDER_COLOR
+TEXT_INPUT_BORDER = 1
+TEXT_INPUT_CURSOR = "_"
+TEXT_INPUT_BLINK_TIME = 0.5  # seconds the cursor stays on, then off
+
+# Multiplayer messages
+ROOM_HOSTING_ERROR = "Can't host on port {port}"
+ROOM_HOST_ADDRESS_ERROR = "Invalid {variable}"
+ROOM_INVALID_CODE = "Invalid room code"
+ROOM_UNREACHABLE = "Can't reach the host"
+ROOM_FULL = "Room is full"
+ROOM_HOST_LEFT = "The host left the room"
+ROOM_CONNECTION_LOST = "Connection lost"
+
 
 @dataclass(frozen=True)
 class ControlEntry:

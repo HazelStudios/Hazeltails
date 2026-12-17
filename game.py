@@ -19,22 +19,26 @@ class Game:
 
     def quit(self) -> None:
         self.running = False
+        self.scene.close()
 
     def run(self):
         self.running = True
         budget = 0.0
-        while self.running:
-            # Bound catch-up work after a stall or window drag.
-            frame_time = min(self.clock.tick(TARGET_FPS) / 1000.0, MAX_FRAME_TIME)
-            self.handle_events()
-            if not self.running:
-                break
+        try:
+            while self.running:
+                # Bound catch-up work after a stall or window drag.
+                frame_time = min(self.clock.tick(TARGET_FPS) / 1000.0, MAX_FRAME_TIME)
+                self.handle_events()
+                if not self.running:
+                    break
 
-            budget += frame_time
-            while budget >= FIXED_DT:
-                self.update(FIXED_DT)
-                budget -= FIXED_DT
-            self.render()
+                budget += frame_time
+                while budget >= FIXED_DT:
+                    self.update(FIXED_DT)
+                    budget -= FIXED_DT
+                self.render()
+        finally:
+            self.scene.close()
 
     def handle_events(self):
         for event in read_events():

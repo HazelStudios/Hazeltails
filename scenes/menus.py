@@ -2,10 +2,17 @@ from collections.abc import Callable
 from functools import partial
 
 from entities.player.weapons import Loadout
+from net import room_code
+from net.room_client import RoomClient
+from net.room_server import RoomServer
+from net.settings import BIND_HOST, HOST_IP_VARIABLE, LOOPBACK_ADDRESS, ROOM_PORT
 from scenes.base import Scene
+from scenes.join_scene import JoinScene
 from scenes.level_scene import LevelScene
 from scenes.menu_scene import MenuScene
+from scenes.room_scene import RoomScene
 from ui.menu import Menu, MenuItem
+from ui.settings import ROOM_HOST_ADDRESS_ERROR, ROOM_HOSTING_ERROR
 from world.levels import LEVELS
 
 ChangeScene = Callable[[Scene], None]
@@ -20,7 +27,7 @@ def main_menu(change_scene: ChangeScene, quit_game: Callable[[], None]) -> MenuS
 
     menu = Menu("Main menu", [
         MenuItem("Start Game", lambda: change_scene(level_select(change_scene, home, loadout))),
-        MenuItem("Multiplayer", enabled=False),
+        MenuItem("Multiplayer", lambda: change_scene(multiplayer_menu(change_scene, home, loadout))),
         MenuItem("Settings", enabled=False),
         MenuItem("Quit", quit_game),
     ])
@@ -36,3 +43,40 @@ def level_select(change_scene: ChangeScene, home: Callable[[], None], loadout: L
     menu = Menu("Select level", [MenuItem(level.name, partial(choose, index)) for index, level in enumerate(LEVELS)])
     return MenuScene(menu, home, loadout)
 
+
+def multiplayer_menu(change_scene: ChangeScene, home: Callable[[], None], loadout: Loadout) -> MenuScene:
+    scene: MenuScene
+
+    def back(message: str = ""):
+        scene.message = message
+        change_scene(scene)
+
+    def create():
+        try:
+            change_scene(host_room(loadout, back))
+        except ValueError:
+            back(ROOM_HOST_ADDRESS_ERROR.format(variable=HOST_IP_VARIABLE))
+        except OSError:
+            back(ROOM_HOSTING_ERROR.format(port=ROOM_PORT))
+
+    menu = Menu("Multiplayer", [
+        MenuItem("Create room", create),
+        MenuItem("Join room", lambda: change_scene(JoinScene(loadout, change_scene, back))),
+    ])
+    scene = MenuScene(menu, home, loadout)
+    return scene
+
+
+def host_room(loadout: Loadout, on_exit: Callable[[str], None]) -> RoomScene:
+    """Start the server on this computer and enter its room"""
+    code = room_code.encode(room_code.local_address(), ROOM_PORT)
+    server = RoomServer(BIND_HOST, ROOM_PORT)
+    server.start()
+    client = RoomClient()
+    try:
+        client.connect(LOOPBACK_ADDRESS, ROOM_PORT)
+    except OSError:
+        server.stop()
+        raise
+    client.send({"type": "create", "weapon": loadout.index})
+    return RoomScene(client, code, loadout, on_exit, server)
