@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Hazeltails
+Comment=A 2D pixel art platformer about Hazel
+Exec=Hazeltails
+Icon=hazeltails
+Categories=Game;
+Terminal=false

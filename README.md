@@ -3,7 +3,14 @@
 A 2D pixel art platformer about Hazel. Made with Python and pygame by Eduardo Romano and Filipe Viseu for the course Videogame Programming Topics at University of Aveiro.
 
 - **Download for Windows:** [HazeltailsSetup.exe](https://github.com/HazelStudios/Hazeltails/releases/latest/download/HazeltailsSetup.exe)
+- **Download for Linux (x86_64):** [Hazeltails-x86_64.AppImage](https://github.com/HazelStudios/Hazeltails/releases/latest/download/Hazeltails-x86_64.AppImage)
+- **Download for macOS (Apple Silicon):** [Hazeltails.dmg](https://github.com/HazelStudios/Hazeltails/releases/latest/download/Hazeltails.dmg)
 - **Web page:** https://hazelstudios.github.io/Hazeltails-web-page/
+
+## Install on Linux and macOS
+
+- **Linux:** make the file executable with `chmod +x Hazeltails-x86_64.AppImage`, then open it. Requires Ubuntu 22.04, Debian 12, Fedora 36 or newer, or another distribution with glibc 2.35 or newer.
+- **macOS:** open the disk image and drag Hazeltails to Applications. The app is not signed by an Apple developer account, so macOS blocks it the first time you open it. To allow it, go to System Settings > Privacy & Security and choose "Open Anyway". To play with a friend, also allow access to the local network when macOS asks.
 
 ## Run from source
 
@@ -11,7 +18,7 @@ Requires Python 3.13.
 
 ```
 python -m venv venv
-venv\Scripts\activate
+venv\Scripts\activate      # Linux and macOS: source venv/bin/activate
 pip install -r requirements.txt
 python main.py
 ```
