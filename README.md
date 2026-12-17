@@ -16,6 +16,10 @@ pip install -r requirements.txt
 python main.py
 ```
 
+## Credits
+
+Characters and art direction by us. Pixel art made from our own sketches and ideas with the help of AI tools (Gemini and Claude).
+
 ## License
 
 Hazeltails is free to download and play. You may modify it and build on it if you credit us, but not sell it or use it commercially, modified or not.
