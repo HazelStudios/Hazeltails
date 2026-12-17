@@ -16,6 +16,13 @@ from ui.settings import (
 from ui.text import shadowed_text
 
 
+def key_character(name: str) -> str:
+    """Upper case character a key name types, empty for the keys that type none; keypad digits count as digits"""
+    if len(name) == 3 and name[0] == "[" and name[1].isdigit() and name[2] == "]":
+        name = name[1] # numpad digits are like [1], [2], etc.
+    return name.upper() if len(name) == 1 else ""
+
+
 class TextInput:
     """One line of upper case text limited to an alphabet, shown in groups"""
 
@@ -37,14 +44,12 @@ class TextInput:
         return self.separator.join(
             self.text[start:start + self.group] for start in range(0, len(self.text), self.group))
 
-    def handle_event(self, event: pygame.event.Event) -> None:
-        if event.type != pygame.KEYDOWN:
-            return
-        if event.key in KEY_BINDINGS["text_erase"]:
+    def handle_event(self, event: str) -> None:
+        if event in KEY_BINDINGS["text_erase"]:
             self.text = self.text[:-1]
         else:
-            character = event.unicode.upper()
-            if len(character) == 1 and character in self.alphabet and len(self.text) < self.max_length:
+            character = key_character(event)
+            if character in self.alphabet and len(self.text) < self.max_length:
                 self.text += character
         self.blink = 0.0
 

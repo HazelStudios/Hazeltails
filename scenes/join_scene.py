@@ -18,6 +18,7 @@ from ui.settings import (
     JOIN_HINT_TOP,
     JOIN_TITLE,
     JOIN_TITLE_TOP,
+    JOIN_WAITING_TEXT,
     MENU_BACKGROUND_PATH,
     MENU_MESSAGE_COLOR,
     ROOM_FULL,
@@ -48,7 +49,9 @@ class JoinScene(Scene):
         self.on_exit = on_exit
         self.field = TextInput(ROOM_CODE_ALPHABET, ROOM_CODE_LENGTH, ROOM_CODE_GROUP, ROOM_CODE_SEPARATOR)
         self.client = RoomClient()
-        self.waiting: float | None = None  # seconds since the join was sent
+        self.waiting: float | None = None  # seconds since the join was sent, None while typing
+        self.target: tuple[str, int] | None = None  # address to connect to, once the waiting text is on screen
+        self.shown = False
         self.error = ""
         self.canvas = UICanvas(WINDOW_SIZE, UI_SCALE)
         self.background = pygame.transform.scale_by(load_image(MENU_BACKGROUND_PATH), UI_SCALE).convert()
@@ -58,14 +61,12 @@ class JoinScene(Scene):
         self.hint = shadowed_text(self.font, JOIN_HINT, UI_TEXT_COLOR)
 
     def handle_event(self, event):
-        if event.type != pygame.KEYDOWN:
-            return
-        if event.key in KEY_BINDINGS["menu_back"]:
+        if event in KEY_BINDINGS["menu_back"]:
             self.close()
             self.on_exit()
         elif self.waiting is not None:
             return
-        elif event.key in KEY_BINDINGS["text_submit"]:
+        elif event in KEY_BINDINGS["text_submit"]:
             self.join()
         else:
             self.error = ""
@@ -73,22 +74,31 @@ class JoinScene(Scene):
 
     def join(self) -> None:
         try:
-            ip, port = room_code.decode(self.field.text)
+            self.target = room_code.decode(self.field.text)
         except ValueError:
             self.error = ROOM_INVALID_CODE
             return
+        self.error = ""
+        self.waiting = 0.0
+        self.shown = False
+
+    def connect(self) -> None:
+        ip, port = self.target
+        self.target = None
         try:
             self.client.connect(ip, port)
         except OSError:
-            self.error = ROOM_UNREACHABLE
+            self.fail(ROOM_UNREACHABLE)
             return
-        self.error = ""
-        self.waiting = 0.0
         self.client.send({"type": "join", "weapon": self.loadout.index})
 
     def update(self, dt):
         self.field.update(dt)
         if self.waiting is None:
+            return
+        if self.target is not None:
+            if self.shown:  # connecting blocks, so the waiting text is drawn first
+                self.connect()
             return
         self.waiting += dt
         messages = self.client.poll()
@@ -110,6 +120,7 @@ class JoinScene(Scene):
     def close(self) -> None:
         self.client.close()
         self.waiting = None
+        self.target = None
 
     def render(self, surface):
         surface.blit(self.background, (0, 0))
@@ -119,7 +130,11 @@ class JoinScene(Scene):
         canvas.blit(self.title, self.title.get_rect(midtop=(center_x, JOIN_TITLE_TOP)))
         canvas.blit(self.hint, self.hint.get_rect(midtop=(center_x, JOIN_HINT_TOP)))
         self.field.draw(canvas, center_x, JOIN_FIELD_TOP)
-        if self.error:
+        if self.waiting is not None:
+            waiting = shadowed_text(self.font, JOIN_WAITING_TEXT, UI_TEXT_COLOR)
+            canvas.blit(waiting, waiting.get_rect(midtop=(center_x, JOIN_ERROR_TOP)))
+        elif self.error:
             error = shadowed_text(self.font, self.error, MENU_MESSAGE_COLOR)
             canvas.blit(error, error.get_rect(midtop=(center_x, JOIN_ERROR_TOP)))
         self.canvas.present(surface)
+        self.shown = True

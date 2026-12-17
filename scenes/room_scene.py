@@ -19,7 +19,6 @@ from ui.settings import (
     ROOM_CARD_ICON_SCALE,
     ROOM_CARD_SIZE,
     ROOM_CARD_TOP,
-    ROOM_CARD_WEAPON_TOP,
     ROOM_CODE_FONT_SIZE,
     ROOM_CODE_TOP,
     ROOM_CONNECTION_LOST,
@@ -76,19 +75,17 @@ class RoomScene(Scene):
         ]
 
     def handle_event(self, event):
-        if event.type != pygame.KEYDOWN:
-            return
-        if event.key in KEY_BINDINGS["menu_up"]:
+        if event in KEY_BINDINGS["menu_up"]:
             self.menu.move(-1)
-        elif event.key in KEY_BINDINGS["menu_down"]:
+        elif event in KEY_BINDINGS["menu_down"]:
             self.menu.move(1)
-        elif event.key in KEY_BINDINGS["menu_left"]:
+        elif event in KEY_BINDINGS["menu_left"]:
             self.change_choice(-1)
-        elif event.key in KEY_BINDINGS["menu_right"]:
+        elif event in KEY_BINDINGS["menu_right"]:
             self.change_choice(1)
-        elif event.key in KEY_BINDINGS["menu_select"]:
+        elif event in KEY_BINDINGS["menu_select"]:
             self.menu.activate()
-        elif event.key in KEY_BINDINGS["menu_back"]:
+        elif event in KEY_BINDINGS["menu_back"]:
             self.leave()
 
     def change_choice(self, direction: int) -> None:
@@ -123,16 +120,12 @@ class RoomScene(Scene):
             self.requested_level = state.level
         self.state = state
         weapon, level = self.menu.items[WEAPON], self.menu.items[LEVEL]
-        weapon.label = self.weapon_name(state.my_weapon)
         weapon.enabled = True
         name = LEVELS[state.level].name if 0 <= state.level < len(LEVELS) else ROOM_UNKNOWN_NAME
         level.label = ROOM_LEVEL_LABEL.format(name=name)
         level.enabled = state.is_host
         if first:
             self.menu.index = WEAPON
-
-    def weapon_name(self, index: int) -> str:
-        return PLAYER_WEAPONS[index].name if 0 <= index < len(PLAYER_WEAPONS) else ROOM_UNKNOWN_NAME
 
     def leave(self, message: str = "") -> None:
         self.close()
@@ -165,12 +158,7 @@ class RoomScene(Scene):
             draw_player_card(canvas, card, self.font, title, local, weapon is not None)
             if weapon is None:
                 continue
-            name_position = (card.centerx, card.top + ROOM_CARD_WEAPON_TOP)
-            if local:
-                self.menu.draw_item(canvas, WEAPON, midtop=name_position)
-            else:
-                name = shadowed_text(self.font, self.weapon_name(weapon), UI_TEXT_COLOR)
-                canvas.blit(name, name.get_rect(midtop=name_position))
-            draw_card_weapon(canvas, card, self.icons[weapon] if 0 <= weapon < len(self.icons) else None)
+            icon = self.icons[weapon] if 0 <= weapon < len(self.icons) else None
+            draw_card_weapon(canvas, card, self.font, icon, local and self.menu.index == WEAPON)
         self.menu.draw_item(canvas, LEVEL, midtop=(center_x, ROOM_LEVEL_TOP))
         self.menu.draw_item(canvas, START, midtop=(center_x, ROOM_START_TOP))

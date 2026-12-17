@@ -1,6 +1,10 @@
 import pygame
 
 from ui.settings import (
+    MENU_MARKER_GAP,
+    MENU_MARKER_LEFT,
+    MENU_MARKER_RIGHT,
+    PICKER_UNAVAILABLE_MARK,
     ROOM_CARD_BORDER,
     ROOM_CARD_BORDER_COLOR,
     ROOM_CARD_COLOR,
@@ -11,6 +15,7 @@ from ui.settings import (
     ROOM_WAITING_TEXT,
     UI_DISABLED_COLOR,
     UI_TEXT_COLOR,
+    UI_TITLE_COLOR,
 )
 from ui.text import shadowed_text
 
@@ -31,6 +36,16 @@ def draw_player_card(
         surface.blit(waiting, waiting.get_rect(midtop=(rect.centerx, rect.top + ROOM_CARD_WEAPON_TOP)))
 
 
-def draw_card_weapon(surface: pygame.Surface, rect: pygame.Rect, icon: pygame.Surface | None) -> None:
-    if icon is not None:
-        surface.blit(icon, icon.get_rect(midtop=(rect.centerx, rect.top + ROOM_CARD_ICON_TOP)))
+def draw_card_weapon(
+    surface: pygame.Surface, rect: pygame.Rect, font: pygame.font.Font, icon: pygame.Surface | None, selected: bool
+) -> None:
+    """Icon of the weapon, between the menu markers while it is the selected entry"""
+    if icon is None:
+        icon = shadowed_text(font, PICKER_UNAVAILABLE_MARK, UI_DISABLED_COLOR)
+    area = icon.get_rect(midtop=(rect.centerx, rect.top + ROOM_CARD_ICON_TOP))
+    surface.blit(icon, area)
+    if selected:
+        left = shadowed_text(font, MENU_MARKER_LEFT, UI_TITLE_COLOR)
+        right = shadowed_text(font, MENU_MARKER_RIGHT, UI_TITLE_COLOR)
+        surface.blit(left, left.get_rect(midright=(area.left - MENU_MARKER_GAP, area.centery)))
+        surface.blit(right, right.get_rect(midleft=(area.right + MENU_MARKER_GAP, area.centery)))
