@@ -1,4 +1,4 @@
-name: Windows installer
+name: Installers
 
 on:
   push:
@@ -8,7 +8,7 @@ on:
     branches: [main]
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -16,19 +16,22 @@ concurrency:
 
 env:
   VERSION: 0.1.${{ github.run_number }}
+  PYTHON_VERSION: "3.13"
+  PYINSTALLER: pyinstaller==6.22.3
 
+# The web page links to the names of the files in dist
 jobs:
-  installer:
+  windows:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
 
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.13"
+          python-version: ${{ env.PYTHON_VERSION }}
 
       - name: Install dependencies
-        run: pip install -r requirements.txt pyinstaller==6.22.3
+        run: pip install -r requirements.txt $env:PYINSTALLER
 
       - name: Build the game
         run: >
@@ -41,20 +44,141 @@ jobs:
       - name: Build the installer
         run: '& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=$env:VERSION" installer\hazeltails.iss'
 
-      - name: Keep the installer for testing
-        if: github.event_name == 'pull_request'
-        uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@v7
         with:
-          name: HazeltailsSetup
+          name: windows
           path: dist/HazeltailsSetup.exe
+          if-no-files-found: error
+
+  linux:
+    runs-on: ubuntu-22.04  # the oldest one, the game needs this glibc or a newer one
+    env:
+      APPIMAGETOOL_URL: https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage
+      APPIMAGETOOL_SHA256: ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0
+      RUNTIME_URL: https://github.com/AppImage/type2-runtime/releases/download/20251108/runtime-x86_64
+      RUNTIME_SHA256: 2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d
+      APPIMAGE_EXTRACT_AND_RUN: 1  # the runner has no FUSE
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt "$PYINSTALLER"
+
+      - name: Build the game
+        run: >
+          pyinstaller --noconfirm --windowed --name Hazeltails
+          --add-data "assets:assets"
+          --add-data "data:data"
+          main.py
+
+      - name: Build the AppImage
+        run: |
+          curl -fsSL -o build/appimagetool "$APPIMAGETOOL_URL"
+          curl -fsSL -o build/runtime "$RUNTIME_URL"
+          echo "$APPIMAGETOOL_SHA256  build/appimagetool" | sha256sum --check
+          echo "$RUNTIME_SHA256  build/runtime" | sha256sum --check
+          chmod +x build/appimagetool
+
+          app=build/AppDir
+          docs=$app/usr/share/doc/hazeltails
+          mkdir -p $app/usr/lib $docs
+          cp -r dist/Hazeltails $app/usr/lib/hazeltails
+          cp LICENSE LICENSE-ASSETS THIRD_PARTY_NOTICES.md installer/LGPL-2.1.txt $docs
+          cp installer/hazeltails.desktop installer/hazeltails.png $app
+          ln -s usr/lib/hazeltails/Hazeltails $app/AppRun
+          ARCH=x86_64 build/appimagetool --runtime-file build/runtime $app dist/Hazeltails-x86_64.AppImage
+
+      - name: Check that the game starts
+        env:
+          SDL_VIDEODRIVER: dummy
+          SDL_AUDIODRIVER: dummy
+        run: |
+          dist/Hazeltails-x86_64.AppImage &
+          sleep 15
+          kill $!  # fails if the game has already closed
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: linux
+          path: dist/Hazeltails-x86_64.AppImage
+          if-no-files-found: error
+
+  macos:
+    runs-on: macos-latest  # Apple Silicon
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt "$PYINSTALLER" pillow==13.0.0  # pillow converts the icon
+
+      - name: Build the game
+        run: >
+          pyinstaller --noconfirm --windowed --name Hazeltails
+          --icon installer/hazeltails.ico
+          --osx-bundle-identifier io.github.hazelstudios.hazeltails
+          --add-data "assets:assets"
+          --add-data "data:data"
+          main.py
+
+      - name: Set the version and sign again
+        run: |
+          app=dist/Hazeltails.app
+          plutil -replace CFBundleShortVersionString -string "$VERSION" $app/Contents/Info.plist
+          plutil -replace NSLocalNetworkUsageDescription -string "Hazeltails uses the local network to play with a friend." $app/Contents/Info.plist
+          codesign --force --deep --sign - $app
+          codesign --verify --deep --strict $app
+
+      - name: Check that the game starts
+        env:
+          SDL_VIDEODRIVER: dummy
+          SDL_AUDIODRIVER: dummy
+        run: |
+          dist/Hazeltails.app/Contents/MacOS/Hazeltails &
+          sleep 15
+          kill $!  # fails if the game has already closed
+
+      - name: Build the disk image
+        run: |
+          mkdir -p build/dmg/Licenses
+          mv dist/Hazeltails.app build/dmg
+          cp LICENSE LICENSE-ASSETS THIRD_PARTY_NOTICES.md installer/LGPL-2.1.txt build/dmg/Licenses
+          ln -s /Applications build/dmg/Applications
+          hdiutil create -volname Hazeltails -srcfolder build/dmg -format UDZO dist/Hazeltails.dmg
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: macos
+          path: dist/Hazeltails.dmg
+          if-no-files-found: error
+
+  release:
+    if: github.event_name == 'push'
+    needs: [windows, linux, macos]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
 
       - name: Publish the release
-        if: github.event_name == 'push'
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: >
-          gh release create "v$env:VERSION" dist/HazeltailsSetup.exe
-          --target "$env:GITHUB_SHA"
-          --title "Hazeltails $env:VERSION"
+          gh release create "v$VERSION"
+          dist/HazeltailsSetup.exe dist/Hazeltails-x86_64.AppImage dist/Hazeltails.dmg
+          --target "$GITHUB_SHA"
+          --title "Hazeltails $VERSION"
           --latest
           --generate-notes
