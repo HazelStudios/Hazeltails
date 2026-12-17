@@ -10,6 +10,7 @@ UI_FONT_PATH = ASSETS_DIR / "fonts" / "PressStart2P-Regular.ttf"
 UI_FONT_SIZE = 8  # native size of the font, use only multiples of it
 HEART_ICON_PATH = ASSETS_DIR / "ui" / "heart.png"  # neutral grays take the health color
 HAZELNUT_ICON_PATH = ASSETS_DIR / "ui" / "hazelnut.png"
+WINDOW_ICON_SCALE = 4
 PANEL_PATH = ASSETS_DIR / "ui" / "panel.png"
 MENU_BACKGROUND_PATH = ASSETS_DIR / "ui" / "menu_background.png"
 
