@@ -3,11 +3,15 @@ import math
 from dataclasses import dataclass
 from enum import Enum
 from typing import Optional
-import pygame
 from settings import FIXED_DT
+from system.collider_grid import ColliderGrid
+from system.geometry import Rect, Vector2
 from system.physics import move_and_collide
 from system.settings import (
+    COLLISION_CELL_SIZE,
+    COLLISION_QUERY_MARGIN,
     GRAVITY,
+    MAX_FALL_SPEED,
     NAV_FALL_PAST_TARGET_TOLERANCE,
     NAV_LANDING_TOLERANCE_FACTOR,
     NAV_LEVEL_TOLERANCE_Y,
@@ -33,16 +37,16 @@ class PathAction(Enum):
 
 @dataclass
 class Waypoint:
-    position: pygame.Vector2
+    position: Vector2
     action: PathAction
 
 
 @dataclass
 class SimulatedBody:
     """Stand-in for an entity, used to try a jump or a drop with the real physics"""
-    position: pygame.Vector2
-    velocity: pygame.Vector2
-    rect: pygame.Rect
+    position: Vector2
+    velocity: Vector2
+    rect: Rect
     on_ground: bool = False
 
 
@@ -54,14 +58,17 @@ class PlatformNavGraph:
         entity_size: tuple[int, int],
         speed: float,
         jump_speed: float,
+        known_jumps: dict[tuple, bool],  # shared by the graphs of a level
     ):
         self.entity_width, self.entity_height = entity_size
         self.speed = speed
         self.jump_speed = jump_speed
+        self.known_jumps = known_jumps
         self.objects = objects
+        self.grid = ColliderGrid(objects, COLLISION_CELL_SIZE)
         self.ground = [item.rect for item in objects if item.solid]  # walls included
         self.walkable = self._find_walkable()
-        self.nodes: list[pygame.Vector2] = []
+        self.nodes: list[Vector2] = []
         self.node_platform: list[int] = []
         self.edges: dict[int, list[tuple[int, float, PathAction]]] = {}
         self._build_nodes()
@@ -69,34 +76,34 @@ class PlatformNavGraph:
         for i in range(len(self.nodes)):
             self._get_edges(i)
 
-    def _find_walkable(self) -> list[pygame.Rect]:
+    def _find_walkable(self) -> list[Rect]:
         """Stretches of floor where the entity fits, one pixel tall"""
-        stretches: list[pygame.Rect] = []
+        stretches: list[Rect] = []
         for item in self.objects:
             if item.rect.top > 0:  # the top of the map and the walls beside it are out of reach
                 stretches.extend(self._free_stretches(item.rect))
 
         # Neighbours at the same height are one floor, even if they are different objects
-        merged: list[pygame.Rect] = []
+        merged: list[Rect] = []
         for stretch in sorted(stretches, key=lambda rect: (rect.top, rect.left)):
             if merged and merged[-1].top == stretch.top and merged[-1].right >= stretch.left:
-                merged[-1].union_ip(stretch)
+                merged[-1] = merged[-1].union(stretch)
             else:
                 merged.append(stretch)
         return [stretch for stretch in merged if stretch.width >= self.entity_width]
 
-    def _free_stretches(self, floor: pygame.Rect) -> list[pygame.Rect]:
+    def _free_stretches(self, floor: Rect) -> list[Rect]:
         """Parts of the top of floor without ground over them"""
-        headroom = pygame.Rect(floor.left, floor.top - self.entity_height, floor.width, self.entity_height)
+        headroom = Rect(floor.left, floor.top - self.entity_height, floor.width, self.entity_height)
         blockers = sorted((rect for rect in self.ground if rect.colliderect(headroom)), key=lambda rect: rect.left)
         stretches = []
         left = floor.left
         for blocker in blockers:
             if blocker.left > left:
-                stretches.append(pygame.Rect(left, floor.top, blocker.left - left, 1))
+                stretches.append(Rect(left, floor.top, blocker.left - left, 1))
             left = max(left, blocker.right)
         if left < floor.right:
-            stretches.append(pygame.Rect(left, floor.top, floor.right - left, 1))
+            stretches.append(Rect(left, floor.top, floor.right - left, 1))
         return stretches
 
     def _build_nodes(self):
@@ -113,7 +120,7 @@ class PlatformNavGraph:
                     xs.append(end_x)
 
             for x in xs:
-                self.nodes.append(pygame.Vector2(x, plat.top))
+                self.nodes.append(Vector2(x, plat.top))
                 self.node_platform.append(p_idx)
 
     def _max_travel(self, dy: float, launch_speed: float) -> float:
@@ -121,17 +128,34 @@ class PlatformNavGraph:
         flight_time = (launch_speed + math.sqrt(launch_speed ** 2 + 2 * GRAVITY * dy)) / GRAVITY
         return self.speed * flight_time + NAV_WAYPOINT_STEP * NAV_LANDING_TOLERANCE_FACTOR
 
-    def _can_reach(
+    def _flight_area(self, start: Vector2, target: Vector2, launch_speed: float) -> Rect:
+        """Everything the body can touch before jump simulation ends"""
+        jump_height = launch_speed ** 2 / (2 * GRAVITY)
+        left = round(min(start.x, target.x)) - self.entity_width
+        right = round(max(start.x, target.x)) + self.entity_width
+        top = round(start.y - jump_height) - self.entity_height
+        bottom = round(max(start.y, target.y) + NAV_FALL_PAST_TARGET_TOLERANCE + MAX_FALL_SPEED * FIXED_DT)
+        return Rect(left, top, right - left, bottom - top).grow(COLLISION_QUERY_MARGIN)
+
+    def _can_reach(self, start: Vector2, target: Vector2, launch_speed: float) -> bool:
+        """The same jump simulated only once"""
+        nearby = self.grid.near(self._flight_area(start, target, launch_speed))
+        jump = (start.x, start.y, target.x, target.y, launch_speed, *nearby)
+        if jump not in self.known_jumps:
+            self.known_jumps[jump] = self._simulate_jump(start, target, launch_speed, nearby)
+        return self.known_jumps[jump]
+
+    def _simulate_jump(
         self,
-        start: pygame.Vector2,
-        target: pygame.Vector2,
+        start: Vector2,
+        target: Vector2,
         launch_speed: float,
         objects: list[WorldObject],
     ) -> bool:
         """Try to land on target, steering like PathFollower. A launch speed of 0 walks off the edge"""
-        rect = pygame.Rect((0, 0), (self.entity_width, self.entity_height))
-        rect.midbottom = (round(start.x), round(start.y))
-        body = SimulatedBody(pygame.Vector2(rect.topleft), pygame.Vector2(0, -launch_speed), rect)
+        rect = Rect(0, 0, self.entity_width, self.entity_height)
+        rect.set_midbottom(round(start.x), round(start.y))
+        body = SimulatedBody(Vector2(rect.x, rect.y), Vector2(0, -launch_speed), rect)
 
         direction = math.copysign(1.0, target.x - start.x)
         airborne = False
@@ -166,13 +190,6 @@ class PlatformNavGraph:
         is_right_edge_a = abs(a.x - (plat_a.right - half_w)) <= 4
         is_edge_a = is_left_edge_a or is_right_edge_a
 
-        # Filter only objects within jump reach so simulation stays fast on huge maps
-        reach_margin = NAV_MAX_REACH_X + self.entity_width
-        nearby = [
-            item for item in self.objects
-            if item.rect.right >= a.x - reach_margin and item.rect.left <= a.x + reach_margin
-        ]
-
         node_edges: list[tuple[int, float, PathAction]] = []
 
         for j, b in enumerate(self.nodes):
@@ -198,7 +215,7 @@ class PlatformNavGraph:
                     valid_left_drop = is_left_edge_a and b.x <= (plat_a.left - drop_clearance)
                     valid_right_drop = is_right_edge_a and b.x >= (plat_a.right + drop_clearance)
                     in_range = dx <= self._max_travel(dy, 0.0)
-                    if (valid_left_drop or valid_right_drop) and in_range and self._can_reach(a, b, 0.0, nearby):
+                    if (valid_left_drop or valid_right_drop) and in_range and self._can_reach(a, b, 0.0):
                         node_edges.append((j, a.distance_to(b) + 15.0, PathAction.DROP))
                 continue
 
@@ -212,7 +229,7 @@ class PlatformNavGraph:
 
             slack = NAV_EDGE_WAYPOINT_TOLERANCE_X
             if all(
-                self._can_reach(a + (offset, 0), b, self.jump_speed, nearby)
+                self._can_reach(Vector2(a.x + offset, a.y), b, self.jump_speed)
                 for offset in (-slack, 0, slack)
             ):
                 cost = math.hypot(dx, dy * 1.3) + 30.0
@@ -224,25 +241,24 @@ class PlatformNavGraph:
     def has_ground_below(self, x: float, y: float) -> bool:
         return any(p.left <= x < p.right and p.top >= y for p in self.walkable)
 
-    def is_blocked(self, rect: pygame.Rect) -> bool:
+    def is_blocked(self, rect: Rect) -> bool:
         """True if rect overlaps the ground or a wall, platforms can be walked through"""
-        return rect.collidelist(self.ground) != -1
+        return rect.collideany(self.ground)
 
     def has_ground_at(self, x: float, y: float) -> bool:
         return any(p.left <= x < p.right and p.top == y for p in self.walkable)
 
-    def get_nearest_node(self, point):
+    def get_nearest_node(self, point: Vector2):
         if not self.nodes:
             return None
-        p = pygame.Vector2(point)
         return min(
             range(len(self.nodes)),
-            key=lambda idx: (self.nodes[idx].x - p.x) ** 2 + ((self.nodes[idx].y - p.y) * 3.0) ** 2,
+            key=lambda idx: (self.nodes[idx].x - point.x) ** 2 + ((self.nodes[idx].y - point.y) * 3.0) ** 2,
         )
 
-    def find_path(self, start_pos: pygame.Vector2, goal_pos: pygame.Vector2, max_range = None):
-        start_vec = pygame.Vector2(start_pos)
-        goal_vec = pygame.Vector2(goal_pos)
+    def find_path(self, start_pos: tuple[float, float], goal_pos: tuple[float, float], max_range = None):
+        start_vec = Vector2(start_pos[0], start_pos[1])
+        goal_vec = Vector2(goal_pos[0], goal_pos[1])
 
         if max_range is not None:
             if start_vec.distance_to(goal_vec) > max_range:
@@ -270,9 +286,9 @@ class PlatformNavGraph:
                 curr = current
                 while curr in came_from:
                     prev, action = came_from[curr]
-                    path.append(Waypoint(self.nodes[curr].copy(), action))
+                    path.append(Waypoint(self.nodes[curr], action))
                     curr = prev
-                path.append(Waypoint(self.nodes[start_idx].copy(), PathAction.WALK))
+                path.append(Waypoint(self.nodes[start_idx], PathAction.WALK))
                 path.reverse()
                 path.append(Waypoint(goal_vec, PathAction.WALK))
 

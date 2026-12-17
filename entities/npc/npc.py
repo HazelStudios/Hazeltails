@@ -1,4 +1,3 @@
-import pygame
 from constants import ACTION_DIE, ANIMATION_FALL, ANIMATION_IDLE, ANIMATION_JUMP, TEAM_ENEMY
 from entities.animated import Animated
 from entities.npc.constants import ACTION_INVESTIGATE
@@ -12,6 +11,7 @@ from entities.projectile.weapon import Weapon
 from system.animation import Animator
 from system.collider_grid import ColliderGrid
 from system.fsm import FSM
+from system.geometry import Rect, Vector2
 from system.physics import move_in
 from system.pathfinding import PlatformNavGraph
 
@@ -36,9 +36,11 @@ class NPC(Hittable, Animated):
         self.health = Health(flyweight.max_health)
 
         self.spawn = spawn
-        self.position = pygame.Vector2(spawn)
-        self.velocity = pygame.Vector2()
-        self.rect = pygame.Rect(spawn, self.flyweight.size)
+        x, y = spawn
+        width, height = self.flyweight.size
+        self.position = Vector2(x, y)
+        self.velocity = Vector2()
+        self.rect = Rect(x, y, width, height)
         self.on_ground = False
         self.animator = animator
         self.facing = facing  # 1 for right, -1 for left
@@ -63,6 +65,11 @@ class NPC(Hittable, Animated):
     @property
     def knockback(self) -> tuple[float, float] | None:
         return self.flyweight.knockback
+
+    def use_nav_graph(self, nav_graph: PlatformNavGraph):
+        """Called when the barriers open: there are new paths and more to see"""
+        self.navigator.nav_graph = nav_graph
+        self.perception.obstacles = nav_graph.ground
 
     def on_death(self):
         self.fsm.trigger(ACTION_DIE, self)
@@ -92,15 +99,15 @@ class NPC(Hittable, Animated):
             return ANIMATION_JUMP if self.velocity.y < 0 else ANIMATION_FALL
         return self.base_animation if self.velocity.x else ANIMATION_IDLE
 
-    def decision_rect(self, side: int) -> pygame.Rect:
+    def decision_rect(self, side: int) -> Rect:
         reach, height = self.flyweight.movement.attack_decision_size
-        rect = pygame.Rect(0, 0, self.rect.width // 2 + reach, height)
+        rect = Rect(0, 0, self.rect.width // 2 + reach, height)
         offset_y = self.melee.stats.offset[1] if self.melee is not None else 0
-        rect.centery = self.rect.centery + offset_y
+        rect.set_center(self.rect.centerx, self.rect.centery + offset_y)
         if side > 0:
-            rect.left = self.rect.centerx
+            rect.set_left(self.rect.centerx)
         else:
-            rect.right = self.rect.centerx
+            rect.set_right(self.rect.centerx)
         return rect
 
     def update(self, dt, colliders: ColliderGrid):

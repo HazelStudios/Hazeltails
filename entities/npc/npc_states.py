@@ -245,7 +245,7 @@ class NPCInvestigateState(State):
         actor.navigator.clear()
         if spots:
             spot = min(spots, key=lambda node: abs(node.x - goal_x) + 3 * abs(node.y - actor.rect.bottom))
-            actor.navigator.go_to(spot)
+            actor.navigator.go_to((spot.x, spot.y))
         if actor.navigator.path:
             data.timer = actor.flyweight.movement.trip_timeout
         else:

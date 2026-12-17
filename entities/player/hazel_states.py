@@ -12,6 +12,7 @@ from entities.player.constants import (
     ACTION_LAND,
     ACTION_MOVE,
     ACTION_STOP,
+    ANIMATION_WIN,
 )
 from entities.player.settings import PLAYER_SPEED
 from system.fsm import State
@@ -122,6 +123,18 @@ class FallState(State):
     def update(self, actor, dt):
         if actor.on_ground:
             actor.fsm.trigger(ACTION_LAND, actor)
+
+
+class WinState(State):
+    """Ignores every command, only affacted by gravity"""
+
+    def enter(self, actor):
+        super().enter(actor)
+        actor.velocity.x = 0
+        # These poses would hide the animation
+        actor.hurt_timer = 0.0
+        actor.shoot_timer = 0.0
+        actor.set_animation(ANIMATION_WIN)
 
 
 class DeadState(State):

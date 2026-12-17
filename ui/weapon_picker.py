@@ -30,7 +30,7 @@ class WeaponPicker:
         self.font = pygame.font.Font(UI_FONT_PATH, UI_FONT_SIZE)
         self.slots = [self._build_slot(entry, selected=False) for entry in PLAYER_WEAPONS]
         self.selected_slots = [self._build_slot(entry, selected=True) for entry in PLAYER_WEAPONS]
-        keys = "/".join(pygame.key.name(key).upper() for key in KEY_BINDINGS["change_weapon"])
+        keys = "/".join(KEY_BINDINGS["change_weapon"]).upper()
         self.hint = shadowed_text(self.font, keys, PICKER_HINT_COLOR)
 
     def draw(self, surface: pygame.Surface) -> None:

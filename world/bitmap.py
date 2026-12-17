@@ -1,10 +1,14 @@
 from dataclasses import dataclass
 from pathlib import Path
 import pygame
-from world.objects import Ground, NPCSpawn, Platform, WorldObject
+from system.geometry import Rect
+from world.objects import Barrier, Ground, NPCSpawn, Platform, WorldObject
 from world.settings import (
+    BARRIER_TILE,
     EMPTY_TILE,
+    ENDING_TILE,
     GROUND_TILES,
+    GUARD_SPAWN_TILES,
     NPC_SPAWN_TILES,
     PLATFORM_TILES,
     PLAYER_SPAWN_TILE,
@@ -16,6 +20,7 @@ TileKind = tuple[type[WorldObject], str]  # object type and surface
 OBJECT_TILES: dict[tuple[int, int, int], TileKind] = {
     **{color: (Ground, surface) for color, surface in GROUND_TILES.items()},
     **{color: (Platform, surface) for color, surface in PLATFORM_TILES.items()},
+    BARRIER_TILE: (Barrier, "planks"),
 }
 
 
@@ -23,6 +28,7 @@ OBJECT_TILES: dict[tuple[int, int, int], TileKind] = {
 class LevelData:
     size: tuple[int, int]
     spawn: tuple[int, int]
+    ending: Rect
     npc_spawns: list[NPCSpawn]
     objects: list[WorldObject]
 
@@ -33,6 +39,7 @@ def load_bitmap(path: Path) -> LevelData:
     columns, rows = image.get_size()
     tiles: dict[tuple[int, int], TileKind] = {}
     spawns: list[tuple[int, int]] = []
+    endings: list[Rect] = []
     npc_spawns: list[NPCSpawn] = []
 
     for row in range(rows):
@@ -46,15 +53,26 @@ def load_bitmap(path: Path) -> LevelData:
                 tiles[column, row] = OBJECT_TILES[color]
             elif color == PLAYER_SPAWN_TILE:
                 spawns.append(feet)
+            elif color == ENDING_TILE:
+                endings.append(Rect(column * TILE_SIZE, row * TILE_SIZE, TILE_SIZE, TILE_SIZE))
             elif color in NPC_SPAWN_TILES:
                 kind, facing = NPC_SPAWN_TILES[color]
                 npc_spawns.append(NPCSpawn(kind, feet, facing))
+            elif color in GUARD_SPAWN_TILES:
+                kind, facing = GUARD_SPAWN_TILES[color]
+                npc_spawns.append(NPCSpawn(kind, feet, facing, guard=True))
             else:
                 raise ValueError(f"{path}: unknown color {color} at pixel ({column}, {row})")
 
     if len(spawns) != 1:
         raise ValueError(f"{path}: expected exactly 1 player spawn, found {len(spawns)}")
-    return LevelData((columns * TILE_SIZE, rows * TILE_SIZE), spawns[0], npc_spawns, merge_tiles(tiles))
+    if len(endings) != 1:
+        raise ValueError(f"{path}: expected exactly 1 ending, found {len(endings)}")
+    has_barriers = OBJECT_TILES[BARRIER_TILE] in tiles.values()
+    has_guards = any(spawn.guard for spawn in npc_spawns)
+    if has_barriers != has_guards:
+        raise ValueError(f"{path}: barriers and guards need each other, only found {'barriers' if has_barriers else 'guards'}")
+    return LevelData((columns * TILE_SIZE, rows * TILE_SIZE), spawns[0], endings[0], npc_spawns, merge_tiles(tiles))
 
 
 def merge_tiles(tiles: dict[tuple[int, int], TileKind]) -> list[WorldObject]:
@@ -76,7 +94,7 @@ def merge_tiles(tiles: dict[tuple[int, int], TileKind]) -> list[WorldObject]:
             for x in range(column, column + width):
                 del pending[x, y]
         object_type, surface = kind
-        rect = pygame.Rect(column * TILE_SIZE, row * TILE_SIZE, width * TILE_SIZE, height * TILE_SIZE)
+        rect = Rect(column * TILE_SIZE, row * TILE_SIZE, width * TILE_SIZE, height * TILE_SIZE)
         objects.append(object_type(rect, surface))
     return objects
 

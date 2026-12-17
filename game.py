@@ -2,7 +2,8 @@ import pygame
 
 from scenes.base import Scene
 from scenes.menus import main_menu
-from settings import FIXED_DT, MAX_FRAME_TIME, TARGET_FPS
+from settings import FIXED_DT, MAX_FRAME_TIME, TARGET_FPS, WINDOW_CLOSED
+from system.input_device import read_events
 from system.renderer import Renderer
 
 
@@ -40,8 +41,8 @@ class Game:
             self.scene.close()
 
     def handle_events(self):
-        for event in pygame.event.get():
-            if event.type == pygame.QUIT:
+        for event in read_events():
+            if event == WINDOW_CLOSED:
                 self.quit()
                 return
             self.scene.handle_event(event)

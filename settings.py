@@ -1,6 +1,4 @@
 from pathlib import Path
-import pygame
-from entities.player.constants import ACTION_JUMP
 
 BASE_DIR = Path(__file__).resolve().parent
 ASSETS_DIR = BASE_DIR / "assets"
@@ -17,23 +15,29 @@ HEALTH_BAR_COLOR = (88, 204, 110)
 HEALTH_BAR_BACKGROUND_COLOR = (110, 35, 40)
 HEALTH_BAR_BORDER_COLOR = (235, 235, 235)
 
+# Input events, the ones of the keyboard are the name of the key
+WINDOW_CLOSED = "window closed"
+FOCUS_LOST = "focus lost"
+MOUSE_LEFT = "mouse1"
+MOUSE_RIGHT = "mouse2"
+
+# Keys and mouse buttons of each action
 KEY_BINDINGS = {
-    "move_left": [pygame.K_a, pygame.K_LEFT],
-    "move_right": [pygame.K_d, pygame.K_RIGHT],
-    ACTION_JUMP: [pygame.K_SPACE],
-    "toggle_vision": [pygame.K_m],
-    "shoot": [pygame.K_k],
-    "melee_attack": [pygame.K_l],
-    "pause": [pygame.K_p],
-    "restart": [pygame.K_r],
-    "menu_up": [pygame.K_w, pygame.K_UP],
-    "menu_down": [pygame.K_s, pygame.K_DOWN],
-    "menu_left": [pygame.K_a, pygame.K_LEFT],
-    "menu_right": [pygame.K_d, pygame.K_RIGHT],
-    "menu_select": [pygame.K_RETURN, pygame.K_SPACE],
-    "menu_back": [pygame.K_ESCAPE],
-    "text_submit": [pygame.K_RETURN, pygame.K_KP_ENTER],
-    "text_erase": [pygame.K_BACKSPACE],
-    "change_weapon": [pygame.K_z],
-    "exit_to_menu": [pygame.K_RETURN],  # inside a level, only while the controls panel is open
+    "move_left": ["a", "left"],
+    "move_right": ["d", "right"],
+    "jump": ["space"],
+    "toggle_vision": ["m"],
+    "shoot": ["k", MOUSE_LEFT],
+    "melee_attack": ["l", MOUSE_RIGHT],
+    "pause": ["p"],
+    "menu_up": ["w", "up"],
+    "menu_down": ["s", "down"],
+    "menu_left": ["a", "left"],
+    "menu_right": ["d", "right"],
+    "menu_select": ["return", "space"],
+    "menu_back": ["escape"],
+    "text_submit": ["return", "enter"],
+    "text_erase": ["backspace"],
+    "change_weapon": ["z"],
+    "exit_to_menu": ["return"],  # inside a level, only while the controls panel is open
 }

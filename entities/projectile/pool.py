@@ -1,5 +1,3 @@
-import pygame
-
 from entities.projectile.flyweight import ProjectileFlyweight
 from entities.projectile.projectile import Projectile
 

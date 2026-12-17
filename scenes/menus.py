@@ -13,7 +13,7 @@ from scenes.menu_scene import MenuScene
 from scenes.room_scene import RoomScene
 from ui.menu import Menu, MenuItem
 from ui.settings import ROOM_HOST_ADDRESS_ERROR, ROOM_HOSTING_ERROR
-from world.levels import LEVELS, LevelEntry
+from world.levels import LEVELS
 
 ChangeScene = Callable[[Scene], None]
 
@@ -36,10 +36,11 @@ def main_menu(change_scene: ChangeScene, quit_game: Callable[[], None]) -> MenuS
 
 
 def level_select(change_scene: ChangeScene, home: Callable[[], None], loadout: Loadout) -> MenuScene:
-    def choose(level: LevelEntry):
-        change_scene(LevelScene(level, loadout.weapon, home))
+    def choose(index: int):
+        on_next = partial(choose, index + 1) if index + 1 < len(LEVELS) else None
+        change_scene(LevelScene(LEVELS[index], loadout.weapon, home, on_next))
 
-    menu = Menu("Select level", [MenuItem(level.name, partial(choose, level)) for level in LEVELS])
+    menu = Menu("Select level", [MenuItem(level.name, partial(choose, index)) for index, level in enumerate(LEVELS)])
     return MenuScene(menu, home, loadout)
 
 

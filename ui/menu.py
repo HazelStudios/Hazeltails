@@ -30,7 +30,7 @@ class Menu:
     def __init__(self, title: str, items: list[MenuItem]):
         self.title = title
         self.items = items
-        self.index = self._next_enabled(-1, 1)
+        self.select_first()
         self.font = pygame.font.Font(UI_FONT_PATH, UI_FONT_SIZE)
 
     @property
@@ -40,6 +40,9 @@ class Menu:
     @property
     def height(self) -> int:
         return (len(self.items) - 1) * MENU_ITEM_HEIGHT + self.font.get_height()
+
+    def select_first(self) -> None:
+        self.index = self._next_enabled(-1, 1)
 
     @property
     def marker_width(self) -> int:
