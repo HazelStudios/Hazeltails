@@ -3,7 +3,7 @@
 A 2D pixel art platformer about Hazel. Made with Python and pygame by Eduardo Romano and Filipe Viseu for the course Videogame Programming Topics at University of Aveiro.
 
 - **Download for Windows:** [HazeltailsSetup.exe](https://github.com/HazelStudios/Hazeltails/releases/latest/download/HazeltailsSetup.exe)
-- **Web page:** https://hazelstudios.github.io/hazeltails-web-page/
+- **Web page:** https://hazelstudios.github.io/Hazeltails-web-page/
 
 ## Run from source
 
