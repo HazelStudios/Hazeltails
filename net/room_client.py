@@ -28,6 +28,11 @@ class RoomClient:
             self._outgoing += encode_message(message)
             self._flush()
 
+    @property
+    def lost(self) -> bool:
+        """The connection dropped and was not closed yet"""
+        return self._socket is not None and not self.connected
+
     def poll(self) -> list[dict]:
         self._flush()
         messages: list[dict] = []
