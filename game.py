@@ -5,6 +5,7 @@ from scenes.menus import main_menu
 from settings import FIXED_DT, MAX_FRAME_TIME, TARGET_FPS, WINDOW_CLOSED
 from system.audio import AudioPlayer
 from system.input_device import read_events
+from system.preferences import Preferences
 from system.renderer import Renderer
 
 
@@ -12,8 +13,9 @@ class Game:
     def __init__(self):
         self.renderer = Renderer()
         self.audio = AudioPlayer()
+        self.preferences = Preferences()
         self.clock = pygame.time.Clock()
-        self.scene = main_menu(self.change_scene, self.quit)
+        self.scene = main_menu(self.change_scene, self.quit, self.preferences)
         self.running = False
 
     def change_scene(self, scene: Scene) -> None:
@@ -57,6 +59,7 @@ class Game:
         self.scene.update(dt)
 
     def update_audio(self):
+        self.audio.set_volumes(self.preferences.music_volume, self.preferences.sound_volume)
         self.play_sounds()
         self.audio.play_music(self.scene.music)
         self.audio.set_paused(self.scene.paused)

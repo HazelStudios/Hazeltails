@@ -80,6 +80,17 @@ PICKER_UNAVAILABLE_ALPHA = 150  # the background shows through the slots that ca
 PICKER_UNAVAILABLE_MARK = "?"
 PICKER_HINT_COLOR = (170, 156, 126)
 
+# Settings screen
+SETTINGS_TITLE = "Settings"
+SETTINGS_MUSIC_LABEL = "Music: {percent}%"
+SETTINGS_SOUND_LABEL = "Sound effects: {percent}%"
+SETTINGS_KEY_LABEL = "{action}: {key}"
+SETTINGS_WAITING_KEY = "press a key"
+SETTINGS_BACK_LABEL = "Back"
+SETTINGS_KEY_TAKEN = "{key} is already in use"
+SETTINGS_NOT_A_KEY = "Only keyboard keys"
+SETTINGS_MESSAGE_BOTTOM = 22
+
 # Multiplayer menu
 MENU_MESSAGE_COLOR = HUD_HEALTH_COLOR
 MENU_MESSAGE_BOTTOM = 62  # from the bottom of the screen, under the entries

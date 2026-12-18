@@ -30,6 +30,7 @@ from ui.weapon_picker import WeaponPicker
 
 class MenuScene(Scene):
     """One menu screen: the heading, the entries between two dividers, over the menu background"""
+    message_bottom = MENU_MESSAGE_BOTTOM
 
     def __init__(self, menu: Menu, on_back: Callable[[], None], loadout: Loadout, show_game_title: bool = False):
         super().__init__()
@@ -74,6 +75,6 @@ class MenuScene(Scene):
         self.picker.draw(canvas)
         if self.message:
             text = shadowed_text(self.message_font, self.message, MENU_MESSAGE_COLOR)
-            bottom = canvas.get_height() - MENU_MESSAGE_BOTTOM
+            bottom = canvas.get_height() - self.message_bottom
             canvas.blit(text, text.get_rect(midbottom=(canvas.get_width() // 2, bottom)))
         self.canvas.present(surface)

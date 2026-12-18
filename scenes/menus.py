@@ -11,6 +11,8 @@ from scenes.join_scene import JoinScene
 from scenes.level_scene import LevelScene
 from scenes.menu_scene import MenuScene
 from scenes.room_scene import RoomScene
+from scenes.settings_scene import SettingsScene
+from system.preferences import Preferences
 from ui.menu import Menu, MenuItem
 from ui.settings import ROOM_HOST_ADDRESS_ERROR, ROOM_HOSTING_ERROR
 from world.levels import LEVELS
@@ -18,7 +20,7 @@ from world.levels import LEVELS
 ChangeScene = Callable[[Scene], None]
 
 
-def main_menu(change_scene: ChangeScene, quit_game: Callable[[], None]) -> MenuScene:
+def main_menu(change_scene: ChangeScene, quit_game: Callable[[], None], preferences: Preferences) -> MenuScene:
     scene: MenuScene
     loadout = Loadout()
 
@@ -28,7 +30,7 @@ def main_menu(change_scene: ChangeScene, quit_game: Callable[[], None]) -> MenuS
     menu = Menu("Main menu", [
         MenuItem("Start Game", lambda: change_scene(level_select(change_scene, home, loadout))),
         MenuItem("Multiplayer", lambda: change_scene(multiplayer_menu(change_scene, home, loadout))),
-        MenuItem("Settings", enabled=False),
+        MenuItem("Settings", lambda: change_scene(SettingsScene(preferences, home, loadout))),
         MenuItem("Quit", quit_game),
     ])
     scene = MenuScene(menu, quit_game, loadout, show_game_title=True)
