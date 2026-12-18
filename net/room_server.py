@@ -3,10 +3,7 @@ import threading
 from dataclasses import dataclass
 
 from net.protocol import LineBuffer, encode_message, set_no_delay
-from net.settings import MAX_CHOICE_INDEX, RECV_BYTES, STOP_TIMEOUT
-
-HOST_SLOT = 0
-GUEST_SLOT = 1
+from net.settings import GUEST_SLOT, HOST_SLOT, MAX_CHOICE_INDEX, MAX_PLAYERS, RECV_BYTES, STOP_TIMEOUT
 
 
 @dataclass(eq=False)
@@ -34,7 +31,7 @@ class RoomServer:
         self._closing: asyncio.Event | None = None
         self._ready = threading.Event()
         self._error: Exception | None = None
-        self._slots: list[_Peer | None] = [None, None]
+        self._slots: list[_Peer | None] = [None] * MAX_PLAYERS
         self._connections: dict[_Peer, asyncio.Task] = {}
         self._level = 0
 

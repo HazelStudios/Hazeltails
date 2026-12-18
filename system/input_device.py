@@ -1,9 +1,7 @@
 import pygame
 
-from settings import FOCUS_LOST, KEY_DOWN, KEY_UP, MOUSE_LEFT, MOUSE_RIGHT, WINDOW_CLOSED
+from settings import FOCUS_LOST, KEY_DOWN, KEY_UP, MOUSE_BUTTONS, WINDOW_CLOSED
 from system.event_queue import Event, EventQueue
-
-MOUSE_BUTTONS = {1: MOUSE_LEFT, 3: MOUSE_RIGHT}
 
 
 def pump(queue: EventQueue) -> None:

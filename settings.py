@@ -27,6 +27,8 @@ EVENT_QUEUE_SIZE = 256
 # Key events carry the name of the key, the mouse buttons have these
 MOUSE_LEFT = "mouse1"
 MOUSE_RIGHT = "mouse2"
+MOUSE_BUTTONS = {1: MOUSE_LEFT, 3: MOUSE_RIGHT}  # pygame button number: its name
+MAX_QUEUED_PRESSES = 4  # jumps or attacks remembered between two steps
 
 # Keys and mouse buttons of each action
 KEY_BINDINGS = {

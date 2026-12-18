@@ -1,10 +1,12 @@
+from constants import END_WIN, PLAYER_ACTIVE
 from entities.player.settings import PLAYER_SIZE
 from entities.player.weapons import WeaponEntry
 from scenes.base import Scene
 from scenes.entity_factory import load_npc_flyweights, projectile_flyweights, standing_at
 from scenes.level_renderer import LevelRenderer
 from scenes.level_scene import build_huds, draw_level_ui, handle_level_key
-from scenes.level_view import END_WIN, PLAYER_ACTIVE, Snapshot
+from scenes.level_view import Snapshot
+from net.settings import GUEST_SLOT
 from settings import KEY_UP, NET_LOST, NET_MESSAGE, WINDOW_SIZE
 from system.camera import Camera
 from system.event_queue import Event, EventQueue, pump_connection
@@ -31,7 +33,7 @@ from world.levels import LevelEntry
 class GuestLevelScene(Scene):
     """The guest's side of a level: sends its input and draws the host's snapshots with its own camera"""
 
-    local_index = 1
+    local_index = GUEST_SLOT
 
     def __init__(self, entry: LevelEntry, weapons: list[WeaponEntry], match):
         self.match = match

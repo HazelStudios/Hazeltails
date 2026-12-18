@@ -22,6 +22,7 @@ UI_SHADOW_OFFSET = 1  # art pixels
 
 # HUD
 HUD_POSITION = (8, 8)
+HUD_ALIGN_RIGHT = (False, True)  # per player, True puts the HUD at the top right corner
 HUD_ROW_GAP = 2
 HUD_ICON_OVERLAP = 8  # how far each bar starts behind its icon
 HUD_HEALTH_COLOR = PLAYER_COLOR

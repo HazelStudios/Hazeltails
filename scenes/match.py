@@ -4,6 +4,7 @@ from functools import partial
 from entities.player.weapons import PLAYER_WEAPONS
 from net.room_client import RoomClient
 from net.room_server import RoomServer
+from net.settings import GUEST_SLOT, HOST_SLOT, MAX_PLAYERS
 from scenes.base import Scene
 from scenes.guest_level_scene import GuestLevelScene
 from scenes.level_scene import LevelScene
@@ -13,8 +14,6 @@ from system.event_queue import Event, EventQueue, pump_connection
 from system.input_handler import InputState
 from ui.settings import ROOM_CONNECTION_LOST
 from world.levels import LEVELS
-
-PLAYER_COUNT = 2
 
 
 class Match:
@@ -51,12 +50,12 @@ class Match:
             choices = [int(index) for index in message["players"]]
         except (KeyError, TypeError, ValueError, OverflowError):
             return False
-        if you not in (1, 2) or not 0 <= level < len(LEVELS) or len(choices) != PLAYER_COUNT:
+        if not 1 <= you <= MAX_PLAYERS or not 0 <= level < len(LEVELS) or len(choices) != MAX_PLAYERS:
             return False
         if not all(0 <= index < len(PLAYER_WEAPONS) and PLAYER_WEAPONS[index].available for index in choices):
             return False
         weapons = [PLAYER_WEAPONS[index] for index in choices]
-        if you == 1:
+        if you == HOST_SLOT + 1:
             on_next = partial(self.request_start, level + 1) if level + 1 < len(LEVELS) else None
             scene = LevelScene(LEVELS[level], weapons, self.leave, on_next, partial(self.request_start, level),
                                HostSession(self))
@@ -102,7 +101,7 @@ class HostSession:
                 self.input = self.input.merged(state)
         elif kind == "room":
             players = message.get("players")
-            if isinstance(players, list) and len(players) == PLAYER_COUNT and players[1] is None:
+            if isinstance(players, list) and len(players) == MAX_PLAYERS and players[GUEST_SLOT] is None:
                 self.guest_left = True
                 self.ready = True
         elif kind == "start":

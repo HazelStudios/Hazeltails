@@ -1,12 +1,6 @@
 from dataclasses import dataclass
-
-PLAYER_ACTIVE = "active"
-PLAYER_DEAD = "dead"
-PLAYER_FINISHED = "finished"  # reached the ending
-PLAYER_GONE = "gone"  # left the game
-PLAYER_STATES = (PLAYER_ACTIVE, PLAYER_DEAD, PLAYER_FINISHED, PLAYER_GONE)
-END_WIN = "win"
-END_GAME_OVER = "game_over"
+from constants import END_GAME_OVER, END_WIN, PLAYER_ACTIVE, PLAYER_STATES
+from net.settings import SNAPSHOT_TIME_DECIMALS
 
 
 def player_sprite(index: int) -> str:
@@ -49,7 +43,7 @@ class ProjectileView:
     direction: int
 
     def encode(self) -> list:
-        return [self.kind, *self.center, round(self.age, 3), self.direction]
+        return [self.kind, *self.center, round(self.age, SNAPSHOT_TIME_DECIMALS), self.direction]
 
     @classmethod
     def decode(cls, data) -> "ProjectileView":

@@ -1,10 +1,8 @@
 from dataclasses import dataclass
 
 from commands.player import AttackCommand, Command, JumpCommand, LeftCommand, RightCommand, ShootCommand, StopCommand
-from settings import FOCUS_LOST, KEY_BINDINGS, KEY_DOWN, KEY_UP
+from settings import FOCUS_LOST, KEY_BINDINGS, KEY_DOWN, KEY_UP, MAX_QUEUED_PRESSES
 from system.event_queue import Event
-
-MAX_QUEUED_PRESSES = 4
 
 _JUMP = JumpCommand()
 _SHOOT = ShootCommand()
