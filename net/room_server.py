@@ -3,7 +3,15 @@ import threading
 from dataclasses import dataclass
 
 from net.protocol import LineBuffer, encode_message, set_no_delay
-from net.settings import GUEST_SLOT, HOST_SLOT, MAX_CHOICE_INDEX, MAX_PLAYERS, RECV_BYTES, STOP_TIMEOUT
+from net.settings import (
+    GUEST_SLOT,
+    HOST_SLOT,
+    MAX_CHOICE_INDEX,
+    MAX_PLAYERS,
+    RECV_BYTES,
+    SILENCE_TIMEOUT,
+    STOP_TIMEOUT,
+)
 
 
 @dataclass(eq=False)
@@ -97,7 +105,10 @@ class RoomServer:
         try:
             set_no_delay(writer.get_extra_info("socket"))
             while not writer.is_closing():
-                data = await reader.read(RECV_BYTES)
+                try:
+                    data = await asyncio.wait_for(reader.read(RECV_BYTES), SILENCE_TIMEOUT)
+                except asyncio.TimeoutError:
+                    break  # no pings: the player's network is gone
                 if not data:
                     break
                 for message in lines.feed(data):
@@ -125,7 +136,9 @@ class RoomServer:
 
     def _dispatch(self, peer: _Peer, message: dict) -> None:
         kind = message.get("type")
-        if kind in ("create", "join"):
+        if kind == "ping":
+            peer.send({"type": "pong"})
+        elif kind in ("create", "join"):
             self._enter(peer, kind, message.get("weapon"))
         elif kind not in ("set_weapon", "set_level", "start", "input", "snapshot", "ready", "leave"):
             self._reject(peer, "bad_message")
