@@ -12,7 +12,7 @@ from scenes.level_view import Snapshot
 from settings import NET_LOST
 from system.event_queue import Event, EventQueue, pump_connection
 from system.input_handler import InputState
-from ui.settings import ROOM_CONNECTION_LOST
+from ui.settings import MENU_PAUSES_GAME, ROOM_CONNECTION_LOST
 from world.levels import LEVELS
 
 
@@ -31,9 +31,14 @@ class Match:
         self.on_exit = on_exit
         self.server = server
         self.starting = False  # a start was asked and has not arrived yet
+        self.guest_left = False  # the host goes on alone, without the server
+        self.host_weapon = PLAYER_WEAPONS[0]
 
     def request_start(self, level: int | None = None) -> None:
         """Host only, the server answers both players with the start message"""
+        if self.guest_left:
+            self.open_host_level(level, [self.host_weapon])
+            return
         if self.starting:
             return
         self.starting = True
@@ -56,13 +61,16 @@ class Match:
             return False
         weapons = [PLAYER_WEAPONS[index] for index in choices]
         if you == HOST_SLOT + 1:
-            on_next = partial(self.request_start, level + 1) if level + 1 < len(LEVELS) else None
-            scene = LevelScene(LEVELS[level], weapons, self.leave, on_next, partial(self.request_start, level),
-                               HostSession(self))
+            self.host_weapon = weapons[HOST_SLOT]
+            self.open_host_level(level, weapons)
         else:
-            scene = GuestLevelScene(LEVELS[level], weapons, self)
-        self.change_scene(scene)
+            self.change_scene(GuestLevelScene(LEVELS[level], weapons, self))
         return True
+
+    def open_host_level(self, level: int, weapons: list) -> None:
+        on_next = partial(self.request_start, level + 1) if level + 1 < len(LEVELS) else None
+        self.change_scene(LevelScene(LEVELS[level], weapons, self.leave, on_next, partial(self.request_start, level),
+                                     HostSession(self)))
 
     def leave(self, message: str = "") -> None:
         self.close()
@@ -78,13 +86,16 @@ class Match:
 class HostSession:
     """The host's side of a level: the guest's input comes in, snapshots go out"""
 
-    pauses = False  # the guest keeps playing
-
     def __init__(self, match: Match):
         self.match = match
-        self.ready = False  # the guest finished loading the level
-        self.guest_left = False
+        self.guest_left = match.guest_left
+        self.ready = self.guest_left  # the guest finished loading the level, or is not coming
         self.input = InputState()
+
+    @property
+    def pauses(self) -> bool:
+        """Only alone, the guest would keep playing"""
+        return self.guest_left and MENU_PAUSES_GAME
 
     def poll(self, queue: EventQueue) -> None:
         pump_connection(self.match.client, queue)
@@ -104,7 +115,7 @@ class HostSession:
         elif kind == "room":
             players = message.get("players")
             if isinstance(players, list) and len(players) == MAX_PLAYERS and players[GUEST_SLOT] is None:
-                self.guest_left = True
+                self.guest_left = self.match.guest_left = True
                 self.ready = True
         elif kind == "start":
             self.match.start(message)
