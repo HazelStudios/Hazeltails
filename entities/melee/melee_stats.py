@@ -10,3 +10,4 @@ class MeleeStats:
     cooldown: float
     damage: float
     offset: tuple[int, int]  # offset of the hitbox from the owner (x, y)
+    sound: str       # starts with the swing

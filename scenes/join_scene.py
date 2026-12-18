@@ -2,6 +2,7 @@ from collections.abc import Callable
 
 import pygame
 
+from constants import SOUND_MENU_SELECT
 from entities.player.weapons import Loadout
 from net import room_code
 from net.room_client import RoomClient
@@ -44,6 +45,7 @@ class JoinScene(Scene):
         change_scene: Callable[[Scene], None],
         on_exit: Callable[..., None],
     ):
+        super().__init__()
         self.loadout = loadout
         self.change_scene = change_scene
         self.on_exit = on_exit
@@ -62,11 +64,13 @@ class JoinScene(Scene):
 
     def handle_event(self, event):
         if event in KEY_BINDINGS["menu_back"]:
+            self.sounds.append(SOUND_MENU_SELECT)
             self.close()
             self.on_exit()
         elif self.waiting is not None:
             return
         elif event in KEY_BINDINGS["text_submit"]:
+            self.sounds.append(SOUND_MENU_SELECT)
             self.join()
         else:
             self.error = ""

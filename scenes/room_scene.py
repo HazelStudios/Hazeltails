@@ -2,6 +2,7 @@ from collections.abc import Callable
 
 import pygame
 
+from constants import SOUND_MENU_MOVE, SOUND_MENU_SELECT
 from entities.player.weapons import PLAYER_WEAPONS, Loadout
 from net.room_client import RoomClient
 from net.room_server import RoomServer
@@ -52,6 +53,7 @@ class RoomScene(Scene):
         on_exit: Callable[[str], None],
         server: RoomServer | None = None,  # only the host has one
     ):
+        super().__init__()
         self.client = client
         self.loadout = loadout
         self.on_exit = on_exit
@@ -76,25 +78,31 @@ class RoomScene(Scene):
 
     def handle_event(self, event):
         if event in KEY_BINDINGS["menu_up"]:
+            self.sounds.append(SOUND_MENU_MOVE)
             self.menu.move(-1)
         elif event in KEY_BINDINGS["menu_down"]:
+            self.sounds.append(SOUND_MENU_MOVE)
             self.menu.move(1)
         elif event in KEY_BINDINGS["menu_left"]:
             self.change_choice(-1)
         elif event in KEY_BINDINGS["menu_right"]:
             self.change_choice(1)
         elif event in KEY_BINDINGS["menu_select"]:
+            self.sounds.append(SOUND_MENU_SELECT)
             self.menu.activate()
         elif event in KEY_BINDINGS["menu_back"]:
+            self.sounds.append(SOUND_MENU_SELECT)
             self.leave()
 
     def change_choice(self, direction: int) -> None:
         if self.state is None:
             return
         if self.menu.index == WEAPON:
+            self.sounds.append(SOUND_MENU_MOVE)
             self.loadout.cycle(direction)
             self.client.send({"type": "set_weapon", "index": self.loadout.index})
         elif self.menu.index == LEVEL and self.state.is_host:
+            self.sounds.append(SOUND_MENU_MOVE)
             # Kept apart from the snapshot so quick presses add up
             self.requested_level = (self.requested_level + direction) % len(LEVELS)
             self.client.send({"type": "set_level", "index": self.requested_level})

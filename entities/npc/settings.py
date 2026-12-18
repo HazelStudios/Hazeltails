@@ -6,6 +6,12 @@ from constants import (
     ANIMATION_IDLE,
     ANIMATION_JUMP,
     ANIMATION_WALK,
+    SOUND_SHOOTER_ATTACK,
+    SOUND_SHOOTER_DEATH,
+    SOUND_SHOOTER_HURT,
+    SOUND_STALKER_ATTACK,
+    SOUND_STALKER_DEATH,
+    SOUND_STALKER_HURT,
 )
 from entities.npc.constants import ANIMATION_RUN
 from entities.projectile.settings import PINECONE
@@ -82,6 +88,7 @@ NPC_STALKER = {
         "cooldown": NPC_ATTACK_COOLDOWN,
         "offset": NPC_ATTACK_OFFSET,
         "damage": NPC_ATTACK_DAMAGE,
+        "sound": SOUND_STALKER_ATTACK,
     },
     "movement": {
         "speed": NPC_SPEED,
@@ -110,6 +117,8 @@ NPC_STALKER = {
     "knockback": NPC_KNOCKBACK,
     "max_health": NPC_MAX_HEALTH,
     "vision_size": NPC_VISION_SIZE,
+    "hurt_sound": SOUND_STALKER_HURT,
+    "death_sound": SOUND_STALKER_DEATH,
 }
 
 # Shooter
@@ -144,6 +153,7 @@ NPC_SHOOTER = {
         "startup": NPC_SHOOTER_SHOT_STARTUP,
         "recovery": NPC_SHOOTER_SHOT_RECOVERY,
         "muzzle": NPC_SHOOTER_MUZZLE,
+        "sound": SOUND_SHOOTER_ATTACK,
     },
     "fixed_facing": True,
     "sprites": {
@@ -157,6 +167,8 @@ NPC_SHOOTER = {
     "knockback": NPC_KNOCKBACK,
     "max_health": NPC_SHOOTER_MAX_HEALTH,
     "vision_size": NPC_SHOOTER_VISION_SIZE,
+    "hurt_sound": SOUND_SHOOTER_HURT,
+    "death_sound": SOUND_SHOOTER_DEATH,
 }
 
 NPC_TYPES = {"stalker": NPC_STALKER, "shooter": NPC_SHOOTER}

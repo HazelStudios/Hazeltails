@@ -32,6 +32,7 @@ class MeleeWeapon:
         self.cooldown_timer = self.stats.cooldown
         self.facing = owner.facing
         self.already_hit.clear()
+        owner.play_sound(self.stats.sound)
 
     def is_active(self, elapsed) -> bool:
         """True while the hitbox can hit, elapsed is the time since the attack started"""

@@ -3,6 +3,7 @@ from collections.abc import Callable
 
 import pygame
 
+from constants import SOUND_MENU_MOVE, SOUND_MENU_SELECT
 from settings import KEY_BINDINGS, WINDOW_SIZE
 from ui.assets import load_image
 from ui.divider import build_divider
@@ -26,9 +27,15 @@ class EndScreen:
     """Game over or win: title and entries between two dividers, over the dimmed level"""
 
     def __init__(
-        self, title: str, color: tuple[int, int, int], first_item: MenuItem, on_main_menu: Callable[[], None]
+        self,
+        title: str,
+        color: tuple[int, int, int],
+        first_item: MenuItem,
+        on_main_menu: Callable[[], None],
+        play_sound: Callable[[str], None],
     ):
         self.on_main_menu = on_main_menu
+        self.play_sound = play_sound
         self.menu = Menu(title, [first_item, MenuItem(END_SCREEN_MAIN_MENU_LABEL, on_main_menu)])
         font = pygame.font.Font(UI_FONT_PATH, END_SCREEN_TITLE_FONT_SIZE)
         self.title = shadowed_text(font, title, color)
@@ -45,12 +52,16 @@ class EndScreen:
         if time.monotonic() - self.opened_at < END_SCREEN_INPUT_DELAY:
             return
         if event in KEY_BINDINGS["menu_up"]:
+            self.play_sound(SOUND_MENU_MOVE)
             self.menu.move(-1)
         elif event in KEY_BINDINGS["menu_down"]:
+            self.play_sound(SOUND_MENU_MOVE)
             self.menu.move(1)
         elif event in KEY_BINDINGS["menu_select"]:
+            self.play_sound(SOUND_MENU_SELECT)
             self.menu.activate()
         elif event in KEY_BINDINGS["menu_back"]:
+            self.play_sound(SOUND_MENU_SELECT)
             self.on_main_menu()
 
     def draw(self, surface: pygame.Surface) -> None:
