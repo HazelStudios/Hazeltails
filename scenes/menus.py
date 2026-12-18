@@ -38,7 +38,7 @@ def main_menu(change_scene: ChangeScene, quit_game: Callable[[], None]) -> MenuS
 def level_select(change_scene: ChangeScene, home: Callable[[], None], loadout: Loadout) -> MenuScene:
     def choose(index: int):
         on_next = partial(choose, index + 1) if index + 1 < len(LEVELS) else None
-        change_scene(LevelScene(LEVELS[index], loadout.weapon, home, on_next))
+        change_scene(LevelScene(LEVELS[index], [loadout.weapon], home, on_next))
 
     menu = Menu("Select level", [MenuItem(level.name, partial(choose, index)) for index, level in enumerate(LEVELS)])
     return MenuScene(menu, home, loadout)
@@ -53,7 +53,7 @@ def multiplayer_menu(change_scene: ChangeScene, home: Callable[[], None], loadou
 
     def create():
         try:
-            change_scene(host_room(loadout, back))
+            change_scene(host_room(loadout, back, change_scene))
         except ValueError:
             back(ROOM_HOST_ADDRESS_ERROR.format(variable=HOST_IP_VARIABLE))
         except OSError:
@@ -67,7 +67,7 @@ def multiplayer_menu(change_scene: ChangeScene, home: Callable[[], None], loadou
     return scene
 
 
-def host_room(loadout: Loadout, on_exit: Callable[[str], None]) -> RoomScene:
+def host_room(loadout: Loadout, on_exit: Callable[[str], None], change_scene: ChangeScene) -> RoomScene:
     """Start the server on this computer and enter its room"""
     code = room_code.encode(room_code.local_address(), ROOM_PORT)
     server = RoomServer(BIND_HOST, ROOM_PORT)
@@ -79,4 +79,4 @@ def host_room(loadout: Loadout, on_exit: Callable[[str], None]) -> RoomScene:
         server.stop()
         raise
     client.send({"type": "create", "weapon": loadout.index})
-    return RoomScene(client, code, loadout, on_exit, server)
+    return RoomScene(client, code, loadout, on_exit, change_scene, server)

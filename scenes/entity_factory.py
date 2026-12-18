@@ -10,15 +10,15 @@ from entities.melee.settings import (
     MELEE_ATTACK_SIZE,
     MELEE_ATTACK_STARTUP,
 )
-from entities.npc.flyweight import NPCFlyweightFactory
+from entities.npc.flyweight import NPCFlyweight, NPCFlyweightFactory
 from entities.npc.npc import NPC
 from entities.npc.settings import NPC_TYPES
 from constants import ANIMATION_IDLE
 from entities.player.hazel import Hazel
 from entities.player.settings import PLAYER_ANIMATIONS, PLAYER_COLOR, PLAYER_SIZE
-from entities.player.weapons import WeaponEntry
+from entities.player.weapons import PLAYER_WEAPONS, WeaponEntry
 from entities.projectile.ammo import Ammo
-from entities.projectile.flyweight import ProjectileFlyweightFactory
+from entities.projectile.flyweight import ProjectileFlyweight, ProjectileFlyweightFactory
 from entities.projectile.manager import ProjectileManager
 from entities.projectile.weapon import Weapon
 from system.animation import Animator
@@ -37,6 +37,20 @@ def standing_at(feet: tuple[int, int], size: tuple[int, int]) -> tuple[int, int]
     return rect.x, rect.y
 
 
+def load_npc_flyweights() -> dict[str, NPCFlyweight]:
+    """Every NPC a level can have, in the same order on both players' computers"""
+    npc_factory = NPCFlyweightFactory(list(NPC_TYPES.values()))
+    return {kind: npc_factory.get_flyweight(state) for kind, state in NPC_TYPES.items()}
+
+
+def projectile_flyweights(npc_flyweights: dict[str, NPCFlyweight]) -> list[ProjectileFlyweight]:
+    """Every projectile a level can have, in the same order on both players' computers"""
+    factory = ProjectileFlyweightFactory()
+    flyweights = [factory.get_flyweight(entry.projectile) for entry in PLAYER_WEAPONS if entry.projectile is not None]
+    flyweights += [flyweight.ranged.projectile for flyweight in npc_flyweights.values() if flyweight.ranged is not None]
+    return list(dict.fromkeys(flyweights))
+
+
 class EntityFactory:
     """Builds the player and the NPCs of a level, with their weapons and shared data"""
 
@@ -45,13 +59,10 @@ class EntityFactory:
         objects: list[WorldObject],
         barriers: list[WorldObject],
         projectile_manager: ProjectileManager,
-        weapon: WeaponEntry,
     ):
         self.projectile_manager = projectile_manager
-        self.weapon = weapon
         self.projectile_factory = ProjectileFlyweightFactory()
-        npc_factory = NPCFlyweightFactory(list(NPC_TYPES.values()))
-        self.npc_flyweights = {kind: npc_factory.get_flyweight(state) for kind, state in NPC_TYPES.items()}
+        self.npc_flyweights = load_npc_flyweights()
         # Both are built while loading, it would stop the game if done when the barriers open
         known_jumps: dict[tuple, bool] = {}
         self.open_nav_graph = self._build_nav_graph(objects, known_jumps)
@@ -73,15 +84,19 @@ class EntityFactory:
         return PlatformNavGraph(objects, stalker.size, movement.speed, movement.jump_speed, known_jumps)
 
     def build_player(
-        self, feet: tuple[int, int], melee_targets: SpatialGrid, color: tuple[int, int, int] = PLAYER_COLOR
+        self,
+        feet: tuple[int, int],
+        entry: WeaponEntry,
+        melee_targets: SpatialGrid,
+        color: tuple[int, int, int] = PLAYER_COLOR,
     ) -> Hazel:
-        projectile = self.projectile_factory.get_flyweight(self.weapon.projectile)
-        weapon = Weapon(projectile, self.projectile_manager, Ammo(self.weapon.max_ammo))
+        projectile = self.projectile_factory.get_flyweight(entry.projectile)
+        weapon = Weapon(projectile, self.projectile_manager, Ammo(entry.max_ammo))
         melee = MeleeWeapon(self.melee_stats, melee_targets)
         animator = Animator(PLAYER_ANIMATIONS, ANIMATION_IDLE)
         return Hazel(standing_at(feet, PLAYER_SIZE), weapon, melee, animator, color)
 
-    def build_npc(self, spawn: NPCSpawn, target: Hazel, melee_targets: SpatialGrid) -> NPC:
+    def build_npc(self, spawn: NPCSpawn, targets: list[Hazel], melee_targets: SpatialGrid) -> NPC:
         if spawn.kind not in self.npc_flyweights:
             raise ValueError(f"Unknown NPC kind '{spawn.kind}', expected one of {sorted(self.npc_flyweights)}")
         flyweight = self.npc_flyweights[spawn.kind]
@@ -92,9 +107,10 @@ class EntityFactory:
             spawn=standing_at(spawn.position, flyweight.size),
             flyweight=flyweight,
             nav_graph=self.nav_graph,
-            target=target,
+            targets=targets,
             animator=Animator(clips, ANIMATION_IDLE),
             melee=melee,
             weapon=weapon,
             facing=spawn.facing,
+            kind=spawn.kind,
         )
