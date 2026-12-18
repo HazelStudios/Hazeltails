@@ -21,7 +21,7 @@ from scenes.level_renderer import LevelRenderer
 from scenes.level_ui import build_huds, draw_level_ui, handle_level_key, player_results
 from scenes.level_view import ProjectileView, Snapshot, player_sprite, view_of
 from scenes.local_session import LocalSession
-from scenes.player_roster import PlayerRoster
+from scenes.player_roster import PlayerRoster, Spectator
 from settings import KEY_UP, NET_LOST, NET_MESSAGE, WINDOW_SIZE
 from system.camera import Camera
 from system.event_queue import Event, EventQueue
@@ -106,7 +106,8 @@ class LevelScene(Scene):
         self.win_timer = 0.0
         self.steps = 0
         self.end_screen: EndScreen | None = None  # the one that is open
-        self.camera.follow(self.roster.followed(self.local_index).rect)
+        self.spectator = Spectator(self.local_index)
+        self.camera.follow(self.roster.players[self.local_index].rect)
 
     @property
     def music(self) -> Path | None:
@@ -168,7 +169,8 @@ class LevelScene(Scene):
             self.update_win(dt)
         else:
             self.update_play(dt)
-        self.camera.follow(self.roster.followed(self.local_index).rect)
+        followed = self.spectator.update(dt, self.roster.states())
+        self.camera.follow(self.roster.players[followed].rect)
         self.steps += 1
         if self.steps % SNAPSHOT_INTERVAL == 0 or self.end_screen is not None:
             self.session.send(self.snapshot)
@@ -265,7 +267,8 @@ class LevelScene(Scene):
             self.renderer.draw_actor(surface, view_of(player, player_sprite(index)))
             if self.show_vision:
                 self.renderer.draw_player_debug(surface, player)
-        draw_level_ui(self.ui_canvas, surface, self.huds, self.roster.statuses(), self.controls_menu, self.end_screen)
+        draw_level_ui(self.ui_canvas, surface, self.huds, self.roster.statuses(), self.controls_menu, self.end_screen,
+                      self.spectator.spectating)
 
     def close(self) -> None:
         self.session.close()

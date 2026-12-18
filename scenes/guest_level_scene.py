@@ -8,7 +8,7 @@ from scenes.entity_factory import load_npc_flyweights, projectile_flyweights, st
 from scenes.level_renderer import LevelRenderer
 from scenes.level_ui import build_huds, draw_level_ui, handle_level_key, player_results
 from scenes.level_view import Snapshot
-from scenes.player_roster import followed_index
+from scenes.player_roster import Spectator
 from net.settings import GUEST_SLOT
 from settings import KEY_UP, NET_LOST, NET_MESSAGE, WINDOW_SIZE
 from system.camera import Camera
@@ -59,6 +59,7 @@ class GuestLevelScene(Scene):
         self.end_screen: EndScreen | None = None
         self.snapshot: Snapshot | None = None
         self.sent = InputState()  # held keys the host last heard of
+        self.spectator = Spectator(self.local_index)
         spawn = Rect(*standing_at(self.level.spawn, PLAYER_SIZE), *PLAYER_SIZE)
         self.camera.follow(spawn)
         match.client.send({"type": "ready"})
@@ -111,21 +112,20 @@ class GuestLevelScene(Scene):
             won = snapshot.end == END_WIN
             self.end_screen = self.win if won else self.game_over
             self.end_screen.open(player_results(snapshot.statuses) if won else ())
-        followed = self.followed()
-        if followed is not None:
-            self.camera.follow(followed)
 
-    def followed(self) -> Rect | None:
-        snapshot = self.snapshot
-        index = followed_index([status.state for status in snapshot.statuses], self.local_index)
-        view = snapshot.players[index]
+    def follow(self, dt: float) -> None:
+        if self.snapshot is None:
+            return
+        index = self.spectator.update(dt, [status.state for status in self.snapshot.statuses])
+        view = self.snapshot.players[index]
         if view is None:
-            return None
+            return
         rect = Rect(0, 0, *PLAYER_SIZE)
         rect.set_midbottom(*view.feet)
-        return rect
+        self.camera.follow(rect)
 
     def update(self, dt) -> None:
+        self.follow(dt)
         if self.end_screen is not None:
             return
         state = InputState() if self.controls_menu.is_open else self.input_handler.sample()
@@ -148,7 +148,8 @@ class GuestLevelScene(Scene):
                 if view is not None:
                     self.renderer.draw_actor(surface, view)
             statuses = snapshot.statuses
-        draw_level_ui(self.ui_canvas, surface, self.huds, statuses, self.controls_menu, self.end_screen)
+        draw_level_ui(self.ui_canvas, surface, self.huds, statuses, self.controls_menu, self.end_screen,
+                      self.spectator.spectating)
 
     def close(self) -> None:
         self.match.close()

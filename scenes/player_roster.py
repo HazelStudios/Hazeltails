@@ -1,5 +1,6 @@
 from constants import PLAYER_ACTIVE, PLAYER_DEAD, PLAYER_FINISHED, PLAYER_GONE
 from entities.player.hazel import Hazel
+from entities.player.settings import PLAYER_SPECTATE_DELAY
 from scenes.level_view import PlayerStatus, status_of
 
 
@@ -7,6 +8,30 @@ def followed_index(states: list[str], local_index: int) -> int:
     """The local player, or the other one while the local one is out of play"""
     order = [local_index, *(index for index in range(len(states)) if index != local_index)]
     return next((index for index in order if states[index] == PLAYER_ACTIVE), local_index)
+
+
+class Spectator:
+    """Which player the camera shows: the local one, or the other once the local one's death or win played out"""
+
+    def __init__(self, local_index: int):
+        self.local_index = local_index
+        self.out_time = 0.0  # since the local player left play
+        self.index = local_index
+
+    def update(self, dt: float, states: list[str]) -> int:
+        if states[self.local_index] == PLAYER_ACTIVE:
+            self.out_time = 0.0
+        else:
+            self.out_time += dt
+        if self.out_time < PLAYER_SPECTATE_DELAY:
+            self.index = self.local_index
+        else:
+            self.index = followed_index(states, self.local_index)
+        return self.index
+
+    @property
+    def spectating(self) -> int | None:
+        return None if self.index == self.local_index else self.index
 
 
 class PlayerRoster:
@@ -40,9 +65,6 @@ class PlayerRoster:
 
     def leave(self, index: int) -> None:
         self.gone.add(index)
-
-    def followed(self, local_index: int) -> Hazel:
-        return self.players[followed_index(self.states(), local_index)]
 
     def statuses(self) -> list[PlayerStatus]:
         return [status_of(player, state) for player, state in zip(self.players, self.states())]
