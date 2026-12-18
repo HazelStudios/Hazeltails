@@ -32,7 +32,7 @@ class MenuScene(Scene):
     """One menu screen: the heading, the entries between two dividers, over the menu background"""
     message_bottom = MENU_MESSAGE_BOTTOM
 
-    def __init__(self, menu: Menu, on_back: Callable[[], None], loadout: Loadout, show_game_title: bool = False):
+    def __init__(self, menu: Menu, on_back: Callable[[], None] | None, loadout: Loadout, show_game_title: bool = False,):
         super().__init__()
         self.menu = menu
         self.on_back = on_back
@@ -57,7 +57,7 @@ class MenuScene(Scene):
         elif event in KEY_BINDINGS["menu_select"]:
             self.sounds.append(SOUND_MENU_SELECT)
             self.menu.activate()
-        elif event in KEY_BINDINGS["menu_back"]:
+        elif event in KEY_BINDINGS["menu_back"] and self.on_back is not None:
             self.sounds.append(SOUND_MENU_SELECT)
             self.on_back()
         elif event in KEY_BINDINGS["change_weapon"]:

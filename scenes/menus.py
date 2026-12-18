@@ -33,7 +33,7 @@ def main_menu(change_scene: ChangeScene, quit_game: Callable[[], None], preferen
         MenuItem("Settings", lambda: change_scene(SettingsScene(preferences, home, loadout))),
         MenuItem("Quit", quit_game),
     ])
-    scene = MenuScene(menu, quit_game, loadout, show_game_title=True)
+    scene = MenuScene(menu, None, loadout, show_game_title=True)
     return scene
 
 
