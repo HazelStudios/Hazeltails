@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 
+from constants import PLAYER_DEAD, PLAYER_FINISHED, PLAYER_GONE
 from entities.player.settings import PLAYER_COLOR
 from settings import ASSETS_DIR
 
@@ -68,6 +69,9 @@ GAME_OVER_RETRY_LABEL = "Retry"
 WIN_TITLE = "You Win"
 WIN_TITLE_COLOR = (62, 137, 72)
 WIN_NEXT_LABEL = "Next Level"
+END_SCREEN_RESULT_LABEL = "Player {number} - {result}"  # one line per player in multiplayer
+END_SCREEN_RESULTS = {PLAYER_FINISHED: "Escaped", PLAYER_DEAD: "Died", PLAYER_GONE: "Left"}
+END_SCREEN_RESULT_GAP = 4  # between the result lines
 GUEST_WAITING_LABEL = "Waiting for host"  # in place of the entries only the host can choose
 
 # Weapon picker

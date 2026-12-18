@@ -12,7 +12,7 @@ from ui.canvas import UICanvas
 from ui.controls_menu import ControlsMenu
 from ui.end_screen import EndScreen
 from ui.hud import PlayerHUD
-from ui.settings import HUD_ALIGN_RIGHT
+from ui.settings import END_SCREEN_RESULT_LABEL, END_SCREEN_RESULTS, HUD_ALIGN_RIGHT
 
 
 def build_huds(weapons: list[WeaponEntry]) -> list[PlayerHUD]:
@@ -20,6 +20,17 @@ def build_huds(weapons: list[WeaponEntry]) -> list[PlayerHUD]:
     return [
         PlayerHUD(health_color=PLAYER_COLORS[index], ammo_icon_path=entry.icon, align_right=HUD_ALIGN_RIGHT[index])
         for index, entry in enumerate(weapons)
+    ]
+
+
+def player_results(statuses: list[PlayerStatus]) -> list[tuple[str, tuple[int, int, int]]]:
+    """How each player ended the level, in its color, nothing in single player"""
+    if len(statuses) < 2:
+        return []
+    return [
+        (END_SCREEN_RESULT_LABEL.format(number=index + 1, result=END_SCREEN_RESULTS[status.state]), PLAYER_COLORS[index])
+        for index, status in enumerate(statuses)
+        if status.state in END_SCREEN_RESULTS
     ]
 
 

@@ -4,7 +4,7 @@ from entities.player.weapons import WeaponEntry
 from scenes.base import Scene
 from scenes.entity_factory import load_npc_flyweights, projectile_flyweights, standing_at
 from scenes.level_renderer import LevelRenderer
-from scenes.level_ui import build_huds, draw_level_ui, handle_level_key
+from scenes.level_ui import build_huds, draw_level_ui, handle_level_key, player_results
 from scenes.level_view import Snapshot
 from scenes.player_roster import followed_index
 from net.settings import GUEST_SLOT
@@ -92,8 +92,9 @@ class GuestLevelScene(Scene):
         self.snapshot = snapshot
         if snapshot.end is not None and self.end_screen is None:
             self.set_menu_open(False)
-            self.end_screen = self.win if snapshot.end == END_WIN else self.game_over
-            self.end_screen.open()
+            won = snapshot.end == END_WIN
+            self.end_screen = self.win if won else self.game_over
+            self.end_screen.open(player_results(snapshot.statuses) if won else ())
         followed = self.followed()
         if followed is not None:
             self.camera.follow(followed)

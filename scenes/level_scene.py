@@ -17,7 +17,7 @@ from net.settings import GUEST_SLOT, HOST_SLOT, SNAPSHOT_INTERVAL
 from scenes.base import Scene
 from scenes.entity_factory import EntityFactory, projectile_flyweights, standing_at
 from scenes.level_renderer import LevelRenderer
-from scenes.level_ui import build_huds, draw_level_ui, handle_level_key
+from scenes.level_ui import build_huds, draw_level_ui, handle_level_key, player_results
 from scenes.level_view import ProjectileView, Snapshot, player_sprite, view_of
 from scenes.local_session import LocalSession
 from scenes.player_roster import PlayerRoster
@@ -109,7 +109,7 @@ class LevelScene(Scene):
 
     def show_end_screen(self, screen: EndScreen):
         self.set_menu_open(False)
-        screen.open()
+        screen.open(player_results(self.roster.statuses()) if screen is self.win else ())
         self.end_screen = screen
 
     def poll(self, queue: EventQueue) -> None:

@@ -17,6 +17,7 @@ from ui.settings import (
     HAZELNUT_ICON_PATH,
     MENU_DIVIDER_PADDING,
     UI_FONT_PATH,
+    UI_FONT_SIZE,
     UI_OUTLINE_COLOR,
     UI_SCALE,
 )
@@ -36,10 +37,14 @@ class EndScreen:
         self.divider = build_divider(self.menu.width + 2 * MENU_DIVIDER_PADDING, load_image(HAZELNUT_ICON_PATH))
         self.overlay = pygame.Surface((WINDOW_SIZE[0] // UI_SCALE, WINDOW_SIZE[1] // UI_SCALE), pygame.SRCALPHA)
         self.overlay.fill((*UI_OUTLINE_COLOR, END_SCREEN_OVERLAY_ALPHA))
+        self.line_font = pygame.font.Font(UI_FONT_PATH, UI_FONT_SIZE)
+        self.lines: list[pygame.Surface] = []
         self.opened_at = 0.0
 
-    def open(self) -> None:
+    def open(self, lines: list[tuple[str, tuple[int, int, int]]] = ()) -> None:
+        """lines: text and color of each line shown under the title"""
         self.menu.select_first()
+        self.lines = [shadowed_text(self.line_font, text, color) for text, color in lines]
         self.opened_at = time.monotonic()
 
     def handle_event(self, event: Event) -> None:
@@ -56,4 +61,4 @@ class EndScreen:
 
     def draw(self, surface: pygame.Surface) -> None:
         surface.blit(self.overlay, (0, 0))
-        draw_menu_block(surface, self.title, self.divider, self.menu)
+        draw_menu_block(surface, self.title, self.divider, self.menu, self.lines)
