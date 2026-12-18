@@ -11,11 +11,12 @@ CAMERA_CULL_MARGIN = 64  # world pixels around the screen that are still drawn
 COLLISION_CELL_SIZE = 128
 COLLISION_QUERY_MARGIN = 2  # around a body's path: rounding and the ground check
 
-# Audio settings, volumes between 0 and 1
+# Audio settings
 SOUNDS_DIR = ASSETS_DIR / "audio" / "sounds"
 MUSIC_DIR = ASSETS_DIR / "audio" / "music"
-SOUND_VOLUME = 0.6
-MUSIC_VOLUME = 0.4
+VOLUME_STEPS = 10  # loudest volume, 0 is silence
+SOUND_VOLUME = 6
+MUSIC_VOLUME = 4
 MENU_MUSIC = MUSIC_DIR / "menu.ogg"
 GAME_OVER_MUSIC = MUSIC_DIR / "game_over.ogg"
 WIN_MUSIC = MUSIC_DIR / "win.ogg"

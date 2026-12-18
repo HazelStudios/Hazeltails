@@ -76,12 +76,12 @@ class LevelRenderer:
                 for y in range(area.top, area.bottom, TILE_SIZE):
                     surface.blit(self.barrier_tile, (x, y))
 
-    def draw_npc(self, surface: pygame.Surface, npc: NPC, show_vision: bool) -> None:
+    def draw_npc(self, surface: pygame.Surface, npc: NPC, show_debug: bool) -> None:
         flyweight = npc.flyweight
         if not npc.is_alive and flyweight.sprites is None:
             return
         vision = npc.perception.vision_rect()
-        if not self.camera.sees(npc.rect) and not (show_vision and self.camera.sees(vision)):
+        if not self.camera.sees(npc.rect) and not (show_debug and self.camera.sees(vision)):
             return
         if flyweight.sprites is None:
             pygame.draw.rect(surface, flyweight.color, self.camera.apply(npc.rect))
@@ -90,7 +90,7 @@ class LevelRenderer:
             self._draw_entity(surface, npc, self._npc_sprites(flyweight))
         if not npc.is_alive:
             return
-        if show_vision:
+        if show_debug:
             self._draw_npc_health(surface, npc)
             pygame.draw.rect(surface, NPC_VISION_COLOR, self.camera.apply(npc.rect), 1)
             self._draw_melee(surface, npc)

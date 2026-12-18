@@ -40,8 +40,10 @@ MENU_TITLE = "Controls"
 PANEL_CORNER_SIZE = 16
 MENU_PADDING = 18
 MENU_ROW_HEIGHT = 13
-MENU_TITLE_GAP = 8
+MENU_TITLE_GAP = 14
 MENU_COLUMN_GAP = 16
+MENU_BUTTON_LABEL = "Return to Menu"
+MENU_BUTTON_GAP = 14
 
 # Menu screens
 MENU_ITEM_HEIGHT = 16
@@ -79,6 +81,17 @@ PICKER_BORDER = 1
 PICKER_UNAVAILABLE_ALPHA = 150  # the background shows through the slots that cannot be picked
 PICKER_UNAVAILABLE_MARK = "?"
 PICKER_HINT_COLOR = (170, 156, 126)
+
+# Settings screen
+SETTINGS_TITLE = "Settings"
+SETTINGS_MUSIC_LABEL = "Music: {percent}%"
+SETTINGS_SOUND_LABEL = "Sound effects: {percent}%"
+SETTINGS_KEY_LABEL = "{action}: {key}"
+SETTINGS_WAITING_KEY = "press a key"
+SETTINGS_BACK_LABEL = "Back"
+SETTINGS_KEY_TAKEN = "{key} is already in use"
+SETTINGS_NOT_A_KEY = "Only keyboard keys"
+SETTINGS_MESSAGE_BOTTOM = 22
 
 # Multiplayer menu
 MENU_MESSAGE_COLOR = HUD_HEALTH_COLOR
@@ -142,12 +155,11 @@ class ControlEntry:
 
 
 MENU_CONTROLS = [
-    ControlEntry("move_left", "Move left"),
-    ControlEntry("move_right", "Move right"),
+    ControlEntry("move_left", "Move Left"),
+    ControlEntry("move_right", "Move Right"),
     ControlEntry("jump", "Jump"),
     ControlEntry("shoot", "Shoot"),
     ControlEntry("melee_attack", "Melee"),
-    ControlEntry("toggle_vision", "NPC vision"),
-    ControlEntry("pause", "Menu", extra_actions=("menu_back",)),
-    ControlEntry("exit_to_menu", "Main menu"),
+    ControlEntry("toggle_debug", "Debug View"),
+    ControlEntry("pause", "Pause", extra_actions=("menu_back",)),
 ]

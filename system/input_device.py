@@ -20,6 +20,14 @@ def read_events() -> list[str]:
     return events
 
 
+def is_keyboard_key(name):
+    try:
+        pygame.key.key_code(name)
+    except ValueError:
+        return False
+    return True
+
+
 def is_held(name):
     """True while that key or button is down"""
     left, _, right = pygame.mouse.get_pressed()

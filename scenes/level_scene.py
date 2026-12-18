@@ -61,7 +61,7 @@ class LevelScene(Scene):
         next_level = MenuItem(WIN_NEXT_LABEL, on_next, enabled=on_next is not None)
         self.game_over = EndScreen(GAME_OVER_TITLE, GAME_OVER_TITLE_COLOR, retry, on_exit, self.sounds.append)
         self.win = EndScreen(WIN_TITLE, WIN_TITLE_COLOR, next_level, on_exit, self.sounds.append)
-        self.show_vision = False
+        self.show_debug = False
         self.paused = False
         self.reset()
         self.renderer.load_world(self.level, entry)
@@ -111,8 +111,8 @@ class LevelScene(Scene):
             self.set_menu_open(not self.controls_menu.is_open)
         elif self.controls_menu.is_open and event in KEY_BINDINGS["exit_to_menu"]:
             self.on_exit()
-        elif event in KEY_BINDINGS["toggle_vision"]:
-            self.show_vision = not self.show_vision
+        elif event in KEY_BINDINGS["toggle_debug"]:
+            self.show_debug = not self.show_debug
         elif not self.paused:
             self.input_handler.handle_event(event)
 
@@ -193,11 +193,11 @@ class LevelScene(Scene):
         if self.level.barriers_closed:
             self.renderer.draw_barriers(surface, self.level.barriers)
         for npc in self.npcs:
-            self.renderer.draw_npc(surface, npc, self.show_vision)
+            self.renderer.draw_npc(surface, npc, self.show_debug)
         # The player's projectiles go over the enemies'
         for projectile in sorted(self.projectile_manager.active(), key=lambda p: p.owner.team == TEAM_PLAYER):
             self.renderer.draw_projectile(surface, projectile)
-        self.renderer.draw_player(surface, self.player, self.show_vision)
+        self.renderer.draw_player(surface, self.player, self.show_debug)
         self.draw_ui(surface)
 
     def draw_ui(self, surface):
