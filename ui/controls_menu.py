@@ -2,8 +2,11 @@ import pygame
 
 from settings import KEY_BINDINGS
 from ui.assets import load_image
+from ui.menu import Menu, MenuItem
 from ui.panel import build_panel
 from ui.settings import (
+    MENU_BUTTON_GAP,
+    MENU_BUTTON_LABEL,
     MENU_COLUMN_GAP,
     MENU_CONTROLS,
     MENU_PADDING,
@@ -18,10 +21,11 @@ from ui.settings import (
     UI_TITLE_COLOR,
     ControlEntry,
 )
+from ui.text import shadowed_text
 
 
 class ControlsMenu:
-    """Centered block listing the controls, whoever opens it decides if the game pauses"""
+    """Centered block with the controls and a button, whoever opens it decides if the game pauses"""
 
     def __init__(self):
         self.is_open = False
@@ -33,17 +37,19 @@ class ControlsMenu:
 
     def _build_image(self):
         font = pygame.font.Font(UI_FONT_PATH, UI_FONT_SIZE)
-        title = font.render(MENU_TITLE, False, UI_TITLE_COLOR)
+        title = shadowed_text(font, MENU_TITLE, UI_TITLE_COLOR)
         rows = [
             (font.render(entry.label, False, UI_TEXT_COLOR), font.render(self._inputs(entry), False, UI_TEXT_COLOR))
             for entry in MENU_CONTROLS
         ]
         label_width = max(label.get_width() for label, _ in rows)
         inputs_width = max(inputs.get_width() for _, inputs in rows)
-        width = 2 * MENU_PADDING + label_width + MENU_COLUMN_GAP + inputs_width
+        button = Menu(MENU_TITLE, [MenuItem(MENU_BUTTON_LABEL)])  # the only item, so it is always selected
+        width = 2 * MENU_PADDING + max(label_width + MENU_COLUMN_GAP + inputs_width, button.width)
         rows_top = MENU_PADDING + title.get_height() + MENU_TITLE_GAP
         # The last row only needs the height of its text
-        height = rows_top + (len(rows) - 1) * MENU_ROW_HEIGHT + font.get_height() + MENU_PADDING
+        button_top = rows_top + (len(rows) - 1) * MENU_ROW_HEIGHT + font.get_height() + MENU_BUTTON_GAP
+        height = button_top + button.height + MENU_PADDING
 
         image = build_panel(load_image(PANEL_PATH), (width, height), PANEL_CORNER_SIZE)
         image.blit(title, title.get_rect(midtop=(width // 2, MENU_PADDING)))
@@ -51,6 +57,7 @@ class ControlsMenu:
             y = rows_top + index * MENU_ROW_HEIGHT
             image.blit(label, (MENU_PADDING, y))
             image.blit(inputs, inputs.get_rect(topright=(width - MENU_PADDING, y)))
+        button.draw(image, width // 2, button_top)
         return image
 
     def _inputs(self, entry: ControlEntry) -> str:

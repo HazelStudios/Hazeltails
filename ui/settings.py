@@ -40,8 +40,10 @@ MENU_TITLE = "Controls"
 PANEL_CORNER_SIZE = 16
 MENU_PADDING = 18
 MENU_ROW_HEIGHT = 13
-MENU_TITLE_GAP = 8
+MENU_TITLE_GAP = 14
 MENU_COLUMN_GAP = 16
+MENU_BUTTON_LABEL = "Return to Menu"
+MENU_BUTTON_GAP = 14
 
 # Menu screens
 MENU_ITEM_HEIGHT = 16
@@ -160,5 +162,4 @@ MENU_CONTROLS = [
     ControlEntry("melee_attack", "Melee"),
     ControlEntry("toggle_debug", "Debug View"),
     ControlEntry("pause", "Pause", extra_actions=("menu_back",)),
-    ControlEntry("exit_to_menu", "Main Menu"),
 ]
