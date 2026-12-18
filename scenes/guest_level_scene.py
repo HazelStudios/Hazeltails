@@ -1,11 +1,12 @@
-from constants import END_WIN, PLAYER_ACTIVE
+from constants import END_WIN
 from entities.player.settings import PLAYER_SIZE
 from entities.player.weapons import WeaponEntry
 from scenes.base import Scene
 from scenes.entity_factory import load_npc_flyweights, projectile_flyweights, standing_at
 from scenes.level_renderer import LevelRenderer
-from scenes.level_scene import build_huds, draw_level_ui, handle_level_key
+from scenes.level_ui import build_huds, draw_level_ui, handle_level_key
 from scenes.level_view import Snapshot
+from scenes.player_roster import followed_index
 from net.settings import GUEST_SLOT
 from settings import KEY_UP, NET_LOST, NET_MESSAGE, WINDOW_SIZE
 from system.camera import Camera
@@ -98,12 +99,8 @@ class GuestLevelScene(Scene):
             self.camera.follow(followed)
 
     def followed(self) -> Rect | None:
-        """The local player, or the other one while the local one is out of play"""
         snapshot = self.snapshot
-        order = [self.local_index, *(index for index in range(len(snapshot.players)) if index != self.local_index)]
-        playing = [index for index in order
-                   if snapshot.players[index] is not None and snapshot.statuses[index].state == PLAYER_ACTIVE]
-        index = playing[0] if playing else self.local_index
+        index = followed_index([status.state for status in snapshot.statuses], self.local_index)
         view = snapshot.players[index]
         if view is None:
             return None

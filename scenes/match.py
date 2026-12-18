@@ -78,6 +78,8 @@ class Match:
 class HostSession:
     """The host's side of a level: the guest's input comes in, snapshots go out"""
 
+    pauses = False  # the guest keeps playing
+
     def __init__(self, match: Match):
         self.match = match
         self.ready = False  # the guest finished loading the level
@@ -111,14 +113,14 @@ class HostSession:
         elif kind == "closed":
             self.match.leave(ROOM_CONNECTION_LOST)
 
-    def take_input(self) -> InputState:
+    def remote_inputs(self) -> list[InputState]:
         """The guest's input for one step, its presses are used once"""
         state = self.input
         self.input = state.held_only()
-        return state
+        return [state]
 
-    def send(self, snapshot: Snapshot) -> None:
-        self.match.client.send(snapshot.to_message())
+    def send(self, build_snapshot: Callable[[], Snapshot]) -> None:
+        self.match.client.send(build_snapshot().to_message())
 
     def close(self) -> None:
         self.match.close()

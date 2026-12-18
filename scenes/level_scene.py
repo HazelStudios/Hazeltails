@@ -1,28 +1,40 @@
 from collections.abc import Callable
 
-from constants import TEAM_PLAYER
-from entities.player.settings import PLAYER_FALL_DAMAGE, PLAYER_GAME_OVER_DELAY, PLAYER_SIZE, PLAYER_WIN_DELAY
+from constants import END_GAME_OVER, END_WIN, PLAYER_ACTIVE, TEAM_PLAYER
+from entities.npc.manager import NPCManager
+from entities.player.hazel import Hazel
+from entities.player.settings import (
+    PLAYER_COLORS,
+    PLAYER_FALL_DAMAGE,
+    PLAYER_GAME_OVER_DELAY,
+    PLAYER_SIZE,
+    PLAYER_WIN_DELAY,
+)
 from entities.player.weapons import WeaponEntry
 from entities.projectile.manager import ProjectileManager
 from entities.projectile.settings import PROJECTILE_POOL_SIZE
+from net.settings import GUEST_SLOT, HOST_SLOT, SNAPSHOT_INTERVAL
 from scenes.base import Scene
-from scenes.entity_factory import EntityFactory, standing_at
+from scenes.entity_factory import EntityFactory, projectile_flyweights, standing_at
 from scenes.level_renderer import LevelRenderer
-from settings import FOCUS_LOST, KEY_BINDINGS, WINDOW_SIZE
+from scenes.level_ui import build_huds, draw_level_ui, handle_level_key
+from scenes.level_view import ProjectileView, Snapshot, player_sprite, view_of
+from scenes.local_session import LocalSession
+from scenes.player_roster import PlayerRoster
+from settings import KEY_UP, NET_LOST, NET_MESSAGE, WINDOW_SIZE
 from system.camera import Camera
-from system.input_handler import InputHandler
+from system.event_queue import Event, EventQueue
+from system.input_handler import InputHandler, InputState, commands_for
 from system.settings import COLLISION_CELL_SIZE
 from system.spatial_grid import SpatialGrid
 from ui.canvas import UICanvas
 from ui.controls_menu import ControlsMenu
 from ui.end_screen import EndScreen
-from ui.hud import PlayerHUD
 from ui.menu import MenuItem
 from ui.settings import (
     GAME_OVER_RETRY_LABEL,
     GAME_OVER_TITLE,
     GAME_OVER_TITLE_COLOR,
-    MENU_PAUSES_GAME,
     UI_SCALE,
     WIN_NEXT_LABEL,
     WIN_TITLE,
@@ -33,28 +45,36 @@ from world.levels import LevelEntry
 
 
 class LevelScene(Scene):
+    """Simulates the level: alone, or as the host of a multiplayer game, which then never pauses"""
+
+    local_index = HOST_SLOT
+
     def __init__(
         self,
         entry: LevelEntry,
-        weapon: WeaponEntry,
+        weapons: list[WeaponEntry],  # one per player
         on_exit: Callable[[], None],
         on_next: Callable[[], None] | None,  # None: this is the last level
+        on_retry: Callable[[], None] | None = None,  # None: restart here
+        session=None,  # HostSession of a multiplayer game, None in single player
     ):
         self.level = Level(entry.path)
+        self.weapons = weapons
         self.on_exit = on_exit
+        self.session = session or LocalSession()
         self.projectile_manager = ProjectileManager(PROJECTILE_POOL_SIZE, COLLISION_CELL_SIZE)
-        self.entity_factory = EntityFactory(
-            self.level.fixed_colliders, self.level.barriers, self.projectile_manager, weapon
-        )
-        self.melee_targets = SpatialGrid(COLLISION_CELL_SIZE)
-        self.npc_targets = SpatialGrid(COLLISION_CELL_SIZE)  # only the player, no friendly fire
+        self.entity_factory = EntityFactory(self.level.fixed_colliders, self.level.barriers, self.projectile_manager)
+        projectiles = projectile_flyweights(self.entity_factory.npc_flyweights)
+        self.projectile_kinds = {flyweight: index for index, flyweight in enumerate(projectiles)}
+        self.melee_targets = SpatialGrid(COLLISION_CELL_SIZE)  # only NPCs, no friendly fire
+        self.npcs = NPCManager(COLLISION_CELL_SIZE)
         self.camera = Camera(WINDOW_SIZE, self.level.bounds)
-        self.renderer = LevelRenderer(self.camera)
+        self.renderer = LevelRenderer(self.camera, self.entity_factory.npc_flyweights, projectiles)
         self.input_handler = InputHandler()
         self.ui_canvas = UICanvas(WINDOW_SIZE, UI_SCALE)
-        self.hud = PlayerHUD(ammo_icon_path=weapon.icon)
+        self.huds = build_huds(weapons)
         self.controls_menu = ControlsMenu()
-        retry = MenuItem(GAME_OVER_RETRY_LABEL, self.reset)
+        retry = MenuItem(GAME_OVER_RETRY_LABEL, on_retry or self.reset)
         next_level = MenuItem(WIN_NEXT_LABEL, on_next, enabled=on_next is not None)
         self.game_over = EndScreen(GAME_OVER_TITLE, GAME_OVER_TITLE_COLOR, retry, on_exit)
         self.win = EndScreen(WIN_TITLE, WIN_TITLE_COLOR, next_level, on_exit)
@@ -62,28 +82,29 @@ class LevelScene(Scene):
         self.paused = False
         self.reset()
         self.renderer.load_world(self.level, entry)
-        self.renderer.load_sprites(self.player, self.npcs)
+        self.renderer.load_sprites({spawn.kind for spawn in self.level.npc_spawns})
 
     def reset(self):
         self.level.set_barriers(closed=True)
         self.projectile_manager.clear()
         self.projectile_manager.set_obstacles(self.level.ground)
-        self.player = self.entity_factory.build_player(self.level.spawn, self.melee_targets)
-        self.npcs = [
-            self.entity_factory.build_npc(spawn, self.player, self.npc_targets)
-            for spawn in self.level.npc_spawns
-        ]
-        self.guards = [npc for npc, spawn in zip(self.npcs, self.level.npc_spawns) if spawn.guard]
+        self.roster = PlayerRoster([
+            self.entity_factory.build_player(self.level.spawn, entry, self.melee_targets, PLAYER_COLORS[index])
+            for index, entry in enumerate(self.weapons)
+        ])
+        self.npcs.spawn(self.entity_factory.build_npc, self.level.npc_spawns)
+        self.npcs.set_players(self.roster.active())
         self.input_handler.clear()
         self.death_timer = 0.0
         self.won = False
         self.win_timer = 0.0
+        self.steps = 0
         self.end_screen: EndScreen | None = None  # the one that is open
-        self.camera.follow(self.player.rect)
+        self.camera.follow(self.roster.followed(self.local_index).rect)
 
     def set_menu_open(self, is_open):
         self.controls_menu.is_open = is_open
-        self.paused = is_open and MENU_PAUSES_GAME
+        self.paused = is_open and self.session.pauses
         self.input_handler.clear()
 
     def show_end_screen(self, screen: EndScreen):
@@ -91,110 +112,141 @@ class LevelScene(Scene):
         screen.open()
         self.end_screen = screen
 
-    def handle_event(self, event):
-        if self.end_screen is not None:
+    def poll(self, queue: EventQueue) -> None:
+        self.session.poll(queue)
+
+    def handle_event(self, event: Event):
+        if event.type in (NET_MESSAGE, NET_LOST):
+            self.session.handle_event(event)
+        elif event.type == KEY_UP:
+            self.input_handler.handle_event(event)
+        elif self.end_screen is not None:
             self.end_screen.handle_event(event)
-        elif event == FOCUS_LOST:
-            self.set_menu_open(True)
-        elif event in KEY_BINDINGS["pause"] or event in KEY_BINDINGS["menu_back"]:
-            self.set_menu_open(not self.controls_menu.is_open)
-        elif self.controls_menu.is_open and event in KEY_BINDINGS["exit_to_menu"]:
-            self.on_exit()
-        elif event in KEY_BINDINGS["toggle_vision"]:
+        elif handle_level_key(self, event, self.on_exit):
+            pass
+        elif event.is_press("toggle_vision"):
             self.show_vision = not self.show_vision
-        elif not self.paused:
+        else:
             self.input_handler.handle_event(event)
 
     def hittables(self) -> list:
         """Entities that attacks can currently hit"""
-        return [entity for entity in [self.player, *self.npcs] if entity.is_alive]
+        return [*self.roster.active(), *self.npcs.alive()]
+
+    def player_inputs(self) -> list[InputState]:
+        """Fetch the input states for all players"""
+        local = InputState() if self.controls_menu.is_open else self.input_handler.sample()
+        return [local, *self.session.remote_inputs()][:len(self.roster.players)]
 
     def update(self, dt):
+        """Update the level simulation, and send a snapshot to the guest if needed"""
+        if not self.session.ready:
+            return
+        if self.session.guest_left:
+            self.roster.leave(GUEST_SLOT)
         if self.paused or self.end_screen is not None:
             return
         if self.won:
             self.update_win(dt)
-            return
+        else:
+            self.update_play(dt)
+        self.camera.follow(self.roster.followed(self.local_index).rect)
+        self.steps += 1
+        if self.steps % SNAPSHOT_INTERVAL == 0 or self.end_screen is not None:
+            self.session.send(self.snapshot)
+
+    def update_play(self, dt):
         # Melee swings happen inside player.update, so the grid must be ready before it
         self.melee_targets.clear()
-        for target in self.hittables():
-            self.melee_targets.insert(target, target.rect)
-        for command in self.input_handler.get_commands():
-            command.execute(self.player)
-        self.player.update(dt, self.level.collider_grid)
-        self.npc_targets.clear()
-        if self.player.is_alive:
-            self.npc_targets.insert(self.player, self.player.rect)
-        for npc in self.npcs:
-            npc.update(dt, self.level.collider_grid)
-        self.npcs = [npc for npc in self.npcs if npc.rect.top <= self.level.bounds.bottom]
-        self.check_contacts()
+        for npc in self.npcs.alive():
+            self.melee_targets.insert(npc, npc.rect)
+        for index, state in enumerate(self.player_inputs()):
+            if self.roster.state_of(index) == PLAYER_ACTIVE:
+                for command in commands_for(state):
+                    command.execute(self.roster.players[index])
+        for _, player in self.roster.present():
+            player.update(dt, self.level.collider_grid)
+        self.npcs.set_players(self.roster.active())
+        self.npcs.update(dt, self.level.collider_grid, self.level.bounds)
+        self.npcs.touch_players(self.level.ground)
         self.projectile_manager.update(dt, self.level.bounds, self.hittables())
-        if self.level.barriers_closed and not self.has_guards():
+        if self.level.barriers_closed and not self.npcs.has_guards():
             self.open_barriers()
-        if not self.player.is_alive:
+        for index, player in enumerate(self.roster.players):
+            if self.roster.state_of(index) != PLAYER_ACTIVE:
+                continue
+            if player.rect.top > self.level.bounds.bottom:
+                self.respawn_player(player)
+            elif self.at_ending(player):
+                self.roster.finish(index)
+        if self.roster.active():
+            return
+        if self.roster.finished:
+            self.won = True
+        else:
             self.death_timer += dt
             if self.death_timer >= PLAYER_GAME_OVER_DELAY:
                 self.show_end_screen(self.game_over)
-        elif self.player.rect.top > self.level.bounds.bottom:
-            self.respawn_player()
-        elif self.at_ending():
-            self.won = True
-            self.player.win()
-        self.camera.follow(self.player.rect)
 
     def update_win(self, dt):
-        """Only the player moves, the rest of the level stays still"""
-        self.player.update(dt, self.level.collider_grid)
-        self.camera.follow(self.player.rect)
+        """Only the players move, the rest of the level stays still"""
+        for _, player in self.roster.present():
+            player.update(dt, self.level.collider_grid)
         self.win_timer += dt
         if self.win_timer >= PLAYER_WIN_DELAY:
             self.show_end_screen(self.win)
 
-    def has_guards(self):
-        return any(guard.is_alive and guard in self.npcs for guard in self.guards)
-
     def open_barriers(self):
         self.level.set_barriers(closed=False)
         self.projectile_manager.set_obstacles(self.level.ground)
-        for npc in self.npcs:
-            npc.use_nav_graph(self.entity_factory.open_nav_graph)
+        self.npcs.use_nav_graph(self.entity_factory.open_nav_graph)
 
-    def at_ending(self) -> bool:
-        return self.player.rect.collideany(self.level.ending_grid.query(self.player.rect))
+    def at_ending(self, player: Hazel) -> bool:
+        return player.rect.collideany(self.level.ending_grid.query(player.rect))
 
-    def respawn_player(self):
-        self.player.take_damage(PLAYER_FALL_DAMAGE)
-        if self.player.is_alive:
-            self.player.respawn_at(standing_at(self.level.spawn, PLAYER_SIZE))
+    def respawn_player(self, player: Hazel):
+        player.take_damage(PLAYER_FALL_DAMAGE)
+        if player.is_alive:
+            player.respawn_at(standing_at(self.level.spawn, PLAYER_SIZE))
 
-    def check_contacts(self):
-        for npc in self.npcs:
-            if not npc.damage or not npc.is_alive or not self.player.rect.colliderect(npc.rect):
-                continue
-            if self.player.on_hit(npc) and self.player.is_alive:
-                if npc.knockback is not None:
-                    self.player.knock_back(npc)
-                self.player.move_clear_of(npc.rect, self.level.ground)
+    def npc_views(self):
+        return [view_of(npc, npc.kind) for npc in self.npcs if npc.is_alive or npc.flyweight.sprites is not None]
+
+    def projectile_views(self) -> list[ProjectileView]:
+        # The players' projectiles go over the enemies'
+        active = sorted(self.projectile_manager.active(), key=lambda p: p.owner.team == TEAM_PLAYER)
+        return [
+            ProjectileView(self.projectile_kinds[p.flyweight], p.rect.center, p.age, p.direction)
+            for p in active if p.flyweight in self.projectile_kinds
+        ]
+
+    def player_views(self):
+        views = [None] * len(self.roster.players)
+        for index, player in self.roster.present():
+            views[index] = view_of(player, player_sprite(index))
+        return views
+
+    def snapshot(self) -> Snapshot:
+        end = {id(self.win): END_WIN, id(self.game_over): END_GAME_OVER}.get(id(self.end_screen))
+        return Snapshot(self.npc_views(), self.projectile_views(), self.roster.statuses(), self.player_views(),
+                        self.level.barriers_closed, end)
 
     def render(self, surface) -> None:
         self.renderer.draw_world(surface)
         if self.level.barriers_closed:
             self.renderer.draw_barriers(surface, self.level.barriers)
-        for npc in self.npcs:
-            self.renderer.draw_npc(surface, npc, self.show_vision)
-        # The player's projectiles go over the enemies'
-        for projectile in sorted(self.projectile_manager.active(), key=lambda p: p.owner.team == TEAM_PLAYER):
-            self.renderer.draw_projectile(surface, projectile)
-        self.renderer.draw_player(surface, self.player, self.show_vision)
-        self.draw_ui(surface)
+        for view in self.npc_views():
+            self.renderer.draw_actor(surface, view)
+        if self.show_vision:
+            for npc in self.npcs:
+                self.renderer.draw_npc_debug(surface, npc)
+        for view in self.projectile_views():
+            self.renderer.draw_projectile(surface, view)
+        for index, player in self.roster.present():
+            self.renderer.draw_actor(surface, view_of(player, player_sprite(index)))
+            if self.show_vision:
+                self.renderer.draw_player_debug(surface, player)
+        draw_level_ui(self.ui_canvas, surface, self.huds, self.roster.statuses(), self.controls_menu, self.end_screen)
 
-    def draw_ui(self, surface):
-        """UI coordinates stay on screen instead of passing through the camera"""
-        self.ui_canvas.clear()
-        hud_area = self.hud.draw(self.ui_canvas.surface, self.player)
-        self.controls_menu.draw(self.ui_canvas.surface)
-        if self.end_screen is not None:
-            self.end_screen.draw(self.ui_canvas.surface)
-        full_screen = self.controls_menu.is_open or self.end_screen is not None
-        self.ui_canvas.present(surface, None if full_screen else hud_area)
+    def close(self) -> None:
+        self.session.close()
