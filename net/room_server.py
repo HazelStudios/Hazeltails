@@ -3,10 +3,15 @@ import threading
 from dataclasses import dataclass
 
 from net.protocol import LineBuffer, encode_message, set_no_delay
-from net.settings import MAX_CHOICE_INDEX, RECV_BYTES, STOP_TIMEOUT
-
-HOST_SLOT = 0
-GUEST_SLOT = 1
+from net.settings import (
+    GUEST_SLOT,
+    HOST_SLOT,
+    MAX_CHOICE_INDEX,
+    MAX_PLAYERS,
+    RECV_BYTES,
+    SILENCE_TIMEOUT,
+    STOP_TIMEOUT,
+)
 
 
 @dataclass(eq=False)
@@ -34,7 +39,7 @@ class RoomServer:
         self._closing: asyncio.Event | None = None
         self._ready = threading.Event()
         self._error: Exception | None = None
-        self._slots: list[_Peer | None] = [None, None]
+        self._slots: list[_Peer | None] = [None] * MAX_PLAYERS
         self._connections: dict[_Peer, asyncio.Task] = {}
         self._level = 0
 
@@ -100,7 +105,10 @@ class RoomServer:
         try:
             set_no_delay(writer.get_extra_info("socket"))
             while not writer.is_closing():
-                data = await reader.read(RECV_BYTES)
+                try:
+                    data = await asyncio.wait_for(reader.read(RECV_BYTES), SILENCE_TIMEOUT)
+                except asyncio.TimeoutError:
+                    break  # no pings: the player's network is gone
                 if not data:
                     break
                 for message in lines.feed(data):
@@ -128,9 +136,11 @@ class RoomServer:
 
     def _dispatch(self, peer: _Peer, message: dict) -> None:
         kind = message.get("type")
-        if kind in ("create", "join"):
+        if kind == "ping":
+            peer.send({"type": "pong"})
+        elif kind in ("create", "join"):
             self._enter(peer, kind, message.get("weapon"))
-        elif kind not in ("set_weapon", "set_level", "leave"):
+        elif kind not in ("set_weapon", "set_level", "start", "input", "snapshot", "ready", "leave"):
             self._reject(peer, "bad_message")
         elif self._slots[HOST_SLOT] is None:
             self._reject(peer, "no_room")
@@ -140,6 +150,10 @@ class RoomServer:
             self._reject(peer, "bad_message")
         elif kind == "set_weapon":
             self._set_weapon(peer, message.get("index"))
+        elif kind == "start":
+            self._start(peer, message.get("level"))
+        elif kind in ("input", "snapshot", "ready"):
+            self._relay(peer, message)
         else:
             self._remove(peer)
             peer.writer.close()
@@ -174,6 +188,26 @@ class RoomServer:
         else:
             peer.weapon = index
             self._broadcast()
+
+    def _start(self, peer: _Peer, level) -> None:
+        """Start the game if the host is ready and both players are present, otherwise reject"""
+        if peer is not self._slots[HOST_SLOT]:
+            self._reject(peer, "not_host")
+        elif None in self._slots:
+            self._reject(peer, "no_room")
+        elif level is not None and not _is_choice(level):
+            self._reject(peer, "bad_message")
+        else:
+            self._level = self._level if level is None else level
+            weapons = [other.weapon for other in self._slots]
+            for slot, other in enumerate(self._slots):
+                other.send({"type": "start", "you": slot + 1, "level": self._level, "players": weapons})
+
+    def _relay(self, peer: _Peer, message: dict) -> None:
+        """Gameplay messages go to the other player as they are, the game checks them"""
+        for other in self._slots:
+            if other is not None and other is not peer:
+                other.send(message)
 
     def _reject(self, peer: _Peer, reason: str) -> None:
         peer.send({"type": "error", "reason": reason})

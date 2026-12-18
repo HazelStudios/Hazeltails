@@ -11,9 +11,10 @@ from system.pathfinding import PathAction, PlatformNavGraph, Waypoint
 class Perception:
     """What an NPC knows about its target: sight, last known spot and hits taken"""
 
-    def __init__(self, owner, target, vision_size: tuple[int, int], obstacles: list[Rect]):
+    def __init__(self, owner, targets: list, vision_size: tuple[int, int], obstacles: list[Rect]):
         self.owner = owner
-        self.target = target
+        self.targets = targets  # shared with the scene, which keeps it up to date
+        self.target = None
         self.vision_size = vision_size
         self.obstacles = obstacles  # geometry that blocks the line of sight
         self.last_seen = (0, 0)  # where the target last stood in sight
@@ -37,12 +38,29 @@ class Perception:
             rect.set_right(self.owner.rect.centerx)
         return rect
 
+    def choose_target(self) -> None:
+        """Keep the target while it is in sight, otherwise the nearest one in sight, or the nearest of all"""
+        if self.target in self.targets and self.target.is_alive and self.can_see_target():
+            return
+        living = [target for target in self.targets if target.is_alive]
+        visible = [target for target in living if self._sees(target)]
+        if visible:
+            self.target = min(visible, key=self._distance)
+        elif self.target not in living:
+            self.target = min(living, key=self._distance, default=None)
+
+    def _distance(self, target) -> float:
+        return abs(target.rect.centerx - self.owner.rect.centerx) + abs(target.rect.centery - self.owner.rect.centery)
+
     def can_see_target(self) -> bool:
-        if not self.has_target or not self.vision_rect().colliderect(self.target.rect):
+        return self.has_target and self._sees(self.target)
+
+    def _sees(self, target) -> bool:
+        if not self.vision_rect().colliderect(target.rect):
             return False
         # Seen if its center or its head is not hidden behind the ground
-        target = self.target.rect
-        return self._clear_line(target.center) or self._clear_line((target.centerx, target.top + 1))
+        rect = target.rect
+        return self._clear_line(rect.center) or self._clear_line((rect.centerx, rect.top + 1))
 
     def _clear_line(self, point: tuple[int, int]) -> bool:
         eye = self.owner.rect.center

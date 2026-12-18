@@ -8,7 +8,9 @@ from net.room_client import RoomClient
 from net.room_server import RoomServer
 from net.room_state import RoomState
 from scenes.base import Scene
-from settings import KEY_BINDINGS, WINDOW_SIZE
+from scenes.match import Match
+from settings import NET_LOST, NET_MESSAGE, WINDOW_SIZE
+from system.event_queue import Event, EventQueue, pump_connection
 from ui.assets import load_image
 from ui.canvas import UICanvas
 from ui.menu import Menu, MenuItem
@@ -51,20 +53,20 @@ class RoomScene(Scene):
         code: str,
         loadout: Loadout,
         on_exit: Callable[[str], None],
+        change_scene: Callable[[Scene], None],
         server: RoomServer | None = None,  # only the host has one
     ):
         super().__init__()
         self.client = client
         self.loadout = loadout
-        self.on_exit = on_exit
-        self.server = server
+        self.match = Match(client, change_scene, on_exit, server)
         self.state: RoomState | None = None
         self.requested_level = 0
         self.menu = Menu(ROOM_BACK_LABEL, [
             MenuItem(ROOM_BACK_LABEL, self.leave),
             MenuItem("", enabled=False),
             MenuItem("", enabled=False),
-            MenuItem(ROOM_START_LABEL, enabled=False),
+            MenuItem(ROOM_START_LABEL, self.start, enabled=False),
         ])
         self.canvas = UICanvas(WINDOW_SIZE, UI_SCALE)
         self.background = pygame.transform.scale_by(load_image(MENU_BACKGROUND_PATH), UI_SCALE).convert()
@@ -76,23 +78,36 @@ class RoomScene(Scene):
             for entry in PLAYER_WEAPONS
         ]
 
-    def handle_event(self, event):
-        if event in KEY_BINDINGS["menu_up"]:
+    def poll(self, queue: EventQueue) -> None:
+        pump_connection(self.client, queue)
+
+    def handle_event(self, event: Event):
+        if event.type == NET_LOST:
+            self.leave(ROOM_CONNECTION_LOST)
+        elif event.type == NET_MESSAGE:
+            self.receive(event.message)
+        elif event.is_press("menu_up"):
             self.sounds.append(SOUND_MENU_MOVE)
             self.menu.move(-1)
-        elif event in KEY_BINDINGS["menu_down"]:
+        elif event.is_press("menu_down"):
             self.sounds.append(SOUND_MENU_MOVE)
             self.menu.move(1)
-        elif event in KEY_BINDINGS["menu_left"]:
+        elif event.is_press("menu_left"):
             self.change_choice(-1)
-        elif event in KEY_BINDINGS["menu_right"]:
+        elif event.is_press("menu_right"):
             self.change_choice(1)
-        elif event in KEY_BINDINGS["menu_select"]:
+        elif event.is_press("menu_select"):
             self.sounds.append(SOUND_MENU_SELECT)
             self.menu.activate()
-        elif event in KEY_BINDINGS["menu_back"]:
+        elif event.is_press("menu_back"):
             self.sounds.append(SOUND_MENU_SELECT)
             self.leave()
+
+    def start(self) -> None:
+        if None in self.state.players:
+            self.match.start_solo(self.requested_level, PLAYER_WEAPONS[self.loadout.index])
+        else:
+            self.match.request_start()
 
     def change_choice(self, direction: int) -> None:
         if self.state is None:
@@ -108,19 +123,20 @@ class RoomScene(Scene):
             self.client.send({"type": "set_level", "index": self.requested_level})
 
     def update(self, dt):
-        self.apply(self.client.poll())
+        pass
 
-    def apply(self, messages: list[dict]) -> None:
-        for message in messages:
-            if message.get("type") == "closed":
-                self.leave(ROOM_HOST_LEFT)
-                return
-            if message.get("type") == "room":
-                state = RoomState.from_message(message)
-                if state is not None:
-                    self.show(state)
-        if not self.client.connected:
-            self.leave(ROOM_CONNECTION_LOST)
+    def receive(self, message: dict) -> None:
+        kind = message.get("type")
+        if kind == "closed":
+            self.leave(ROOM_HOST_LEFT)
+        elif kind == "room":
+            state = RoomState.from_message(message)
+            if state is not None:
+                self.show(state)
+        elif kind == "start":
+            self.match.start(message)
+        elif kind == "error":
+            self.match.starting = False
 
     def show(self, state: RoomState) -> None:
         first = self.state is None
@@ -132,18 +148,15 @@ class RoomScene(Scene):
         name = LEVELS[state.level].name if 0 <= state.level < len(LEVELS) else ROOM_UNKNOWN_NAME
         level.label = ROOM_LEVEL_LABEL.format(name=name)
         level.enabled = state.is_host
+        self.menu.items[START].enabled = state.is_host
         if first:
             self.menu.index = WEAPON
 
     def leave(self, message: str = "") -> None:
-        self.close()
-        self.on_exit(message)
+        self.match.leave(message)
 
     def close(self) -> None:
-        self.client.send({"type": "leave"})
-        self.client.close()
-        if self.server is not None:
-            self.server.stop()
+        self.match.close()
 
     def render(self, surface):
         surface.blit(self.background, (0, 0))

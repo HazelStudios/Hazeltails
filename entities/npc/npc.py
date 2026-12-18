@@ -26,13 +26,15 @@ class NPC(Hittable, Animated):
         spawn: tuple[int, int],
         flyweight: NPCFlyweight,
         nav_graph: PlatformNavGraph,
-        target,
+        targets: list,
         animator: Animator,
         play_sound: Callable[[str], None],
         melee: MeleeWeapon | None = None,
         weapon: Weapon | None = None,
         facing: int = 1,
+        kind: str = "",
     ):
+        self.kind = kind  # key of NPC_TYPES
         self.flyweight = flyweight
         self.melee = melee
         self.weapon = weapon
@@ -51,7 +53,7 @@ class NPC(Hittable, Animated):
         self.gaze: int = 0  # side a state wants it to look at, 0 to look where it walks
         self.attack_timer: float = 0.0  # time since the current swing started
 
-        self.perception = Perception(self, target, flyweight.vision_size, nav_graph.ground)
+        self.perception = Perception(self, targets, flyweight.vision_size, nav_graph.ground)
         # Also used by the dead state, so an NPC that never moves still needs one
         movement = flyweight.movement
         speed, jump_speed = (movement.speed, movement.jump_speed) if movement is not None else (0.0, 0.0)
@@ -127,6 +129,8 @@ class NPC(Hittable, Animated):
 
         # Update the FSM after physics to ensure the state reflects the current situation
         self.gaze = 0
+        if self.is_alive:
+            self.perception.choose_target()
         self.fsm.update(self, dt)
         self.update_animation(dt)
 

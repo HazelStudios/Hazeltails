@@ -5,7 +5,8 @@ import pygame
 from constants import SOUND_MENU_MOVE, SOUND_MENU_SELECT
 from entities.player.weapons import Loadout
 from scenes.base import Scene
-from settings import KEY_BINDINGS, TITLE, WINDOW_SIZE
+from settings import KEY_DOWN, TITLE, WINDOW_SIZE
+from system.event_queue import Event
 from ui.assets import load_image
 from ui.canvas import UICanvas
 from ui.divider import build_divider
@@ -46,21 +47,23 @@ class MenuScene(Scene):
         self.message_font = pygame.font.Font(UI_FONT_PATH, UI_FONT_SIZE)
         self.message = ""  # short notice under the entries, gone with the next key
 
-    def handle_event(self, event):
+    def handle_event(self, event: Event):
+        if event.type != KEY_DOWN:
+            return
         self.message = ""
-        if event in KEY_BINDINGS["menu_up"]:
+        if event.is_press("menu_up"):
             self.sounds.append(SOUND_MENU_MOVE)
             self.menu.move(-1)
-        elif event in KEY_BINDINGS["menu_down"]:
+        elif event.is_press("menu_down"):
             self.sounds.append(SOUND_MENU_MOVE)
             self.menu.move(1)
-        elif event in KEY_BINDINGS["menu_select"]:
+        elif event.is_press("menu_select"):
             self.sounds.append(SOUND_MENU_SELECT)
             self.menu.activate()
-        elif event in KEY_BINDINGS["menu_back"] and self.on_back is not None:
+        elif event.is_press("menu_back") and self.on_back is not None:
             self.sounds.append(SOUND_MENU_SELECT)
             self.on_back()
-        elif event in KEY_BINDINGS["change_weapon"]:
+        elif event.is_press("change_weapon"):
             self.sounds.append(SOUND_MENU_MOVE)
             self.loadout.cycle()
 

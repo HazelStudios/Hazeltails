@@ -22,9 +22,11 @@ PLAYER_MAX_HEALTH = 5
 PLAYER_INVULNERABILITY_TIME = 1.0  # seconds without damage after being hit
 PLAYER_GAME_OVER_DELAY = 1.5  # seconds between dying and the game over screen
 PLAYER_WIN_DELAY = 1.2  # seconds between reaching the ending and the win screen
+PLAYER_SPECTATE_DELAY = 1.2  # seconds the camera stays on a player who died or escaped, before the other
 PLAYER_FALL_DAMAGE = 1  # taken when falling off the level
 PLAYER_KNOCKBACK_TIME = 0.2  # seconds movement input is ignored after a knockback
-PLAYER_COLOR = (228, 59, 68)  # bandana and health, each player can have its own
+PLAYER_COLORS = [(228, 59, 68), (0, 92, 168)]  # bandana and health of each player, red then blue
+PLAYER_COLOR = PLAYER_COLORS[0]
 
 # Animations: one horizontal strip per animation in PLAYER_SPRITE_DIR, art facing right.
 # Neutral grays take the player's color, keep them for the bandana.

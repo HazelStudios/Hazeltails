@@ -18,6 +18,17 @@ ANIMATION_JUMP: Final = "jump"
 ANIMATION_FALL: Final = "fall"
 ANIMATION_HURT: Final = "hurt"
 
+# State of each player in a level, also sent from the host to the guest.
+PLAYER_ACTIVE: Final = "active"
+PLAYER_DEAD: Final = "dead"
+PLAYER_FINISHED: Final = "finished"  # reached the ending
+PLAYER_GONE: Final = "gone"  # left the game
+PLAYER_STATES: Final = (PLAYER_ACTIVE, PLAYER_DEAD, PLAYER_FINISHED, PLAYER_GONE)
+
+# How a level ended.
+END_WIN: Final = "win"
+END_GAME_OVER: Final = "game_over"
+
 # Sound effects, also the names of their files.
 SOUND_HAZEL_JUMP: Final = "hazel_jump"
 SOUND_HAZEL_SHOOT: Final = "hazel_shoot"

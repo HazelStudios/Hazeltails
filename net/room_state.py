@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from net.settings import HOST_SLOT, MAX_PLAYERS
 
 
 @dataclass(frozen=True)
@@ -10,7 +11,7 @@ class RoomState:
 
     @property
     def is_host(self) -> bool:
-        return self.you == 1
+        return self.you == HOST_SLOT + 1
 
     @property
     def my_weapon(self) -> int:
@@ -24,6 +25,6 @@ class RoomState:
             state = cls(int(message["you"]), int(message["level"]), players)
         except (KeyError, TypeError, ValueError, OverflowError):
             return None
-        if len(players) != 2 or state.you not in (1, 2) or state.my_weapon is None:
+        if len(players) != MAX_PLAYERS or not 1 <= state.you <= MAX_PLAYERS or state.my_weapon is None:
             return None
         return state

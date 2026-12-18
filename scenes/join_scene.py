@@ -9,7 +9,8 @@ from net.room_client import RoomClient
 from net.settings import CONNECT_TIMEOUT, ROOM_CODE_ALPHABET, ROOM_CODE_GROUP, ROOM_CODE_LENGTH, ROOM_CODE_SEPARATOR
 from scenes.base import Scene
 from scenes.room_scene import RoomScene
-from settings import KEY_BINDINGS, WINDOW_SIZE
+from settings import KEY_DOWN, NET_LOST, NET_MESSAGE, WINDOW_SIZE
+from system.event_queue import Event, EventQueue, pump_connection
 from ui.assets import load_image
 from ui.canvas import UICanvas
 from ui.settings import (
@@ -62,19 +63,42 @@ class JoinScene(Scene):
         self.title = shadowed_text(title_font, JOIN_TITLE, UI_TITLE_COLOR)
         self.hint = shadowed_text(self.font, JOIN_HINT, UI_TEXT_COLOR)
 
-    def handle_event(self, event):
-        if event in KEY_BINDINGS["menu_back"]:
+    def poll(self, queue: EventQueue) -> None:
+        if self.waiting is not None and self.target is None:
+            pump_connection(self.client, queue)
+
+    def handle_event(self, event: Event):
+        if event.type in (NET_MESSAGE, NET_LOST):
+            if self.waiting is not None:
+                self.receive(event)
+        elif event.is_press("menu_back"):
             self.sounds.append(SOUND_MENU_SELECT)
             self.close()
             self.on_exit()
-        elif self.waiting is not None:
+        elif self.waiting is not None or event.type != KEY_DOWN:
             return
-        elif event in KEY_BINDINGS["text_submit"]:
+        elif event.is_press("text_submit"):
             self.sounds.append(SOUND_MENU_SELECT)
             self.join()
         else:
             self.error = ""
             self.field.handle_event(event)
+
+    def receive(self, event: Event) -> None:
+        if event.type == NET_LOST:
+            self.fail(ROOM_UNREACHABLE)
+            return
+        kind = event.message.get("type")
+        if kind == "room":
+            room = RoomScene(self.client, self.field.display_text, self.loadout, self.on_exit, self.change_scene)
+            self.waiting = None
+            self.client = RoomClient()  # the room owns the connection now
+            self.change_scene(room)
+            room.handle_event(event)
+        elif kind == "error":
+            self.fail(ROOM_FULL if event.message.get("reason") == "full" else ROOM_UNREACHABLE)
+        elif kind == "closed":
+            self.fail(ROOM_UNREACHABLE)
 
     def join(self) -> None:
         try:
@@ -105,16 +129,7 @@ class JoinScene(Scene):
                 self.connect()
             return
         self.waiting += dt
-        messages = self.client.poll()
-        kinds = [message.get("type") for message in messages]
-        if "room" in kinds:
-            room = RoomScene(self.client, self.field.display_text, self.loadout, self.on_exit)
-            self.change_scene(room)
-            room.apply(messages)
-        elif "error" in kinds:
-            full = any(message.get("reason") == "full" for message in messages)
-            self.fail(ROOM_FULL if full else ROOM_UNREACHABLE)
-        elif "closed" in kinds or not self.client.connected or self.waiting >= CONNECT_TIMEOUT:
+        if self.waiting >= CONNECT_TIMEOUT:
             self.fail(ROOM_UNREACHABLE)
 
     def fail(self, error: str) -> None:

@@ -4,7 +4,8 @@ from functools import partial
 from constants import SOUND_MENU_MOVE, SOUND_MENU_SELECT
 from entities.player.weapons import Loadout
 from scenes.menu_scene import MenuScene
-from settings import FOCUS_LOST, KEY_BINDINGS, REBINDABLE_ACTIONS
+from settings import FOCUS_LOST, KEY_BINDINGS, KEY_DOWN, REBINDABLE_ACTIONS
+from system.event_queue import Event
 from system.input_device import is_keyboard_key
 from system.preferences import Preferences
 from system.settings import VOLUME_STEPS
@@ -46,12 +47,13 @@ class SettingsScene(MenuScene):
             key = SETTINGS_WAITING_KEY if entry.action == self.waiting else KEY_BINDINGS[entry.action][0].upper()
             item.label = SETTINGS_KEY_LABEL.format(action=entry.label, key=key)
 
-    def handle_event(self, event):
+    def handle_event(self, event: Event):
         if self.waiting is not None:
-            self.choose_key(event)
-        elif event in KEY_BINDINGS["menu_left"]:
+            if event.type in (KEY_DOWN, FOCUS_LOST):  # not the release of the key that opened the wait
+                self.choose_key(event)
+        elif event.is_press("menu_left"):
             self.change_volume(-1)
-        elif event in KEY_BINDINGS["menu_right"]:
+        elif event.is_press("menu_right"):
             self.change_volume(1)
         else:
             super().handle_event(event)
@@ -71,13 +73,13 @@ class SettingsScene(MenuScene):
         self.waiting = action
         self.update_labels()
 
-    def choose_key(self, event: str) -> None:
+    def choose_key(self, event: Event) -> None:
         action = self.waiting
         self.waiting = None
         self.sounds.append(SOUND_MENU_SELECT)
-        cancelled = event == FOCUS_LOST or event in KEY_BINDINGS["menu_back"]
-        if not cancelled and not is_keyboard_key(event):
+        cancelled = event.type == FOCUS_LOST or event.is_press("menu_back")
+        if not cancelled and not is_keyboard_key(event.key):
             self.message = SETTINGS_NOT_A_KEY
-        elif not cancelled and not self.preferences.rebind(action, event):
-            self.message = SETTINGS_KEY_TAKEN.format(key=event.upper())
+        elif not cancelled and not self.preferences.rebind(action, event.key):
+            self.message = SETTINGS_KEY_TAKEN.format(key=event.key.upper())
         self.update_labels()

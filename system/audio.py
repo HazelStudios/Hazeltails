@@ -28,7 +28,7 @@ class AudioPlayer:
             sound.set_volume(sounds / VOLUME_STEPS)
 
     def play(self, name):
-        if self.enabled:
+        if self.enabled and name in self.sounds:  # the host may send a sound this copy lacks
             self.sounds[name].play()
 
     def play_music(self, track: Path | None):

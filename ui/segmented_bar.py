@@ -19,12 +19,15 @@ class SegmentedBar:
         self.highlight = color.lerp((255, 255, 255), BAR_HIGHLIGHT_STRENGTH)
         self.shadow = color.lerp((0, 0, 0), BAR_SHADOW_STRENGTH)
 
+    def width(self, maximum) -> int:
+        return 1 + self.style.lead + math.ceil(maximum) * (self.style.segment_width + 1)
+
     def draw(self, surface, position, current, maximum):
         style = self.style
         x, y = position
         segments = math.ceil(maximum)
         filled = math.ceil(current)
-        frame = pygame.Rect(x, y, 1 + style.lead + segments * (style.segment_width + 1), style.height)
+        frame = pygame.Rect(x, y, self.width(maximum), style.height)
         pygame.draw.rect(surface, UI_OUTLINE_COLOR, frame, border_top_right_radius=3, border_bottom_right_radius=3)
         # The gaps between segments show the frame, which makes the dividers
         left = x + 1

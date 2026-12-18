@@ -15,11 +15,20 @@ HEALTH_BAR_COLOR = (88, 204, 110)
 HEALTH_BAR_BACKGROUND_COLOR = (110, 35, 40)
 HEALTH_BAR_BORDER_COLOR = (235, 235, 235)
 
-# Input events, the ones of the keyboard are the name of the key
+# Event types of the game's event queue
+KEY_DOWN = "key down"
+KEY_UP = "key up"
 WINDOW_CLOSED = "window closed"
 FOCUS_LOST = "focus lost"
+NET_MESSAGE = "net message"
+NET_LOST = "net lost"
+EVENT_QUEUE_SIZE = 256
+
+# Key events carry the name of the key, the mouse buttons have these
 MOUSE_LEFT = "mouse1"
 MOUSE_RIGHT = "mouse2"
+MOUSE_BUTTONS = {1: MOUSE_LEFT, 3: MOUSE_RIGHT}  # pygame button number: its name
+MAX_QUEUED_PRESSES = 4  # jumps or attacks remembered between two steps
 
 # Keys and mouse buttons of each action
 KEY_BINDINGS = {
