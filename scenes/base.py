@@ -2,12 +2,14 @@ from abc import ABC, abstractmethod
 
 import pygame
 
+from system.event_queue import Event, EventQueue
+
 
 class Scene(ABC):
     """Small contract shared by gameplay, future menus and other screens"""
 
     @abstractmethod
-    def handle_event(self, event: str) -> None:
+    def handle_event(self, event: Event) -> None:
         pass
 
     @abstractmethod
@@ -17,6 +19,9 @@ class Scene(ABC):
     @abstractmethod
     def render(self, surface: pygame.Surface) -> None:
         pass
+
+    def poll(self, queue: EventQueue) -> None:
+        """Push the events of the sources the scene owns, like a network connection"""
 
     def close(self) -> None:
         """Release what the screen holds, called when the game quits"""

@@ -1,6 +1,6 @@
 import pygame
 
-from settings import KEY_BINDINGS
+from system.event_queue import Event
 from ui.settings import (
     TEXT_INPUT_BLINK_TIME,
     TEXT_INPUT_BORDER,
@@ -44,11 +44,11 @@ class TextInput:
         return self.separator.join(
             self.text[start:start + self.group] for start in range(0, len(self.text), self.group))
 
-    def handle_event(self, event: str) -> None:
-        if event in KEY_BINDINGS["text_erase"]:
+    def handle_event(self, event: Event) -> None:
+        if event.is_press("text_erase"):
             self.text = self.text[:-1]
         else:
-            character = key_character(event)
+            character = key_character(event.key)
             if character in self.alphabet and len(self.text) < self.max_length:
                 self.text += character
         self.blink = 0.0

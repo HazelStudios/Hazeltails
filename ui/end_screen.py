@@ -3,7 +3,8 @@ from collections.abc import Callable
 
 import pygame
 
-from settings import KEY_BINDINGS, WINDOW_SIZE
+from settings import WINDOW_SIZE
+from system.event_queue import Event
 from ui.assets import load_image
 from ui.divider import build_divider
 from ui.menu import Menu, MenuItem
@@ -41,16 +42,16 @@ class EndScreen:
         self.menu.select_first()
         self.opened_at = time.monotonic()
 
-    def handle_event(self, event: str) -> None:
+    def handle_event(self, event: Event) -> None:
         if time.monotonic() - self.opened_at < END_SCREEN_INPUT_DELAY:
             return
-        if event in KEY_BINDINGS["menu_up"]:
+        if event.is_press("menu_up"):
             self.menu.move(-1)
-        elif event in KEY_BINDINGS["menu_down"]:
+        elif event.is_press("menu_down"):
             self.menu.move(1)
-        elif event in KEY_BINDINGS["menu_select"]:
+        elif event.is_press("menu_select"):
             self.menu.activate()
-        elif event in KEY_BINDINGS["menu_back"]:
+        elif event.is_press("menu_back"):
             self.on_main_menu()
 
     def draw(self, surface: pygame.Surface) -> None:

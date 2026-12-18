@@ -1,30 +1,20 @@
 import pygame
 
-from settings import FOCUS_LOST, MOUSE_LEFT, MOUSE_RIGHT, WINDOW_CLOSED
+from settings import FOCUS_LOST, KEY_DOWN, KEY_UP, MOUSE_LEFT, MOUSE_RIGHT, WINDOW_CLOSED
+from system.event_queue import Event, EventQueue
+
+MOUSE_BUTTONS = {1: MOUSE_LEFT, 3: MOUSE_RIGHT}
 
 
-def read_events() -> list[str]:
-    """Names of the keys and buttons pressed since the last call, and of what happened to the window"""
-    events = []
+def pump(queue: EventQueue) -> None:
+    """The only place that reads pygame events, they become game events on the queue"""
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
-            events.append(WINDOW_CLOSED)
+            queue.push(Event(WINDOW_CLOSED))
         elif event.type == pygame.WINDOWFOCUSLOST:
-            events.append(FOCUS_LOST)
-        elif event.type == pygame.KEYDOWN:
-            events.append(pygame.key.name(event.key))
-        elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
-            events.append(MOUSE_LEFT)
-        elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 3:
-            events.append(MOUSE_RIGHT)
-    return events
-
-
-def is_held(name):
-    """True while that key or button is down"""
-    left, _, right = pygame.mouse.get_pressed()
-    if name == MOUSE_LEFT:
-        return left
-    if name == MOUSE_RIGHT:
-        return right
-    return pygame.key.get_pressed()[pygame.key.key_code(name)]
+            queue.push(Event(FOCUS_LOST))
+        elif event.type in (pygame.KEYDOWN, pygame.KEYUP):
+            queue.push(Event(KEY_DOWN if event.type == pygame.KEYDOWN else KEY_UP, pygame.key.name(event.key)))
+        elif event.type in (pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP) and event.button in MOUSE_BUTTONS:
+            kind = KEY_DOWN if event.type == pygame.MOUSEBUTTONDOWN else KEY_UP
+            queue.push(Event(kind, MOUSE_BUTTONS[event.button]))

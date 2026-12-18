@@ -3,7 +3,8 @@ import pygame
 from scenes.base import Scene
 from scenes.menus import main_menu
 from settings import FIXED_DT, MAX_FRAME_TIME, TARGET_FPS, WINDOW_CLOSED
-from system.input_device import read_events
+from system.event_queue import EventQueue
+from system.input_device import pump
 from system.renderer import Renderer
 
 
@@ -11,6 +12,7 @@ class Game:
     def __init__(self):
         self.renderer = Renderer()
         self.clock = pygame.time.Clock()
+        self.events = EventQueue()
         self.scene = main_menu(self.change_scene, self.quit)
         self.running = False
 
@@ -41,8 +43,11 @@ class Game:
             self.scene.close()
 
     def handle_events(self):
-        for event in read_events():
-            if event == WINDOW_CLOSED:
+        pump(self.events)
+        self.scene.poll(self.events)
+        # A scene changed by an event gets the events that follow it
+        while (event := self.events.poll()) is not None:
+            if event.type == WINDOW_CLOSED:
                 self.quit()
                 return
             self.scene.handle_event(event)
