@@ -1,6 +1,6 @@
-from entities.projectile.pool import ProjectilePool
-from system.geometry import Rect
-from system.spatial_grid import SpatialGrid
+from entities.projectile.object_pool import ProjectilePool
+from system.patterns.spatial_grid import SpatialGrid
+from system.physics.geometry import Rect
 
 
 class ProjectileManager:

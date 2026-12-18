@@ -1,6 +1,6 @@
 import pygame
 
-from system.geometry import Rect
+from system.physics.geometry import Rect
 from world.objects import WorldObject
 from world.settings import TERRAIN_CUT_COLOR, TERRAIN_PATTERN_TILES, TERRAIN_SPRITE_DIR, TILE_SIZE
 

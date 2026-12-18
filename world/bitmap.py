@@ -1,7 +1,7 @@
+import pygame
 from dataclasses import dataclass
 from pathlib import Path
-import pygame
-from system.geometry import Rect
+from system.physics.geometry import Rect
 from world.objects import Barrier, Ground, NPCSpawn, Platform, WorldObject
 from world.settings import (
     BARRIER_TILE,

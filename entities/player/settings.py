@@ -10,7 +10,7 @@ from constants import (
 from entities.melee.settings import MELEE_ATTACK_ACTIVE, MELEE_ATTACK_RECOVERY, MELEE_ATTACK_STARTUP
 from entities.player.constants import ANIMATION_SHOOT, ANIMATION_WIN
 from settings import ASSETS_DIR
-from system.animation import AnimationClip, PhasedClip
+from system.graphics.animation import AnimationClip, PhasedClip
 
 # Distances in pixels; speeds in pixels/second
 PLAYER_SIZE = (32, 48)

@@ -1,5 +1,5 @@
 from settings import ASSETS_DIR
-from system.animation import AnimationClip
+from system.graphics.animation import AnimationClip
 
 PROJECTILE_POOL_SIZE = 16
 

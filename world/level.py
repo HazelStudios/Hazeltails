@@ -1,7 +1,7 @@
-from system.collider_grid import ColliderGrid
-from system.geometry import Rect
+from system.patterns.spatial_grid import SpatialGrid
+from system.physics.collider_grid import ColliderGrid
+from system.physics.geometry import Rect
 from system.settings import COLLISION_CELL_SIZE
-from system.spatial_grid import SpatialGrid
 from world.bitmap import load_bitmap
 from world.objects import Barrier, Ground, WorldObject
 from world.settings import TILE_SIZE

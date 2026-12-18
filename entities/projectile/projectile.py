@@ -1,5 +1,5 @@
 from entities.projectile.flyweight import ProjectileFlyweight
-from system.geometry import Rect, Vector2
+from system.physics.geometry import Rect, Vector2
 
 
 class Projectile:

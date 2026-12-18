@@ -1,3 +1,4 @@
+"""State pattern: the states of each kind of NPC and the transitions between them"""
 from dataclasses import dataclass
 
 from constants import ACTION_ATTACK, ACTION_DIE
@@ -8,17 +9,16 @@ from entities.npc.constants import (
     ACTION_SEARCH,
     ACTION_WANDER,
 )
-from entities.npc.npc_states import (
+from entities.npc.npc_states import NPCDeadState
+from entities.npc.shooter.shooter_states import NPCGuardState, NPCShootState
+from entities.npc.stalker.stalker_states import (
     NPCAttackState,
-    NPCDeadState,
-    NPCGuardState,
     NPCInvestigateState,
     NPCReturnState,
     NPCSearchState,
-    NPCShootState,
     NPCWanderState,
 )
-from system.fsm import State
+from system.patterns.fsm import State
 
 
 @dataclass(frozen=True)
