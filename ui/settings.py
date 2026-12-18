@@ -67,6 +67,7 @@ GAME_OVER_RETRY_LABEL = "Retry"
 WIN_TITLE = "You Win"
 WIN_TITLE_COLOR = (62, 137, 72)
 WIN_NEXT_LABEL = "Next Level"
+GUEST_WAITING_LABEL = "Waiting for host"  # in place of the entries only the host can choose
 
 # Weapon picker
 PICKER_SLOT_SIZE = 18
