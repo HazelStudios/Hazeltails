@@ -108,7 +108,9 @@ class GuestLevelScene(Scene):
 
     def apply(self, snapshot: Snapshot) -> None:
         self.snapshot = snapshot
-        self.sounds.extend(snapshot.sounds)
+        for name, x, y in snapshot.sounds:
+            if self.camera.sees(Rect(x, y, 1, 1)):
+                self.sounds.append(name)
         if snapshot.end is not None and self.end_screen is None:
             self.set_menu_open(False)
             won = snapshot.end == END_WIN

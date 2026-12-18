@@ -62,7 +62,7 @@ class EntityFactory:
         objects: list[WorldObject],
         barriers: list[WorldObject],
         projectile_manager: ProjectileManager,
-        play_sound: Callable[[str], None],
+        play_sound: Callable[[str, Rect], None],  # the sound and where it happened
     ):
         self.projectile_manager = projectile_manager
         self.play_sound = play_sound
@@ -100,7 +100,9 @@ class EntityFactory:
         weapon = Weapon(projectile, self.projectile_manager, Ammo(entry.max_ammo))
         melee = MeleeWeapon(self.melee_stats, melee_targets)
         animator = Animator(PLAYER_ANIMATIONS, ANIMATION_IDLE)
-        return Hazel(standing_at(feet, PLAYER_SIZE), weapon, melee, animator, color, self.play_sound)
+        player = Hazel(standing_at(feet, PLAYER_SIZE), weapon, melee, animator, color,
+                       lambda name: self.play_sound(name, player.rect))
+        return player
 
     def build_npc(self, spawn: NPCSpawn, targets: list[Hazel], melee_targets: SpatialGrid) -> NPC:
         if spawn.kind not in self.npc_flyweights:
@@ -109,15 +111,16 @@ class EntityFactory:
         melee = MeleeWeapon(flyweight.melee, melee_targets) if flyweight.melee is not None else None
         weapon = Weapon(flyweight.ranged.projectile, self.projectile_manager) if flyweight.ranged is not None else None
         clips = flyweight.sprites.clips if flyweight.sprites is not None else {}
-        return NPC(
+        npc = NPC(
             spawn=standing_at(spawn.position, flyweight.size),
             flyweight=flyweight,
             nav_graph=self.nav_graph,
             targets=targets,
             animator=Animator(clips, ANIMATION_IDLE),
-            play_sound=self.play_sound,
+            play_sound=lambda name: self.play_sound(name, npc.rect),
             melee=melee,
             weapon=weapon,
             facing=spawn.facing,
             kind=spawn.kind,
         )
+        return npc

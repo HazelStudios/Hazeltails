@@ -25,6 +25,7 @@ from scenes.player_roster import PlayerRoster, Spectator
 from settings import KEY_UP, NET_LOST, NET_MESSAGE, WINDOW_SIZE
 from system.camera import Camera
 from system.event_queue import Event, EventQueue
+from system.geometry import Rect
 from system.input_handler import InputHandler, InputState, commands_for
 from system.settings import COLLISION_CELL_SIZE, GAME_OVER_MUSIC, WIN_MUSIC
 from system.spatial_grid import SpatialGrid
@@ -65,7 +66,7 @@ class LevelScene(Scene):
         self.level = Level(entry.path)
         self.weapons = weapons
         self.level_music = entry.music
-        self.unsent_sounds: list[str] = []  # for the guest, until the next snapshot
+        self.unsent_sounds: list[tuple[str, int, int]] = []  # for the guest, until the next snapshot
         self.on_exit = on_exit
         self.session = session or LocalSession()
         self.projectile_manager = ProjectileManager(PROJECTILE_POOL_SIZE, COLLISION_CELL_SIZE)
@@ -120,9 +121,11 @@ class LevelScene(Scene):
             return GAME_OVER_MUSIC if self.end_screen is not None else None
         return self.level_music
 
-    def play_sound(self, name: str) -> None:
-        self.sounds.append(name)
-        self.unsent_sounds.append(name)
+    def play_sound(self, name: str, where: Rect) -> None:
+        """In multiplayer each player only hears what is on their screen"""
+        if len(self.weapons) == 1 or self.camera.sees(where):
+            self.sounds.append(name)
+        self.unsent_sounds.append((name, int(where.centerx), int(where.centery)))
 
     def set_menu_open(self, is_open):
         self.controls_menu.is_open = is_open
