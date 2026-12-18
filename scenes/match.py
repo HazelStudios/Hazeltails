@@ -67,6 +67,12 @@ class Match:
             self.change_scene(GuestLevelScene(LEVELS[level], weapons, self))
         return True
 
+    def start_solo(self, level: int, weapon) -> None:
+        """The host plays without a guest, the server is not asked"""
+        self.guest_left = True
+        self.host_weapon = weapon
+        self.open_host_level(level, [weapon])
+
     def open_host_level(self, level: int, weapons: list) -> None:
         on_next = partial(self.request_start, level + 1) if level + 1 < len(LEVELS) else None
         self.change_scene(LevelScene(LEVELS[level], weapons, self.leave, on_next, partial(self.request_start, level),

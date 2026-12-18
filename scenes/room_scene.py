@@ -66,7 +66,7 @@ class RoomScene(Scene):
             MenuItem(ROOM_BACK_LABEL, self.leave),
             MenuItem("", enabled=False),
             MenuItem("", enabled=False),
-            MenuItem(ROOM_START_LABEL, self.match.request_start, enabled=False),
+            MenuItem(ROOM_START_LABEL, self.start, enabled=False),
         ])
         self.canvas = UICanvas(WINDOW_SIZE, UI_SCALE)
         self.background = pygame.transform.scale_by(load_image(MENU_BACKGROUND_PATH), UI_SCALE).convert()
@@ -102,6 +102,12 @@ class RoomScene(Scene):
         elif event.is_press("menu_back"):
             self.sounds.append(SOUND_MENU_SELECT)
             self.leave()
+
+    def start(self) -> None:
+        if None in self.state.players:
+            self.match.start_solo(self.requested_level, PLAYER_WEAPONS[self.loadout.index])
+        else:
+            self.match.request_start()
 
     def change_choice(self, direction: int) -> None:
         if self.state is None:
@@ -142,7 +148,7 @@ class RoomScene(Scene):
         name = LEVELS[state.level].name if 0 <= state.level < len(LEVELS) else ROOM_UNKNOWN_NAME
         level.label = ROOM_LEVEL_LABEL.format(name=name)
         level.enabled = state.is_host
-        self.menu.items[START].enabled = state.is_host and None not in state.players
+        self.menu.items[START].enabled = state.is_host
         if first:
             self.menu.index = WEAPON
 
