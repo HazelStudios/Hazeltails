@@ -1,3 +1,5 @@
+from collections.abc import Callable
+
 from constants import ACTION_DIE, ANIMATION_FALL, ANIMATION_IDLE, ANIMATION_JUMP, TEAM_ENEMY
 from entities.animated import Animated
 from entities.npc.constants import ACTION_INVESTIGATE
@@ -26,6 +28,7 @@ class NPC(Hittable, Animated):
         nav_graph: PlatformNavGraph,
         targets: list,
         animator: Animator,
+        play_sound: Callable[[str], None],
         melee: MeleeWeapon | None = None,
         weapon: Weapon | None = None,
         facing: int = 1,
@@ -35,6 +38,7 @@ class NPC(Hittable, Animated):
         self.flyweight = flyweight
         self.melee = melee
         self.weapon = weapon
+        self.play_sound = play_sound
         self.health = Health(flyweight.max_health)
 
         self.spawn = spawn
@@ -74,9 +78,11 @@ class NPC(Hittable, Animated):
         self.perception.obstacles = nav_graph.ground
 
     def on_death(self):
+        self.play_sound(self.flyweight.death_sound)
         self.fsm.trigger(ACTION_DIE, self)
 
     def on_hurt(self, source):
+        self.play_sound(self.flyweight.hurt_sound)
         self.hurt_timer = NPC_HURT_POSE_TIME
         if self.flyweight.fixed_facing:
             return

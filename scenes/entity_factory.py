@@ -1,3 +1,5 @@
+from collections.abc import Callable
+
 from entities.melee.melee_stats import MeleeStats
 from entities.melee.melee_weapon import MeleeWeapon
 from entities.melee.settings import (
@@ -8,6 +10,7 @@ from entities.melee.settings import (
     MELEE_ATTACK_RANGE,
     MELEE_ATTACK_RECOVERY,
     MELEE_ATTACK_SIZE,
+    MELEE_ATTACK_SOUND,
     MELEE_ATTACK_STARTUP,
 )
 from entities.npc.flyweight import NPCFlyweight, NPCFlyweightFactory
@@ -59,8 +62,10 @@ class EntityFactory:
         objects: list[WorldObject],
         barriers: list[WorldObject],
         projectile_manager: ProjectileManager,
+        play_sound: Callable[[str], None],
     ):
         self.projectile_manager = projectile_manager
+        self.play_sound = play_sound
         self.projectile_factory = ProjectileFlyweightFactory()
         self.npc_flyweights = load_npc_flyweights()
         # Both are built while loading, it would stop the game if done when the barriers open
@@ -76,6 +81,7 @@ class EntityFactory:
             cooldown=MELEE_ATTACK_COOLDOWN,
             offset=MELEE_ATTACK_OFFSET,
             damage=MELEE_ATTACK_DAMAGE,
+            sound=MELEE_ATTACK_SOUND,
         )
 
     def _build_nav_graph(self, objects: list[WorldObject], known_jumps: dict[tuple, bool]) -> PlatformNavGraph:
@@ -94,7 +100,7 @@ class EntityFactory:
         weapon = Weapon(projectile, self.projectile_manager, Ammo(entry.max_ammo))
         melee = MeleeWeapon(self.melee_stats, melee_targets)
         animator = Animator(PLAYER_ANIMATIONS, ANIMATION_IDLE)
-        return Hazel(standing_at(feet, PLAYER_SIZE), weapon, melee, animator, color)
+        return Hazel(standing_at(feet, PLAYER_SIZE), weapon, melee, animator, color, self.play_sound)
 
     def build_npc(self, spawn: NPCSpawn, targets: list[Hazel], melee_targets: SpatialGrid) -> NPC:
         if spawn.kind not in self.npc_flyweights:
@@ -109,6 +115,7 @@ class EntityFactory:
             nav_graph=self.nav_graph,
             targets=targets,
             animator=Animator(clips, ANIMATION_IDLE),
+            play_sound=self.play_sound,
             melee=melee,
             weapon=weapon,
             facing=spawn.facing,

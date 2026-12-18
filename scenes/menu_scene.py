@@ -2,6 +2,7 @@ from collections.abc import Callable
 
 import pygame
 
+from constants import SOUND_MENU_MOVE, SOUND_MENU_SELECT
 from entities.player.weapons import Loadout
 from scenes.base import Scene
 from settings import KEY_DOWN, TITLE, WINDOW_SIZE
@@ -32,6 +33,7 @@ class MenuScene(Scene):
     """One menu screen: the heading, the entries between two dividers, over the menu background"""
 
     def __init__(self, menu: Menu, on_back: Callable[[], None], loadout: Loadout, show_game_title: bool = False):
+        super().__init__()
         self.menu = menu
         self.on_back = on_back
         self.loadout = loadout
@@ -49,14 +51,19 @@ class MenuScene(Scene):
             return
         self.message = ""
         if event.is_press("menu_up"):
+            self.sounds.append(SOUND_MENU_MOVE)
             self.menu.move(-1)
         elif event.is_press("menu_down"):
+            self.sounds.append(SOUND_MENU_MOVE)
             self.menu.move(1)
         elif event.is_press("menu_select"):
+            self.sounds.append(SOUND_MENU_SELECT)
             self.menu.activate()
         elif event.is_press("menu_back"):
+            self.sounds.append(SOUND_MENU_SELECT)
             self.on_back()
         elif event.is_press("change_weapon"):
+            self.sounds.append(SOUND_MENU_MOVE)
             self.loadout.cycle()
 
     def update(self, dt):

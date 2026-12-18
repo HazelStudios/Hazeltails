@@ -28,3 +28,17 @@ PLAYER_STATES: Final = (PLAYER_ACTIVE, PLAYER_DEAD, PLAYER_FINISHED, PLAYER_GONE
 # How a level ended.
 END_WIN: Final = "win"
 END_GAME_OVER: Final = "game_over"
+
+# Sound effects, also the names of their files.
+SOUND_HAZEL_JUMP: Final = "hazel_jump"
+SOUND_HAZEL_SHOOT: Final = "hazel_shoot"
+SOUND_HAZEL_ATTACK: Final = "hazel_attack"
+SOUND_HAZEL_HURT: Final = "hazel_hurt"
+SOUND_STALKER_ATTACK: Final = "stalker_attack"
+SOUND_STALKER_HURT: Final = "stalker_hurt"
+SOUND_STALKER_DEATH: Final = "stalker_death"
+SOUND_SHOOTER_ATTACK: Final = "shooter_attack"
+SOUND_SHOOTER_HURT: Final = "shooter_hurt"
+SOUND_SHOOTER_DEATH: Final = "shooter_death"
+SOUND_MENU_MOVE: Final = "menu_move"
+SOUND_MENU_SELECT: Final = "menu_select"

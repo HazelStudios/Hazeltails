@@ -1,7 +1,8 @@
-Hazeltails art and levels
+Hazeltails art, audio and levels
 Copyright (c) 2026 Eduardo Romano and Filipe Viseu (HazelStudios)
 
-This license covers the images in assets/ and the level maps in data/levels/.
+This license covers the images, music and sounds in assets/ and the level maps
+in data/levels/.
 It does not cover assets/fonts/, which has its own license in
 assets/fonts/OFL.txt, or the source code, which is covered by LICENSE.
 

@@ -1,4 +1,5 @@
 from collections.abc import Callable
+from pathlib import Path
 
 from constants import END_GAME_OVER, END_WIN, PLAYER_ACTIVE, TEAM_PLAYER
 from entities.npc.manager import NPCManager
@@ -25,7 +26,7 @@ from settings import KEY_UP, NET_LOST, NET_MESSAGE, WINDOW_SIZE
 from system.camera import Camera
 from system.event_queue import Event, EventQueue
 from system.input_handler import InputHandler, InputState, commands_for
-from system.settings import COLLISION_CELL_SIZE
+from system.settings import COLLISION_CELL_SIZE, GAME_OVER_MUSIC, WIN_MUSIC
 from system.spatial_grid import SpatialGrid
 from ui.canvas import UICanvas
 from ui.controls_menu import ControlsMenu
@@ -58,12 +59,17 @@ class LevelScene(Scene):
         on_retry: Callable[[], None] | None = None,  # None: restart here
         session=None,  # HostSession of a multiplayer game, None in single player
     ):
+        super().__init__()
         self.level = Level(entry.path)
         self.weapons = weapons
+        self.level_music = entry.music
+        self.unsent_sounds: list[str] = []  # for the guest, until the next snapshot
         self.on_exit = on_exit
         self.session = session or LocalSession()
         self.projectile_manager = ProjectileManager(PROJECTILE_POOL_SIZE, COLLISION_CELL_SIZE)
-        self.entity_factory = EntityFactory(self.level.fixed_colliders, self.level.barriers, self.projectile_manager)
+        self.entity_factory = EntityFactory(
+            self.level.fixed_colliders, self.level.barriers, self.projectile_manager, self.play_sound
+        )
         projectiles = projectile_flyweights(self.entity_factory.npc_flyweights)
         self.projectile_kinds = {flyweight: index for index, flyweight in enumerate(projectiles)}
         self.melee_targets = SpatialGrid(COLLISION_CELL_SIZE)  # only NPCs, no friendly fire
@@ -76,8 +82,8 @@ class LevelScene(Scene):
         self.controls_menu = ControlsMenu()
         retry = MenuItem(GAME_OVER_RETRY_LABEL, on_retry or self.reset)
         next_level = MenuItem(WIN_NEXT_LABEL, on_next, enabled=on_next is not None)
-        self.game_over = EndScreen(GAME_OVER_TITLE, GAME_OVER_TITLE_COLOR, retry, on_exit)
-        self.win = EndScreen(WIN_TITLE, WIN_TITLE_COLOR, next_level, on_exit)
+        self.game_over = EndScreen(GAME_OVER_TITLE, GAME_OVER_TITLE_COLOR, retry, on_exit, self.sounds.append)
+        self.win = EndScreen(WIN_TITLE, WIN_TITLE_COLOR, next_level, on_exit, self.sounds.append)
         self.show_vision = False
         self.paused = False
         self.reset()
@@ -101,6 +107,18 @@ class LevelScene(Scene):
         self.steps = 0
         self.end_screen: EndScreen | None = None  # the one that is open
         self.camera.follow(self.roster.followed(self.local_index).rect)
+
+    @property
+    def music(self) -> Path | None:
+        if self.won:
+            return WIN_MUSIC
+        if not self.roster.active():
+            return GAME_OVER_MUSIC if self.end_screen is not None else None
+        return self.level_music
+
+    def play_sound(self, name: str) -> None:
+        self.sounds.append(name)
+        self.unsent_sounds.append(name)
 
     def set_menu_open(self, is_open):
         self.controls_menu.is_open = is_open
@@ -154,6 +172,7 @@ class LevelScene(Scene):
         self.steps += 1
         if self.steps % SNAPSHOT_INTERVAL == 0 or self.end_screen is not None:
             self.session.send(self.snapshot)
+            self.unsent_sounds.clear()
 
     def update_play(self, dt):
         # Melee swings happen inside player.update, so the grid must be ready before it
@@ -229,7 +248,7 @@ class LevelScene(Scene):
     def snapshot(self) -> Snapshot:
         end = {id(self.win): END_WIN, id(self.game_over): END_GAME_OVER}.get(id(self.end_screen))
         return Snapshot(self.npc_views(), self.projectile_views(), self.roster.statuses(), self.player_views(),
-                        self.level.barriers_closed, end)
+                        self.level.barriers_closed, end, list(self.unsent_sounds))
 
     def render(self, surface) -> None:
         self.renderer.draw_world(surface)

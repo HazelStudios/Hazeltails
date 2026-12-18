@@ -1,4 +1,6 @@
-from constants import END_WIN
+from pathlib import Path
+
+from constants import END_WIN, PLAYER_ACTIVE, PLAYER_FINISHED
 from entities.player.settings import PLAYER_SIZE
 from entities.player.weapons import WeaponEntry
 from scenes.base import Scene
@@ -13,6 +15,7 @@ from system.camera import Camera
 from system.event_queue import Event, EventQueue, pump_connection
 from system.geometry import Rect
 from system.input_handler import InputHandler, InputState
+from system.settings import GAME_OVER_MUSIC, WIN_MUSIC
 from ui.canvas import UICanvas
 from ui.controls_menu import ControlsMenu
 from ui.end_screen import EndScreen
@@ -37,8 +40,10 @@ class GuestLevelScene(Scene):
     local_index = GUEST_SLOT
 
     def __init__(self, entry: LevelEntry, weapons: list[WeaponEntry], match):
+        super().__init__()
         self.match = match
         self.level = Level(entry.path)
+        self.level_music = entry.music
         npc_flyweights = load_npc_flyweights()
         self.camera = Camera(WINDOW_SIZE, self.level.bounds)
         self.renderer = LevelRenderer(self.camera, npc_flyweights, projectile_flyweights(npc_flyweights))
@@ -49,14 +54,24 @@ class GuestLevelScene(Scene):
         self.huds = build_huds(weapons)
         self.controls_menu = ControlsMenu()
         waiting = MenuItem(GUEST_WAITING_LABEL, enabled=False)
-        self.game_over = EndScreen(GAME_OVER_TITLE, GAME_OVER_TITLE_COLOR, waiting, match.leave)
-        self.win = EndScreen(WIN_TITLE, WIN_TITLE_COLOR, waiting, match.leave)
+        self.game_over = EndScreen(GAME_OVER_TITLE, GAME_OVER_TITLE_COLOR, waiting, match.leave, self.sounds.append)
+        self.win = EndScreen(WIN_TITLE, WIN_TITLE_COLOR, waiting, match.leave, self.sounds.append)
         self.end_screen: EndScreen | None = None
         self.snapshot: Snapshot | None = None
         self.sent = InputState()  # held keys the host last heard of
         spawn = Rect(*standing_at(self.level.spawn, PLAYER_SIZE), *PLAYER_SIZE)
         self.camera.follow(spawn)
         match.client.send({"type": "ready"})
+
+    @property
+    def music(self) -> Path | None:
+        """Same choice as the host's, from the players' states"""
+        states = [] if self.snapshot is None else [status.state for status in self.snapshot.statuses]
+        if self.snapshot is None or PLAYER_ACTIVE in states:
+            return self.level_music
+        if PLAYER_FINISHED in states:
+            return WIN_MUSIC
+        return GAME_OVER_MUSIC if self.end_screen is not None else None
 
     def poll(self, queue: EventQueue) -> None:
         pump_connection(self.match.client, queue)
@@ -90,6 +105,7 @@ class GuestLevelScene(Scene):
 
     def apply(self, snapshot: Snapshot) -> None:
         self.snapshot = snapshot
+        self.sounds.extend(snapshot.sounds)
         if snapshot.end is not None and self.end_screen is None:
             self.set_menu_open(False)
             won = snapshot.end == END_WIN

@@ -3,6 +3,7 @@ import pygame
 from scenes.base import Scene
 from scenes.menus import main_menu
 from settings import FIXED_DT, MAX_FRAME_TIME, TARGET_FPS, WINDOW_CLOSED
+from system.audio import AudioPlayer
 from system.event_queue import EventQueue
 from system.input_device import pump
 from system.renderer import Renderer
@@ -11,12 +12,14 @@ from system.renderer import Renderer
 class Game:
     def __init__(self):
         self.renderer = Renderer()
+        self.audio = AudioPlayer()
         self.clock = pygame.time.Clock()
         self.events = EventQueue()
         self.scene = main_menu(self.change_scene, self.quit)
         self.running = False
 
     def change_scene(self, scene: Scene) -> None:
+        self.play_sounds()  # the last ones of the scene that closes
         self.scene = scene
 
     def quit(self) -> None:
@@ -38,6 +41,7 @@ class Game:
                 while budget >= FIXED_DT:
                     self.update(FIXED_DT)
                     budget -= FIXED_DT
+                self.update_audio()
                 self.render()
         finally:
             self.scene.close()
@@ -56,6 +60,17 @@ class Game:
 
     def update(self, dt):
         self.scene.update(dt)
+
+    def update_audio(self):
+        self.play_sounds()
+        self.audio.play_music(self.scene.music)
+        self.audio.set_paused(self.scene.paused)
+
+    def play_sounds(self):
+        """Each sound plays once, even if several entities made it on the same frame"""
+        for sound in set(self.scene.sounds):
+            self.audio.play(sound)
+        self.scene.sounds.clear()
 
     def render(self):
         self.renderer.render(self.scene)

@@ -88,6 +88,7 @@ class Snapshot:
     players: list[ActorView | None]  # None when not drawn
     barriers_closed: bool
     end: str | None = None
+    sounds: list[str] = ()  # played on the host since the last snapshot
 
     def to_message(self) -> dict:
         return {
@@ -98,6 +99,7 @@ class Snapshot:
                         for status, view in zip(self.statuses, self.players)],
             "barriers": self.barriers_closed,
             "end": self.end,
+            "sounds": list(self.sounds),
         }
 
     @classmethod
@@ -111,6 +113,9 @@ class Snapshot:
             end = message["end"]
             if end not in (None, END_WIN, END_GAME_OVER):
                 return None
-            return cls(npcs, projectiles, statuses, players, bool(message["barriers"]), end)
+            sounds = message["sounds"]
+            if not all(isinstance(sound, str) for sound in sounds):
+                return None
+            return cls(npcs, projectiles, statuses, players, bool(message["barriers"]), end, sounds)
         except (KeyError, TypeError, ValueError, OverflowError):
             return None

@@ -294,6 +294,7 @@ class NPCShootState(State):
             forward, up = ranged.muzzle
             origin = (actor.rect.centerx + actor.facing * forward, actor.rect.bottom - up)
             actor.weapon.fire(actor, origin, actor.facing)
+            actor.play_sound(ranged.sound)
             data.fired = True
         if data.elapsed >= ranged.startup + ranged.recovery:
             actor.fsm.trigger(ACTION_GUARD, actor)
