@@ -70,11 +70,16 @@ WIN_TITLE = "You Win"
 WIN_TITLE_COLOR = (62, 137, 72)
 WIN_NEXT_LABEL = "Next Level"
 END_SCREEN_RESULT_LABEL = "Player {number} - {result}"  # one line per player in multiplayer
-END_SCREEN_RESULTS = {PLAYER_FINISHED: "Escaped", PLAYER_DEAD: "Died", PLAYER_GONE: "Left"}
+END_SCREEN_RESULTS = {PLAYER_FINISHED: "Won", PLAYER_DEAD: "Died", PLAYER_GONE: "Left"}
 END_SCREEN_RESULT_GAP = 4  # between the result lines
 GUEST_WAITING_LABEL = "Waiting for host"  # in place of the entries only the host can choose
 SPECTATE_LABEL = "Spectating Player {number}"
 SPECTATE_BOTTOM = 8  # from the bottom of the screen
+NOTICE_MARGIN = 8  # from the bottom left corner
+GUEST_LEFT_LABEL = "Player {number} left"
+GUEST_LEFT_NOTICE_TIME = 4.0  # seconds
+HOST_LOST_LABEL = "Lost connection to host"
+HOST_LOST_COLOR = HUD_HEALTH_COLOR
 
 # Weapon picker
 PICKER_SLOT_SIZE = 18

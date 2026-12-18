@@ -7,6 +7,7 @@ LOOPBACK_ADDRESS = "127.0.0.1"
 CONNECT_TIMEOUT = 3  # seconds
 PING_INTERVAL = 1.0  # seconds between the client's pings, the server answers each one
 SILENCE_TIMEOUT = 5.0  # seconds without hearing the other side before the connection counts as lost
+SILENCE_NOTICE = 2.0  # seconds of silence before the guest is told, longer than a ping and its answer
 STOP_TIMEOUT = 2  # seconds the server waits for its connections to close
 MAX_CHOICE_INDEX = 31  # highest weapon or level index accepted
 MAX_LINE_BYTES = 65536  # snapshots of a whole level fit in one line

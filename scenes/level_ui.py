@@ -17,6 +17,7 @@ from ui.settings import (
     END_SCREEN_RESULT_LABEL,
     END_SCREEN_RESULTS,
     HUD_ALIGN_RIGHT,
+    NOTICE_MARGIN,
     SPECTATE_BOTTOM,
     SPECTATE_LABEL,
     UI_FONT_PATH,
@@ -51,6 +52,7 @@ def draw_level_ui(
     controls_menu: ControlsMenu,
     end_screen: EndScreen | None,
     spectating: int | None = None,  # the other player the camera follows
+    notice: tuple[str, tuple[int, int, int]] | None = None,  # text and color at the bottom left
 ) -> None:
     """UI coordinates stay on screen instead of passing through the camera"""
     canvas.clear()
@@ -66,21 +68,32 @@ def draw_level_ui(
     controls_menu.draw(canvas.surface)
     if end_screen is not None:
         end_screen.draw(canvas.surface)
+    if notice is not None:
+        text, color = notice
+        corner = (NOTICE_MARGIN, canvas.surface.get_height() - NOTICE_MARGIN)
+        area = draw_label(canvas.surface, text, color, bottomleft=corner)
+        hud_area = area if hud_area is None else hud_area.union(area)
     full_screen = controls_menu.is_open or end_screen is not None or hud_area is None
     canvas.present(surface, None if full_screen else hud_area)
 
 
-_spectate_font: pygame.font.Font | None = None
+_label_font: pygame.font.Font | None = None
+
+
+def draw_label(surface: pygame.Surface, text: str, color: tuple[int, int, int], **anchor) -> pygame.Rect:
+    """One line of text placed by a pygame.Rect anchor, like midbottom=(x, y), returns its rect"""
+    global _label_font
+    _label_font = _label_font or pygame.font.Font(UI_FONT_PATH, UI_FONT_SIZE)
+    label = shadowed_text(_label_font, text, color)
+    rect = label.get_rect(**anchor)
+    surface.blit(label, rect)
+    return rect
 
 
 def draw_spectate_label(surface: pygame.Surface, index: int) -> pygame.Rect:
     """Draws the label for spectated, returns the rect of the label"""
-    global _spectate_font
-    _spectate_font = _spectate_font or pygame.font.Font(UI_FONT_PATH, UI_FONT_SIZE)
-    label = shadowed_text(_spectate_font, SPECTATE_LABEL.format(number=index + 1), PLAYER_COLORS[index])
-    rect = label.get_rect(midbottom=(surface.get_width() // 2, surface.get_height() - SPECTATE_BOTTOM))
-    surface.blit(label, rect)
-    return rect
+    return draw_label(surface, SPECTATE_LABEL.format(number=index + 1), PLAYER_COLORS[index],
+                      midbottom=(surface.get_width() // 2, surface.get_height() - SPECTATE_BOTTOM))
 
 
 def handle_level_key(scene, event: Event, on_exit: Callable[[], None]) -> bool:

@@ -9,7 +9,7 @@ from scenes.level_renderer import LevelRenderer
 from scenes.level_ui import build_huds, draw_level_ui, handle_level_key, player_results
 from scenes.level_view import Snapshot
 from scenes.player_roster import Spectator
-from net.settings import GUEST_SLOT
+from net.settings import GUEST_SLOT, SILENCE_NOTICE
 from settings import KEY_UP, NET_LOST, NET_MESSAGE, WINDOW_SIZE
 from system.camera import Camera
 from system.event_queue import Event, EventQueue, pump_connection
@@ -24,6 +24,8 @@ from ui.settings import (
     GAME_OVER_TITLE,
     GAME_OVER_TITLE_COLOR,
     GUEST_WAITING_LABEL,
+    HOST_LOST_COLOR,
+    HOST_LOST_LABEL,
     ROOM_CONNECTION_LOST,
     ROOM_HOST_LEFT,
     UI_SCALE,
@@ -149,7 +151,12 @@ class GuestLevelScene(Scene):
                     self.renderer.draw_actor(surface, view)
             statuses = snapshot.statuses
         draw_level_ui(self.ui_canvas, surface, self.huds, statuses, self.controls_menu, self.end_screen,
-                      self.spectator.spectating)
+                      self.spectator.spectating, self.notice())
+
+    def notice(self):
+        if self.match.client.silent_for < SILENCE_NOTICE:
+            return None
+        return HOST_LOST_LABEL, HOST_LOST_COLOR
 
     def close(self) -> None:
         self.match.close()

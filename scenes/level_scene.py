@@ -36,6 +36,8 @@ from ui.settings import (
     GAME_OVER_RETRY_LABEL,
     GAME_OVER_TITLE,
     GAME_OVER_TITLE_COLOR,
+    GUEST_LEFT_LABEL,
+    GUEST_LEFT_NOTICE_TIME,
     UI_SCALE,
     WIN_NEXT_LABEL,
     WIN_TITLE,
@@ -86,6 +88,7 @@ class LevelScene(Scene):
         self.win = EndScreen(WIN_TITLE, WIN_TITLE_COLOR, next_level, on_exit, self.sounds.append)
         self.show_vision = False
         self.paused = False
+        self.notice_time = 0.0  # left of the guest left notice
         self.reset()
         self.renderer.load_world(self.level, entry)
         self.renderer.load_sprites({spawn.kind for spawn in self.level.npc_spawns})
@@ -161,8 +164,10 @@ class LevelScene(Scene):
         """Update the level simulation, and send a snapshot to the guest if needed"""
         if not self.session.ready:
             return
-        if self.session.guest_left:
+        self.notice_time = max(0.0, self.notice_time - dt)
+        if self.session.guest_left and GUEST_SLOT < len(self.roster.players) and GUEST_SLOT not in self.roster.gone:
             self.roster.leave(GUEST_SLOT)
+            self.notice_time = GUEST_LEFT_NOTICE_TIME
         if self.paused or self.end_screen is not None:
             return
         if self.won:
@@ -268,7 +273,12 @@ class LevelScene(Scene):
             if self.show_vision:
                 self.renderer.draw_player_debug(surface, player)
         draw_level_ui(self.ui_canvas, surface, self.huds, self.roster.statuses(), self.controls_menu, self.end_screen,
-                      self.spectator.spectating)
+                      self.spectator.spectating, self.notice())
+
+    def notice(self):
+        if self.notice_time <= 0:
+            return None
+        return GUEST_LEFT_LABEL.format(number=GUEST_SLOT + 1), PLAYER_COLORS[GUEST_SLOT]
 
     def close(self) -> None:
         self.session.close()

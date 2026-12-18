@@ -37,6 +37,11 @@ class RoomClient:
         """The connection dropped and was not closed yet"""
         return self._socket is not None and not self.connected
 
+    @property
+    def silent_for(self) -> float:
+        """Seconds since the last message, 0 when not connected"""
+        return time.monotonic() - self._heard_at if self.connected else 0.0
+
     def poll(self) -> list[dict]:
         self._flush()
         messages: list[dict] = []
