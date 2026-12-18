@@ -1,4 +1,13 @@
-from constants import ACTION_ATTACK, ACTION_DIE, TEAM_PLAYER
+from collections.abc import Callable
+
+from constants import (
+    ACTION_ATTACK,
+    ACTION_DIE,
+    SOUND_HAZEL_HURT,
+    SOUND_HAZEL_JUMP,
+    SOUND_HAZEL_SHOOT,
+    TEAM_PLAYER,
+)
 from entities.animated import Animated
 from entities.player.constants import (
     ACTION_FALL,
@@ -83,6 +92,7 @@ class Hazel(Hittable, Animated):
         melee: MeleeWeapon,
         animator: Animator,
         color: tuple[int, int, int],
+        play_sound: Callable[[str], None],
     ):
         x, y = spawn
         width, height = PLAYER_SIZE
@@ -94,6 +104,7 @@ class Hazel(Hittable, Animated):
         self.jump_buffer_timer = 0.0
         self.facing = 1
         self.color = color  # bandana and health of this player
+        self.play_sound = play_sound
         self.weapon = weapon
         self.melee = melee
         self.health = Health(PLAYER_MAX_HEALTH)
@@ -105,9 +116,11 @@ class Hazel(Hittable, Animated):
         self.fsm = FSM(self.idle_state, transitions=self.transitions, actor=self)
 
     def on_hurt(self, source):
+        self.play_sound(SOUND_HAZEL_HURT)
         self.hurt_timer = PLAYER_HURT_POSE_TIME
 
     def on_death(self) -> None:
+        self.play_sound(SOUND_HAZEL_HURT)
         self.fsm.trigger(ACTION_DIE, self)
 
     def win(self) -> None:
@@ -170,6 +183,7 @@ class Hazel(Hittable, Animated):
         """Jump if on ground or within coyote time."""
         if self.coyote_timer <= 0.0:
             return False
+        self.play_sound(SOUND_HAZEL_JUMP)
         self.velocity.y = -JUMP_SPEED
         self.on_ground = False
         self.coyote_timer = 0.0
@@ -187,6 +201,7 @@ class Hazel(Hittable, Animated):
             return
         if self.weapon.fire_forward(self):
             self.shoot_timer = PLAYER_SHOOT_POSE_TIME
+            self.play_sound(SOUND_HAZEL_SHOOT)
 
     def update(self, dt, colliders: ColliderGrid) -> None:
         """Advance physics simulation, resolve collisions per axis, and synchronize state machine."""

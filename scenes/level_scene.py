@@ -1,4 +1,5 @@
 from collections.abc import Callable
+from pathlib import Path
 
 from constants import TEAM_PLAYER
 from entities.player.settings import PLAYER_FALL_DAMAGE, PLAYER_GAME_OVER_DELAY, PLAYER_SIZE, PLAYER_WIN_DELAY
@@ -11,7 +12,7 @@ from scenes.level_renderer import LevelRenderer
 from settings import FOCUS_LOST, KEY_BINDINGS, WINDOW_SIZE
 from system.camera import Camera
 from system.input_handler import InputHandler
-from system.settings import COLLISION_CELL_SIZE
+from system.settings import COLLISION_CELL_SIZE, GAME_OVER_MUSIC, WIN_MUSIC
 from system.spatial_grid import SpatialGrid
 from ui.canvas import UICanvas
 from ui.controls_menu import ControlsMenu
@@ -40,11 +41,13 @@ class LevelScene(Scene):
         on_exit: Callable[[], None],
         on_next: Callable[[], None] | None,  # None: this is the last level
     ):
+        super().__init__()
         self.level = Level(entry.path)
+        self.level_music = entry.music
         self.on_exit = on_exit
         self.projectile_manager = ProjectileManager(PROJECTILE_POOL_SIZE, COLLISION_CELL_SIZE)
         self.entity_factory = EntityFactory(
-            self.level.fixed_colliders, self.level.barriers, self.projectile_manager, weapon
+            self.level.fixed_colliders, self.level.barriers, self.projectile_manager, weapon, self.sounds.append
         )
         self.melee_targets = SpatialGrid(COLLISION_CELL_SIZE)
         self.npc_targets = SpatialGrid(COLLISION_CELL_SIZE)  # only the player, no friendly fire
@@ -56,8 +59,8 @@ class LevelScene(Scene):
         self.controls_menu = ControlsMenu()
         retry = MenuItem(GAME_OVER_RETRY_LABEL, self.reset)
         next_level = MenuItem(WIN_NEXT_LABEL, on_next, enabled=on_next is not None)
-        self.game_over = EndScreen(GAME_OVER_TITLE, GAME_OVER_TITLE_COLOR, retry, on_exit)
-        self.win = EndScreen(WIN_TITLE, WIN_TITLE_COLOR, next_level, on_exit)
+        self.game_over = EndScreen(GAME_OVER_TITLE, GAME_OVER_TITLE_COLOR, retry, on_exit, self.sounds.append)
+        self.win = EndScreen(WIN_TITLE, WIN_TITLE_COLOR, next_level, on_exit, self.sounds.append)
         self.show_vision = False
         self.paused = False
         self.reset()
@@ -80,6 +83,14 @@ class LevelScene(Scene):
         self.win_timer = 0.0
         self.end_screen: EndScreen | None = None  # the one that is open
         self.camera.follow(self.player.rect)
+
+    @property
+    def music(self) -> Path | None:
+        if self.won:
+            return WIN_MUSIC
+        if not self.player.is_alive:
+            return GAME_OVER_MUSIC if self.end_screen is not None else None
+        return self.level_music
 
     def set_menu_open(self, is_open):
         self.controls_menu.is_open = is_open

@@ -1,3 +1,5 @@
+from settings import ASSETS_DIR
+
 # Distances in pixels; speeds in pixels/second; gravity in pixels/second
 GRAVITY = 1800.0
 MAX_FALL_SPEED = 900.0
@@ -8,6 +10,16 @@ CAMERA_CULL_MARGIN = 64  # world pixels around the screen that are still drawn
 # Collision settings
 COLLISION_CELL_SIZE = 128
 COLLISION_QUERY_MARGIN = 2  # around a body's path: rounding and the ground check
+
+# Audio settings, volumes between 0 and 1
+SOUNDS_DIR = ASSETS_DIR / "audio" / "sounds"
+MUSIC_DIR = ASSETS_DIR / "audio" / "music"
+SOUND_VOLUME = 0.6
+MUSIC_VOLUME = 0.4
+MENU_MUSIC = MUSIC_DIR / "menu.ogg"
+GAME_OVER_MUSIC = MUSIC_DIR / "game_over.ogg"
+WIN_MUSIC = MUSIC_DIR / "win.ogg"
+MUSIC_PLAYED_ONCE = {GAME_OVER_MUSIC, WIN_MUSIC}  # the others repeat
 
 # Navigation graph tuning
 NAV_WAYPOINT_STEP = 64

@@ -17,6 +17,8 @@ class NPCFlyweight:
     color: tuple[int, int, int]
     max_health: float
     vision_size: tuple[int, int]
+    hurt_sound: str
+    death_sound: str
     fixed_facing: bool = False  # never turns, not even when hit from behind
     contact_damage: float = 0  # 0: touching it does not hurt
     knockback: tuple[float, float] | None = None  # push and hop speed of a contact hit
