@@ -26,7 +26,7 @@ KEY_BINDINGS = {
     "move_left": ["a", "left"],
     "move_right": ["d", "right"],
     "jump": ["space"],
-    "toggle_vision": ["m"],
+    "toggle_debug": ["m"],
     "shoot": ["k", MOUSE_LEFT],
     "melee_attack": ["l", MOUSE_RIGHT],
     "pause": ["p"],
@@ -43,4 +43,4 @@ KEY_BINDINGS = {
 }
 REBINDABLE_ACTIONS = ("jump", "shoot", "melee_attack")
 # Actions used inside a level can't bind to the same key
-LEVEL_ACTIONS = (*REBINDABLE_ACTIONS, "move_left", "move_right", "toggle_vision", "pause", "menu_back", "exit_to_menu")
+LEVEL_ACTIONS = (*REBINDABLE_ACTIONS, "move_left", "move_right", "toggle_debug", "pause", "menu_back", "exit_to_menu")
