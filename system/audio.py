@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pygame
 
-from system.settings import MUSIC_PLAYED_ONCE, MUSIC_VOLUME, SOUND_VOLUME, SOUNDS_DIR
+from system.settings import MUSIC_PLAYED_ONCE, SOUNDS_DIR, VOLUME_STEPS
 
 
 class AudioPlayer:
@@ -13,12 +13,19 @@ class AudioPlayer:
         self.sounds: dict[str, pygame.mixer.Sound] = {}
         self.track: Path | None = None
         self.paused = False
+        self.volumes: tuple[int, int] | None = None  # music and sounds
         if not self.enabled:
             return
         for path in SOUNDS_DIR.glob("*.wav"):
             self.sounds[path.stem] = pygame.mixer.Sound(path)
-            self.sounds[path.stem].set_volume(SOUND_VOLUME)
-        pygame.mixer.music.set_volume(MUSIC_VOLUME)
+
+    def set_volumes(self, music: int, sounds: int):
+        if not self.enabled or (music, sounds) == self.volumes:
+            return
+        self.volumes = (music, sounds)
+        pygame.mixer.music.set_volume(music / VOLUME_STEPS)
+        for sound in self.sounds.values():
+            sound.set_volume(sounds / VOLUME_STEPS)
 
     def play(self, name):
         if self.enabled and name in self.sounds:  # the host may send a sound this copy lacks

@@ -87,7 +87,7 @@ class LevelScene(Scene):
         next_level = MenuItem(WIN_NEXT_LABEL, on_next, enabled=on_next is not None)
         self.game_over = EndScreen(GAME_OVER_TITLE, GAME_OVER_TITLE_COLOR, retry, on_exit, self.sounds.append)
         self.win = EndScreen(WIN_TITLE, WIN_TITLE_COLOR, next_level, on_exit, self.sounds.append)
-        self.show_vision = False
+        self.show_debug = False
         self.paused = False
         self.notice_time = 0.0  # left of the guest left notice
         self.reset()
@@ -149,8 +149,8 @@ class LevelScene(Scene):
             self.end_screen.handle_event(event)
         elif handle_level_key(self, event, self.on_exit):
             pass
-        elif event.is_press("toggle_vision"):
-            self.show_vision = not self.show_vision
+        elif event.is_press("toggle_debug"):
+            self.show_debug = not self.show_debug
         else:
             self.input_handler.handle_event(event)
 
@@ -266,14 +266,14 @@ class LevelScene(Scene):
             self.renderer.draw_barriers(surface, self.level.barriers)
         for view in self.npc_views():
             self.renderer.draw_actor(surface, view)
-        if self.show_vision:
+        if self.show_debug:
             for npc in self.npcs:
                 self.renderer.draw_npc_debug(surface, npc)
         for view in self.projectile_views():
             self.renderer.draw_projectile(surface, view)
         for index, player in self.roster.present():
             self.renderer.draw_actor(surface, view_of(player, player_sprite(index)))
-            if self.show_vision:
+            if self.show_debug:
                 self.renderer.draw_player_debug(surface, player)
         draw_level_ui(self.ui_canvas, surface, self.huds, self.roster.statuses(), self.controls_menu, self.end_screen,
                       self.spectator.spectating, self.notice())

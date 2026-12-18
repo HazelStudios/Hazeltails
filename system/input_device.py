@@ -16,3 +16,11 @@ def pump(queue: EventQueue) -> None:
         elif event.type in (pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP) and event.button in MOUSE_BUTTONS:
             kind = KEY_DOWN if event.type == pygame.MOUSEBUTTONDOWN else KEY_UP
             queue.push(Event(kind, MOUSE_BUTTONS[event.button]))
+
+
+def is_keyboard_key(name):
+    try:
+        pygame.key.key_code(name)
+    except ValueError:
+        return False
+    return True
