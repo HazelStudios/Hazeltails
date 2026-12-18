@@ -153,12 +153,12 @@ class ControlEntry:
 
 
 MENU_CONTROLS = [
-    ControlEntry("move_left", "Move left"),
-    ControlEntry("move_right", "Move right"),
+    ControlEntry("move_left", "Move Left"),
+    ControlEntry("move_right", "Move Right"),
     ControlEntry("jump", "Jump"),
     ControlEntry("shoot", "Shoot"),
     ControlEntry("melee_attack", "Melee"),
-    ControlEntry("toggle_vision", "NPC vision"),
-    ControlEntry("pause", "Menu", extra_actions=("menu_back",)),
-    ControlEntry("exit_to_menu", "Main menu"),
+    ControlEntry("toggle_debug", "Debug View"),
+    ControlEntry("pause", "Pause", extra_actions=("menu_back",)),
+    ControlEntry("exit_to_menu", "Main Menu"),
 ]

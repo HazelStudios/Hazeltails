@@ -50,9 +50,9 @@ class ControlsMenu:
         for index, (label, inputs) in enumerate(rows):
             y = rows_top + index * MENU_ROW_HEIGHT
             image.blit(label, (MENU_PADDING, y))
-            image.blit(inputs, (MENU_PADDING + label_width + MENU_COLUMN_GAP, y))
+            image.blit(inputs, inputs.get_rect(topright=(width - MENU_PADDING, y)))
         return image
 
     def _inputs(self, entry: ControlEntry) -> str:
         keys = [key for action in (entry.action, *entry.extra_actions) for key in KEY_BINDINGS[action]]
-        return "/".join(keys) or "-"
+        return "/".join(keys).upper() or "-"
