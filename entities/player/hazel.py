@@ -9,6 +9,9 @@ from constants import (
     TEAM_PLAYER,
 )
 from entities.animated import Animated
+from entities.health import Health
+from entities.hittable import Hittable
+from entities.melee.melee_weapon import MeleeWeapon
 from entities.player.constants import (
     ACTION_FALL,
     ACTION_JUMP,
@@ -18,10 +21,7 @@ from entities.player.constants import (
     ACTION_WIN,
     ANIMATION_SHOOT,
 )
-from entities.health import Health
-from entities.hittable import Hittable
-from entities.melee.melee_weapon import MeleeWeapon
-from entities.projectile.weapon import Weapon
+from entities.player.hazel_states import IdleState, WalkState, JumpState, AttackState, FallState, WinState, DeadState
 from entities.player.settings import (
     PLAYER_SIZE,
     COYOTE_TIME,
@@ -33,12 +33,12 @@ from entities.player.settings import (
     PLAYER_HURT_POSE_TIME,
     PLAYER_SHOOT_POSE_TIME,
 )
-from system.animation import Animator
-from system.collider_grid import ColliderGrid
-from system.fsm import FSM
-from system.geometry import Rect, Vector2
-from system.physics import move_in
-from entities.player.hazel_states import IdleState, WalkState, JumpState, AttackState, FallState, WinState, DeadState
+from entities.projectile.weapon import Weapon
+from system.graphics.animation import Animator
+from system.patterns.fsm import FSM
+from system.physics.collider_grid import ColliderGrid
+from system.physics.geometry import Rect, Vector2
+from system.physics.movement import move_in
 
 
 class Hazel(Hittable, Animated):

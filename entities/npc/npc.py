@@ -2,20 +2,20 @@ from collections.abc import Callable
 
 from constants import ACTION_DIE, ANIMATION_FALL, ANIMATION_IDLE, ANIMATION_JUMP, TEAM_ENEMY
 from entities.animated import Animated
-from entities.npc.constants import ACTION_INVESTIGATE
 from entities.health import Health
 from entities.hittable import Hittable
 from entities.melee.melee_weapon import MeleeWeapon
 from entities.npc.components import PathFollower, Perception
+from entities.npc.constants import ACTION_INVESTIGATE
 from entities.npc.flyweight import NPCFlyweight
 from entities.npc.settings import NPC_HURT_POSE_TIME
 from entities.projectile.weapon import Weapon
-from system.animation import Animator
-from system.collider_grid import ColliderGrid
-from system.fsm import FSM
-from system.geometry import Rect, Vector2
-from system.physics import move_in
+from system.graphics.animation import Animator
 from system.pathfinding import PlatformNavGraph
+from system.patterns.fsm import FSM
+from system.physics.collider_grid import ColliderGrid
+from system.physics.geometry import Rect, Vector2
+from system.physics.movement import move_in
 
 
 class NPC(Hittable, Animated):

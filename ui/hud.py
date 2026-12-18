@@ -1,7 +1,5 @@
-from scenes.level_view import PlayerStatus
-from system.palette import tint_grays
-from ui.assets import load_image
-from ui.segmented_bar import BarStyle, SegmentedBar
+from scenes.level.level_view import PlayerStatus
+from system.graphics.palette import tint_grays
 from ui.settings import (
     HAZELNUT_ICON_PATH,
     HEART_ICON_PATH,
@@ -15,6 +13,8 @@ from ui.settings import (
     HUD_POSITION,
     HUD_ROW_GAP,
 )
+from ui.widgets.assets import load_image
+from ui.widgets.segmented_bar import BarStyle, SegmentedBar
 
 
 class PlayerHUD:

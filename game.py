@@ -1,13 +1,14 @@
+"""Game Loop pattern: the game advances in fixed time steps, however long each frame takes to draw"""
 import pygame
 
 from scenes.base import Scene
-from scenes.menus import main_menu
+from scenes.menus.navigation import main_menu
 from settings import FIXED_DT, MAX_FRAME_TIME, TARGET_FPS, WINDOW_CLOSED
 from system.audio import AudioPlayer
-from system.event_queue import EventQueue
-from system.input_device import pump
+from system.graphics.renderer import Renderer
+from system.input.input_device import pump
+from system.patterns.event_queue import EventQueue
 from system.preferences import Preferences
-from system.renderer import Renderer
 
 
 class Game:

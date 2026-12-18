@@ -5,11 +5,7 @@ import pygame
 
 from constants import SOUND_MENU_MOVE, SOUND_MENU_SELECT
 from settings import WINDOW_SIZE
-from system.event_queue import Event
-from ui.assets import load_image
-from ui.divider import build_divider
-from ui.menu import Menu, MenuItem
-from ui.menu_block import draw_menu_block
+from system.patterns.event_queue import Event
 from ui.settings import (
     END_SCREEN_INPUT_DELAY,
     END_SCREEN_MAIN_MENU_LABEL,
@@ -22,7 +18,11 @@ from ui.settings import (
     UI_OUTLINE_COLOR,
     UI_SCALE,
 )
-from ui.text import shadowed_text
+from ui.widgets.assets import load_image
+from ui.widgets.divider import build_divider
+from ui.widgets.menu import Menu, MenuItem
+from ui.widgets.menu_block import draw_menu_block
+from ui.widgets.text import shadowed_text
 
 
 class EndScreen:

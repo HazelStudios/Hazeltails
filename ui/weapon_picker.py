@@ -1,8 +1,7 @@
 import pygame
 
-from entities.player.weapons import PLAYER_WEAPONS, Loadout, WeaponEntry
+from entities.player.loadout import PLAYER_WEAPONS, Loadout, WeaponEntry
 from settings import KEY_BINDINGS
-from ui.assets import load_image
 from ui.settings import (
     PICKER_BORDER,
     PICKER_BORDER_COLOR,
@@ -19,7 +18,8 @@ from ui.settings import (
     UI_FONT_SIZE,
     UI_TITLE_COLOR,
 )
-from ui.text import shadowed_text
+from ui.widgets.assets import load_image
+from ui.widgets.text import shadowed_text
 
 
 class WeaponPicker:

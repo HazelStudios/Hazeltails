@@ -1,3 +1,4 @@
+"""Flyweight pattern: the data that every projectile of a kind shares, with the factory that creates it once"""
 class ProjectileFlyweight:
 
     def __init__(self, shared_state: dict):

@@ -17,7 +17,7 @@ from ui.settings import (
     UI_TEXT_COLOR,
     UI_TITLE_COLOR,
 )
-from ui.text import shadowed_text
+from ui.widgets.text import shadowed_text
 
 
 def draw_player_card(

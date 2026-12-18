@@ -1,11 +1,12 @@
+"""Component pattern: the senses and the path following, kept out of the NPC class"""
 from entities.npc.settings import (
     NPC_LAUNCH_TOLERANCE_X,
     NPC_WAYPOINT_TOLERANCE_X,
     NPC_WAYPOINT_TOLERANCE_Y,
 )
-from system.geometry import Rect, Vector2
-from system.settings import NAV_EDGE_WAYPOINT_TOLERANCE_X, NAV_STEER_TOLERANCE_X
 from system.pathfinding import PathAction, PlatformNavGraph, Waypoint
+from system.physics.geometry import Rect, Vector2
+from system.settings import NAV_EDGE_WAYPOINT_TOLERANCE_X, NAV_STEER_TOLERANCE_X
 
 
 class Perception:

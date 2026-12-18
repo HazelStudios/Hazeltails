@@ -1,3 +1,4 @@
+"""State pattern: what Hazel does in each state, the transitions are in hazel.py"""
 from constants import (
     ANIMATION_ATTACK,
     ANIMATION_DEAD,
@@ -15,7 +16,7 @@ from entities.player.constants import (
     ANIMATION_WIN,
 )
 from entities.player.settings import PLAYER_SPEED
-from system.fsm import State
+from system.patterns.fsm import State
 
 
 class IdleState(State):

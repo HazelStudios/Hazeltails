@@ -2,11 +2,10 @@ import heapq
 import math
 from dataclasses import dataclass
 from enum import Enum
-from typing import Optional
 from settings import FIXED_DT
-from system.collider_grid import ColliderGrid
-from system.geometry import Rect, Vector2
-from system.physics import move_and_collide
+from system.physics.collider_grid import ColliderGrid
+from system.physics.geometry import Rect, Vector2
+from system.physics.movement import move_and_collide
 from system.settings import (
     COLLISION_CELL_SIZE,
     COLLISION_QUERY_MARGIN,

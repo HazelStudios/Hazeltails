@@ -1,6 +1,6 @@
 from entities.melee.melee_stats import MeleeStats
-from system.geometry import Rect
-from system.spatial_grid import SpatialGrid
+from system.patterns.spatial_grid import SpatialGrid
+from system.physics.geometry import Rect
 
 
 class MeleeWeapon:

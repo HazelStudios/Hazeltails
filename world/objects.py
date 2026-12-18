@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from typing import ClassVar
 
-from system.geometry import Rect
+from system.physics.geometry import Rect
 
 
 @dataclass(frozen=True, eq=False)

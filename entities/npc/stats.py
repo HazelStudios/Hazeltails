@@ -1,7 +1,7 @@
 from dataclasses import dataclass
-from pathlib import Path
 from entities.projectile.flyweight import ProjectileFlyweight
-from system.animation import AnimationClip, PhasedClip
+from pathlib import Path
+from system.graphics.animation import AnimationClip, PhasedClip
 
 @dataclass(frozen=True)
 class MovementStats:

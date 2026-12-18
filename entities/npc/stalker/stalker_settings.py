@@ -1,0 +1,104 @@
+from constants import (
+    ANIMATION_ATTACK,
+    ANIMATION_DEAD,
+    ANIMATION_FALL,
+    ANIMATION_HURT,
+    ANIMATION_IDLE,
+    ANIMATION_JUMP,
+    ANIMATION_WALK,
+    SOUND_STALKER_ATTACK,
+    SOUND_STALKER_DEATH,
+    SOUND_STALKER_HURT,
+)
+from entities.npc.constants import ANIMATION_RUN
+from entities.npc.settings import NPC_CONTACT_DAMAGE, NPC_HURT_POSE_TIME, NPC_KNOCKBACK
+from settings import ASSETS_DIR
+from system.graphics.animation import AnimationClip, PhasedClip
+
+NPC_SIZE = (32, 48)
+NPC_SPEED = 210.0
+NPC_JUMP_SPEED = 720.0
+NPC_SEARCH_RANGE = 3000.0
+NPC_REPATH_INTERVAL = 0.25
+NPC_MAX_HEALTH = 15
+NPC_VISION_SIZE = (350, 150)  # box in front of the NPC where it notices the player
+NPC_MEMORY_TIME = 2.0  # seconds it keeps chasing after losing sight
+NPC_WANDER_SPEED = 130.0
+NPC_WANDER_RANGE = 200.0 # width of the area it paces around the spot where it settled
+NPC_WANDER_PAUSE = (0.4, 1.2) # shortest and longest rest before walking back
+NPC_TRIP_TIMEOUT = 8.0 # seconds it keeps trying to reach a spot while after the player
+NPC_RETURN_TIMEOUT = 15.0 # seconds it has to walk back to its spawn
+NPC_INVESTIGATE_DISTANCE = 300.0  # how far it goes towards where a hit came from
+NPC_LOOK_TIME = 1.5  # seconds it keeps looking once it gets there
+NPC_COLOR = (214, 93, 108)
+
+# NPC melee attack settings
+NPC_ATTACK_RANGE = 55.0
+NPC_ATTACK_SIZE = 60.0
+NPC_ATTACK_OFFSET = (5, -5)
+NPC_ATTACK_COOLDOWN = 1.0
+NPC_ATTACK_STARTUP = 0.50  # slower than the player's, time to dodge or hit first
+NPC_ATTACK_ACTIVE = 0.20
+NPC_ATTACK_RECOVERY = 0.25
+NPC_ATTACK_DAMAGE = 1
+NPC_ATTACK_MIN_GAP = 2  # space to the target below which it steps back
+NPC_ATTACK_DECISION_SIZE = (35, 42)
+
+# Animations: one horizontal strip per animation in the sprite directory, art facing right
+STALKER_SPRITE_DIR = ASSETS_DIR / "sprites" / "stalker"
+STALKER_SPRITE_ANCHOR = (40, 64)  # point of the frame on the middle of the feet
+STALKER_ANIMATIONS = {
+    ANIMATION_IDLE: AnimationClip(frames=4, frame_time=0.20),
+    ANIMATION_WALK: AnimationClip(frames=8, frame_time=0.12),
+    ANIMATION_RUN: AnimationClip(frames=8, frame_time=0.075),
+    ANIMATION_JUMP: AnimationClip(frames=3, frame_time=0.10, loop=False),
+    ANIMATION_FALL: AnimationClip(frames=4, frame_time=0.08),
+    # Frames of each attack phase, in step with the melee hitbox
+    ANIMATION_ATTACK: PhasedClip(((3, NPC_ATTACK_STARTUP), (2, NPC_ATTACK_ACTIVE), (2, NPC_ATTACK_RECOVERY))),
+    ANIMATION_HURT: AnimationClip(frames=2, frame_time=NPC_HURT_POSE_TIME / 2, loop=False),
+    ANIMATION_DEAD: AnimationClip(frames=8, frame_time=0.20, loop=False),
+}
+
+NPC_STALKER = {
+    "behavior": "stalker",  # key in entities.npc.behaviors.NPC_BEHAVIORS
+    "melee": {
+        "range": NPC_ATTACK_RANGE,
+        "size": NPC_ATTACK_SIZE,
+        "startup": NPC_ATTACK_STARTUP,
+        "active": NPC_ATTACK_ACTIVE,
+        "recovery": NPC_ATTACK_RECOVERY,
+        "cooldown": NPC_ATTACK_COOLDOWN,
+        "offset": NPC_ATTACK_OFFSET,
+        "damage": NPC_ATTACK_DAMAGE,
+        "sound": SOUND_STALKER_ATTACK,
+    },
+    "movement": {
+        "speed": NPC_SPEED,
+        "jump_speed": NPC_JUMP_SPEED,
+        "search_range": NPC_SEARCH_RANGE,
+        "repath_interval": NPC_REPATH_INTERVAL,
+        "memory_time": NPC_MEMORY_TIME,
+        "wander_speed": NPC_WANDER_SPEED,
+        "wander_range": NPC_WANDER_RANGE,
+        "wander_pause": NPC_WANDER_PAUSE,
+        "trip_timeout": NPC_TRIP_TIMEOUT,
+        "return_timeout": NPC_RETURN_TIMEOUT,
+        "investigate_distance": NPC_INVESTIGATE_DISTANCE,
+        "look_time": NPC_LOOK_TIME,
+        "attack_min_gap": NPC_ATTACK_MIN_GAP,
+        "attack_decision_size": NPC_ATTACK_DECISION_SIZE,
+    },
+    "sprites": {
+        "directory": STALKER_SPRITE_DIR,
+        "clips": STALKER_ANIMATIONS,
+        "anchor": STALKER_SPRITE_ANCHOR,
+    },
+    "size": NPC_SIZE,
+    "color": NPC_COLOR,
+    "contact_damage": NPC_CONTACT_DAMAGE,
+    "knockback": NPC_KNOCKBACK,
+    "max_health": NPC_MAX_HEALTH,
+    "vision_size": NPC_VISION_SIZE,
+    "hurt_sound": SOUND_STALKER_HURT,
+    "death_sound": SOUND_STALKER_DEATH,
+}

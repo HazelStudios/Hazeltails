@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pygame
 
-from system.event_queue import Event, EventQueue
+from system.patterns.event_queue import Event, EventQueue
 from system.settings import MENU_MUSIC
 
 

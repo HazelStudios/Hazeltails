@@ -1,5 +1,5 @@
 from constants import ANIMATION_HURT, ANIMATION_IDLE
-from system.animation import Animator
+from system.graphics.animation import Animator
 
 
 class Animated:

@@ -1,10 +1,10 @@
 from collections.abc import Callable
 
 from entities.npc.npc import NPC
-from system.collider_grid import ColliderGrid
-from system.geometry import Rect
 from system.pathfinding import PlatformNavGraph
-from system.spatial_grid import SpatialGrid
+from system.patterns.spatial_grid import SpatialGrid
+from system.physics.collider_grid import ColliderGrid
+from system.physics.geometry import Rect
 from world.objects import NPCSpawn
 
 

@@ -1,3 +1,4 @@
+"""Flyweight pattern: the data that every NPC of a kind shares, with the factory that creates it once"""
 import logging
 from dataclasses import dataclass
 
